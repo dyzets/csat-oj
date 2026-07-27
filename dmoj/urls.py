@@ -489,6 +489,14 @@ if settings.VNOJ_ENABLE_SYNC_API:
         ])),
     )
 
+# In production nginx serves MEDIA_ROOT directly; this is only for running the
+# site off `manage.py runserver`, where nothing else would serve /media/.
+if getattr(settings, 'DMOJ_SERVE_MEDIA', False):
+    from django.views.static import serve as _serve_static
+    urlpatterns.append(
+        re_path(r'^media/(?P<path>.*)$', _serve_static, {'document_root': settings.MEDIA_ROOT}),
+    )
+
 try:
     with open(os.path.join(os.path.dirname(__file__), 'local_urls.py')) as f:
         exec(f.read(), globals())
