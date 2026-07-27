@@ -448,6 +448,14 @@ else:
                         'judge.OrganizationRequest',
                     ],
                 },
+                ('judge.Mentor', 'fa-graduation-cap'),
+                {
+                    'model': 'judge.StudentAward',
+                    'icon': 'fa-certificate',
+                    'children': [
+                        'judge.AwardCategory',
+                    ],
+                },
                 {
                     'model': 'judge.NavigationBar',
                     'icon': 'fa-bars',

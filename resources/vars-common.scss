@@ -1,9 +1,28 @@
-$highlight_blue: #1ba94c;
-$announcement_red: #ae0000;
+// ===== CSAT brand tokens =====
+// Pulled from CSAT brand media: paper off-white, ink near-black, logo sky blue,
+// poster cobalt/lime/orange blocks.
+$csat-sky: #38a9f0;         // logo "C" blue: display accents, brand lines
+$csat-cobalt: #2b50e0;      // poster cobalt: THE interactive accent (links, buttons)
+$csat-cobalt-deep: #1d3cb8;
+$csat-lime: #d9e64c;
+$csat-orange: #ee4f2e;
+$csat-green: #108a51;
+$csat-yellow: #f0c22e;
+$csat-purple: #7d2fc4;
+$csat-teal: #0d7f6e;
+$csat-ink: #191917;
+$csat-paper: #f6f4ee;
 
-$base_font_size: 15px;
-$widget_border_radius: 4px;
+$highlight_blue: $csat-cobalt;
+$announcement_red: #c23a1c;
 
-$table_header_rounding: 6px;
+$base_font_size: 14px;
+$widget_border_radius: 10px;   // controls: buttons, inputs, chips
+$table_header_rounding: 14px;  // tables
+$radius_card: 16px;            // cards, sideboxes, popovers
 
-$monospace-fonts: Consolas, "Andale Mono WT", "Andale Mono", "Lucida Console", "Lucida Sans Typewriter", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Liberation Mono", "Nimbus Mono L", Monaco, "Courier New", Courier, monospace;
+// Self-hosted, all with Vietnamese subsets (see fonts.scss).
+// Display type is Archivo at weight 900 (Archivo Black has no Vietnamese glyphs).
+$ui-fonts: "Archivo", "Segoe UI", "Lucida Grande", Arial, sans-serif;
+$display-fonts: "Archivo", "Segoe UI", Arial, sans-serif;
+$monospace-fonts: "IBM Plex Mono", Consolas, "Andale Mono WT", "Andale Mono", "Lucida Console", "DejaVu Sans Mono", "Liberation Mono", Monaco, "Courier New", Courier, monospace;

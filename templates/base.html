@@ -24,10 +24,10 @@
     <link rel="icon" type="image/png" href="{{ static('icons/android-chrome-192x192.png') }}" sizes="192x192">
     <link rel="icon" type="image/png" href="{{ static('icons/favicon-96x96.png') }}" sizes="96x96">
     <link rel="icon" type="image/png" href="{{ static('icons/favicon-16x16.png') }}" sizes="16x16">
-    <meta name="msapplication-TileColor" content="#231F20">
+    <meta name="msapplication-TileColor" content="#38a9f0">
     <meta name="msapplication-TileImage" content="{{ static('icons/mstile-144x144.png') }}">
     {# Chrome 39 for Android colour #}
-    <meta name="theme-color" content="#231F20">
+    <meta name="theme-color" content="#38a9f0">
     {% if og_image %}
         <meta property="og:image" content="{{ request.build_absolute_uri(og_image) }}">
     {% else %}
@@ -52,7 +52,6 @@
             <link rel="stylesheet" href="{{ static(DARK_STYLE_CSS) }}" media="(prefers-color-scheme: dark)">
         {% endif %}
         {% if INLINE_FONTAWESOME %}<link rel="stylesheet" href="{{ static('libs/fontawesome/font-awesome.css') }}">{% endif %}
-        <link rel="stylesheet" href="{{ static('source_sans_pro.css') }}">
         <link rel="stylesheet" type="text/css" href="{{ static('libs/clipboard/tooltip.css') }}">
         <link rel="stylesheet" type="text/css" href="{{ static('libs/select2/select2.css') }}">
     {% endcompress %}
@@ -196,9 +195,6 @@
     {% endif %}
 
     {# Don't run userscript since it may be malicious #}
-    {% if request.user.is_authenticated and request.profile.user_script and not request.user.is_impersonate and not tfa_in_progress and not ignore_user_script %}
-        <script type="text/javascript">{{ request.profile.user_script|safe }}</script>
-    {% endif %}
     <script>
         function submmit_language(lang) {
             if (lang != "{{ LANGUAGE_CODE }}" ) {
@@ -396,6 +392,10 @@
         {% endif %}
     </div>
 {% endif %}
+<div aria-hidden="true">
+    <img src="{{ static('icons/favicon-96x96.png') }}" alt="" class="csat-floater csat-floater-1">
+    <img src="{{ static('icons/favicon-96x96.png') }}" alt="" class="csat-floater csat-floater-2">
+</div>
 <div id="page-container">
     <noscript>
         <div id="noscript">{{ _('This site works best with JavaScript enabled.') }}</div>
@@ -428,8 +428,9 @@
     <footer>
         <span id="footer-content">
             <br>
-            {{_('proudly powered by %(dmoj)s', dmoj=safe('<a style="color: #808080" href="https://dmoj.ca"><b>DMOJ</b></a>'))}} |
-            {{_('follow us on %(github)s and %(facebook)s', github=safe('<a style="color: #808080" href="https://github.com/VNOI-Admin/OJ"><b>Github</b></a>'), facebook=safe('<a style="color: #808080" href="https://www.facebook.com/vnoi.wiki"><b>Facebook</b></a>'))}}
+            {{_('proudly powered by %(dmoj)s', dmoj=safe('<a style="color: #808080" href="https://dmoj.ca"><b>DMOJ</b></a>'))}} &amp;
+            <a style="color: #808080" href="https://github.com/VNOI-Admin/OJ"><b>VNOJ</b></a> |
+            <a style="color: #808080" href="https://www.facebook.com/csat.tutor"><b>CSAT Facebook</b></a>
             {% if misc_config.footer %}
                 {{ misc_config.footer|safe }} |
             {% endif %}

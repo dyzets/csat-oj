@@ -4,62 +4,56 @@
     overflow-x: auto;
 }
 
+// Card tables: white surface, small-caps headers, hairline rows, no cell grid
 .table {
     border-spacing: 0;
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    margin-bottom: 0.5em;
-    background: rgba($color_primary100, 0.01);
-    backdrop-filter: blur(3px);
+    margin-bottom: 0.8em;
+    background: $color_pageBg;
+    border: 1px solid rgba($color_primary100, 0.05);
+    border-radius: $table_header_rounding;
+    box-shadow: $shadow_card;
+    overflow: hidden;
 
     &.striped tr:nth-child(2n) {
-        background: rgba($color_primary100, 0.03);
+        background: rgba($color_primary100, 0.02);
     }
 
     th {
-        height: 2em;
-        color: $color_primary0;
-        background-color: $color_primary75;
-        border-color: $color_primary50;
-        border-width: 0 1px 1px 0;
-        border-style: solid;
-        padding: 4px 10px;
+        height: 2.6em;
+        color: $color_primary50;
+        background-color: rgba($color_primary100, 0.025);
+        border: none;
+        border-bottom: 1px solid rgba($color_primary100, 0.08);
+        padding: 6px 10px;
         vertical-align: middle;
         text-align: center;
         white-space: nowrap;
-        font-weight: 600;
-        font-size: 1.1em;
+        font-weight: 700;
+        font-size: 0.82em;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
     }
 
     td {
-        border-color: $color_primary25;
-        border-width: 0 1px 1px 0;
-        border-style: solid;
-        padding: 7px 5px;
+        border: none;
+        border-bottom: 1px solid rgba($color_primary100, 0.05);
+        padding: 9px 8px;
         vertical-align: middle;
         text-align: center;
     }
 
-    // Border fixes
-    th:first-child, td:first-child {
-        border-left-width: 1px;
+    tbody tr:last-child td {
+        border-bottom: none;
     }
 
-    tr:first-child th, tr:first-child td {
-        border-top-width: 1px;
-    }
+    tbody tr {
+        transition: background-color 0.15s linear;
 
-    // Rounded corners for <th>
-    tr:first-child th:first-child {
-        border-top-left-radius: $table_header_rounding;
-    }
-
-    tr:first-child th:last-child {
-        border-top-right-radius: $table_header_rounding;
-    }
-
-    tbody tr:last-child th:first-child {
-        border-bottom-left-radius: $table_header_rounding;
+        &:hover {
+            background: rgba($csat-sky, if($is_light_theme, 0.06, 0.09));
+        }
     }
 }

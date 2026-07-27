@@ -11,10 +11,15 @@ from . import registry
 @registry.function
 def gravatar(email, size=80, default=None):
     if isinstance(email, Profile):
+        if email.avatar_url:
+            return email.avatar_url
         if default is None:
             default = email.mute
         email = email.user.email
     elif isinstance(email, AbstractUser):
+        profile = getattr(email, 'profile', None)
+        if profile is not None and profile.avatar_url:
+            return profile.avatar_url
         email = email.email
 
     gravatar_url = 'https://www.gravatar.com/avatar/' + hashlib.md5(utf8bytes(email.strip().lower())).hexdigest() + '?'

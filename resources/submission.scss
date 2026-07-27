@@ -2,12 +2,12 @@
 
 .info-float {
     position: sticky;
-    top: 60px;
+    top: 86px;
     width: 20%;
 }
 
 #submissions-table {
-    background: rgba($color_primary100, .01);
+    background: transparent;
 }
 
 .submissions-status-table {
@@ -16,23 +16,22 @@
 
 .submission-row {
     display: flex;
-    border-top: $color_primary25 1px solid;
-    border-left: $color_primary25 1px solid;
-    border-right: $color_primary25 1px solid;
+    border: 1px solid rgba($color_primary100, 0.05);
+    border-radius: 12px;
+    background: $color_pageBg;
+    box-shadow: $shadow_card;
+    overflow: hidden;
+    margin-bottom: 9px;
     transition: background-color linear 0.2s;
 
     &:hover {
-        background: $color_primary10;
-    }
-
-    &:not(:empty) ~ & {
-        border-top: none;
+        background: rgba($csat-sky, if($is_light_theme, 0.05, 0.08));
     }
 
     > div {
         padding: 7px 5px;
         vertical-align: middle;
-        border-bottom: $color_primary25 1px solid;
+        border-bottom: none;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -42,8 +41,7 @@
         min-width: 80px;
         width: 80px;
         text-align: center;
-        border-bottom-color: $color_primary0;
-        border-right: $color_primary25 1px solid;
+        border-right: none;
 
         .state {
             font-size: 0.7em;
@@ -53,7 +51,8 @@
 
         .score {
             // font-size: 1.3em;
-            color: #000;
+            font-weight: 700;
+            color: inherit;
 
             .grading-spinner {
                 color: $color_primary100;
@@ -97,7 +96,7 @@
         width: 70px;
         white-space: nowrap;
         text-align: center;
-        border-left: $color_primary25 1px solid;
+        border-left: 1px solid rgba($color_primary100, 0.06);
 
         .time {
             font-weight: bold;
@@ -220,7 +219,7 @@ label[for="language"], label[for="status"], label[for="organization"] {
     }
 
     .count {
-        color: black;
+        color: $color_primary100;
     }
 }
 
@@ -259,9 +258,9 @@ label[for="language"], label[for="status"], label[for="organization"] {
         padding-left: 1em;
         padding-bottom: 3px;
         padding-top: 3px;
-        border: 1px solid #2980b9;
+        border: 1px solid rgba($csat-cobalt, 0.45);
         border-left-width: .5em;
-        border-radius: 4px;
+        border-radius: $widget_border_radius;
         color: $color_primary75;
     }
 

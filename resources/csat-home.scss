@@ -1,0 +1,420 @@
+@use "vars" as *;
+
+// ===== CSAT landing (homepage) =====
+// Poster language from CSAT brand media: bordered paper boxes, hard offset
+// shadows, lime tag chips, solid color stat tiles, chunky uppercase display.
+
+.csat-hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3em;
+    align-items: center;
+    padding: 2.2em 0 1.6em;
+
+    h1 {
+        font-size: clamp(2em, 4.2vw, 3.3em);
+        line-height: 1.14; // room for Vietnamese stacked diacritics
+        text-transform: uppercase;
+        letter-spacing: -0.015em;
+        margin: 0 0 0.35em;
+        color: $color_primary100;
+    }
+}
+
+.csat-hl {
+    color: if($is_light_theme, $csat-cobalt, $csat-sky);
+}
+
+.csat-hero-sub {
+    font-size: 1.15em;
+    line-height: 1.55;
+    color: $color_primary75;
+    max-width: 34em;
+    margin: 0 0 1.5em;
+}
+
+.csat-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9em;
+}
+
+a.csat-btn {
+    display: inline-block;
+    font-family: $ui-fonts;
+    font-weight: 700;
+    font-size: 1.05em;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.7em 1.3em;
+    border-radius: $widget_border_radius;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+a.csat-btn--primary {
+    background: $csat-cobalt;
+    color: #fff;
+    box-shadow: 3px 3px 0 $shadow_hard;
+
+    &:hover {
+        background: $csat-cobalt-deep;
+        color: #fff;
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0 $shadow_hard;
+    }
+
+    &:active {
+        color: #fff;
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 $shadow_hard;
+    }
+}
+
+a.csat-btn--ghost {
+    border: 2px solid $color_primary100;
+    color: $color_primary100;
+
+    &:hover {
+        background: rgba($color_primary100, 0.07);
+        color: $color_primary100;
+    }
+
+    &:active {
+        color: $color_primary100;
+        transform: translate(1px, 1px);
+    }
+}
+
+.csat-hero-art {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+    max-width: 26em;
+
+    img {
+        display: block;
+        width: 100%;
+        border: 3px solid $csat-ink;
+        border-radius: $radius_card;
+        box-shadow: 9px 9px 0 $shadow_hard;
+        transform: rotate(-1.5deg);
+    }
+}
+
+.csat-sticker {
+    position: absolute;
+    top: -1.1em;
+    right: -0.6em;
+    background: $csat-lime;
+    color: $csat-ink;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.95em;
+    letter-spacing: 0.02em;
+    padding: 0.45em 0.8em;
+    border: 2px solid $csat-ink;
+    border-radius: $widget_border_radius;
+    box-shadow: 3px 3px 0 $shadow_hard;
+    transform: rotate(2.5deg);
+}
+
+// --- achievement tiles ---
+.csat-stats {
+    margin: 1em 0 2.6em;
+}
+
+.csat-stats-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3em 1.2em;
+    margin-bottom: 1.1em;
+
+    h2 {
+        font-size: 1.45em;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        margin: 0;
+        color: $color_primary100;
+    }
+
+    p {
+        font-family: $monospace-fonts;
+        font-size: 0.88em;
+        color: $color_primary75;
+        margin: 0;
+    }
+}
+
+.csat-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.1em;
+}
+
+.csat-stat {
+    border: 2px solid if($is_light_theme, $csat-ink, $color_primary25);
+    border-radius: $radius_card;
+    box-shadow: 4px 4px 0 $shadow_hard;
+    padding: 1em 1em 0.9em;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+    &:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 $shadow_hard;
+    }
+
+    b {
+        display: block;
+        font-family: $display-fonts;
+        font-weight: 900;
+        font-size: 2.7em;
+        line-height: 1;
+    }
+
+    span {
+        display: block;
+        margin-top: 0.35em;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.86em;
+        letter-spacing: 0.03em;
+        line-height: 1.4;
+    }
+
+    &.csat-stat--cobalt { background: $csat-cobalt; color: #fff; }
+    &.csat-stat--ink { background: $csat-ink; color: #fff; }
+    &.csat-stat--sky { background: $csat-sky; color: $csat-ink; }
+    &.csat-stat--orange { background: $csat-orange; color: $csat-ink; }
+    &.csat-stat--lime { background: $csat-lime; color: $csat-ink; }
+}
+
+// --- section headings ---
+.csat-h2 {
+    font-size: clamp(1.6em, 3vw, 2.3em);
+    text-transform: uppercase;
+    line-height: 1.2;
+    margin: 0 0 1em;
+}
+
+.csat-h2--boxed {
+    display: inline-block;
+    background: $csat-ink;
+    padding: 0.28em 0.55em 0.34em;
+    border-radius: $widget_border_radius;
+
+    @if not $is_light_theme {
+        border: 1px solid $color_primary25;
+    }
+
+    .csat-h2-sky { color: $csat-sky; }
+    .csat-h2-lime { color: $csat-lime; }
+}
+
+// --- course tracks ---
+.csat-tracks {
+    margin: 0 0 3em;
+}
+
+.csat-track-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.7em;
+    margin-top: 1.4em;
+}
+
+.csat-track {
+    position: relative;
+    border: 2px solid $color_primary100;
+    border-radius: $radius_card;
+    background: $color_pageBg;
+    box-shadow: 5px 5px 0 $shadow_hard;
+    padding: 1.9em 1.4em 1.1em;
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        font-size: 1.1em;
+        font-weight: 500;
+        padding: 0.35em 0;
+
+        &::before {
+            content: '';
+            display: inline-block;
+            width: 0.5em;
+            height: 0.5em;
+            background: if($is_light_theme, $csat-cobalt, $csat-sky);
+            margin-right: 0.6em;
+        }
+    }
+}
+
+.csat-track-tag {
+    position: absolute;
+    top: -1em;
+    left: 1em;
+    background: $csat-lime;
+    color: $csat-ink;
+    border: 2px solid $csat-ink;
+    border-radius: $widget_border_radius;
+    box-shadow: 2px 2px 0 $shadow_hard;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 0.35em 0.75em;
+    transform: rotate(-1.2deg);
+}
+
+.csat-meta {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7em;
+    margin: 1.6em 0 0;
+    padding: 0;
+
+    li {
+        font-family: $monospace-fonts;
+        font-weight: 600;
+        font-size: 0.9em;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        border: 2px solid $color_primary100;
+        border-radius: $widget_border_radius;
+        padding: 0.45em 0.8em;
+        color: $color_primary90;
+    }
+}
+
+// --- roadmap ---
+.csat-roadmap {
+    margin: 0 0 3em;
+}
+
+.csat-roadmap-sub {
+    font-family: $monospace-fonts;
+    font-size: 1em;
+    color: $color_primary75;
+    margin: -0.4em 0 1.5em;
+}
+
+.csat-stage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5em;
+}
+
+.csat-stage {
+    position: relative;
+    background: $color_pageBg;
+    border: 2px solid $color_primary100;
+    border-top: 8px solid var(--stage-c);
+    border-radius: $radius_card;
+    box-shadow: 5px 5px 0 $shadow_hard;
+    padding: 1.1em 1.2em;
+
+    h3 {
+        font-weight: 900;
+        text-transform: uppercase;
+        font-size: 1.05em;
+        line-height: 1.35;
+        letter-spacing: 0.01em;
+        margin: 0 3em 0.5em 0;
+    }
+
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        font-family: $monospace-fonts;
+        font-size: 0.95em;
+        padding: 0.22em 0;
+        color: $color_primary90;
+
+        &::before {
+            content: '+';
+            color: var(--stage-c);
+            font-weight: 600;
+            margin-right: 0.5em;
+        }
+    }
+}
+
+.csat-stage-num {
+    position: absolute;
+    top: 0.75em;
+    right: 0.9em;
+    width: 1.8em;
+    height: 1.8em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--stage-c);
+    color: var(--stage-t, #fff);
+    font-family: $display-fonts;
+    font-weight: 900;
+    font-size: 1.1em;
+    border: 2px solid $color_primary100;
+    border-radius: $widget_border_radius;
+}
+
+.csat-stage--orange { --stage-c: #{$csat-orange}; --stage-t: #{$csat-ink}; }
+.csat-stage--cobalt { --stage-c: #{$csat-cobalt}; }
+.csat-stage--green { --stage-c: #{$csat-green}; }
+.csat-stage--yellow { --stage-c: #{$csat-yellow}; --stage-t: #{$csat-ink}; }
+.csat-stage--purple { --stage-c: #{$csat-purple}; }
+.csat-stage--teal { --stage-c: #{$csat-teal}; }
+
+// --- responsive collapse ---
+@media (max-width: 1100px) {
+    .csat-stat-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .csat-stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .csat-hero {
+        grid-template-columns: 1fr;
+        gap: 2.2em;
+        padding-top: 1.2em;
+    }
+
+    .csat-hero-art {
+        max-width: 19em;
+        margin: 0.5em auto 0;
+    }
+
+    .csat-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .csat-track-grid {
+        grid-template-columns: 1fr;
+        gap: 2em;
+    }
+
+    .csat-stage-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    a.csat-btn, .csat-stat {
+        transition: none;
+
+        &:hover, &:active {
+            transform: none;
+        }
+    }
+}

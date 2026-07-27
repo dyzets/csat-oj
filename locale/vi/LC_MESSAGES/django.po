@@ -4767,7 +4767,6 @@ msgstr "Tính lại điểm cho %s..."
 msgid "Successfully scheduled %d submission for rejudging."
 msgid_plural "Successfully scheduled %d submissions for rejudging."
 msgstr[0] "Đã lên lịch chấm lại %d bài giải"
-msgstr[1] "Đã lên lịch chấm lại %d bài giải"
 
 #: judge/views/ranked_submission.py:67 judge/views/ranked_submission.py:70
 #, python-format
@@ -7345,7 +7344,6 @@ msgstr ""
 msgid "Author:"
 msgid_plural "Authors:"
 msgstr[0] "Tác giả:"
-msgstr[1] "Các tác giả:"
 
 #: templates/problem/import-polygon.html:95
 msgid "Not valid Polygon package"
@@ -7512,7 +7510,6 @@ msgstr "Gửi bài giải"
 msgid "%(counter)s submission left"
 msgid_plural "%(counter)s submissions left"
 msgstr[0] "Còn %(counter)s lần nộp"
-msgstr[1] "Còn %(counter)s lần nộp"
 
 #: templates/problem/problem.html:171
 msgid "0 submissions left"
@@ -7579,7 +7576,6 @@ msgstr "Nguồn bài:"
 msgid "Problem type"
 msgid_plural "Problem types"
 msgstr[0] "Dạng bài"
-msgstr[1] "Dạng bài"
 
 #: templates/problem/problem.html:338
 msgid "Allowed languages"
@@ -7594,7 +7590,6 @@ msgstr "Không có máy chấm %(lang)s đang online"
 msgid "Judge:"
 msgid_plural "Judges:"
 msgstr[0] "Máy chấm"
-msgstr[1] "Các máy chấm"
 
 #: templates/problem/problem.html:375
 msgid "none available"
@@ -9102,6 +9097,865 @@ msgstr "Không tìm thấy URL rút gọn."
 #: urlshortener/views.py:97
 msgid "This shortened URL is not active."
 msgstr "URL rút gọn này không hoạt động."
+
+msgid "Catalan"
+msgstr "Tiếng Catalan"
+
+msgid "German"
+msgstr "Tiếng Đức"
+
+msgid "Greek"
+msgstr "Tiếng Hy Lạp"
+
+msgid "Spanish"
+msgstr "Tiếng Tây Ban Nha"
+
+msgid "French"
+msgstr "Tiếng Pháp"
+
+msgid "Croatian"
+msgstr "Tiếng Croatia"
+
+msgid "Hungarian"
+msgstr "Tiếng Hung-ga-ri"
+
+msgid "Japanese"
+msgstr "Tiếng Nhật Bản"
+
+msgid "Korean"
+msgstr "Tiếng Hàn Quốc"
+
+msgid "Brazilian Portuguese"
+msgstr "Tiếng Braxin-Bồ Đào Nha"
+
+msgid "Romanian"
+msgstr "Tiếng Romania"
+
+msgid "Russian"
+msgstr "Tiếng Nga"
+
+msgid "Serbian (Latin)"
+msgstr "Tiếng Séc-bi (Latin)"
+
+msgid "Turkish"
+msgstr "Tiếng Thổ Nhĩ Kỳ"
+
+msgid "Simplified Chinese"
+msgstr "Tiếng Trung (Giản thể)"
+
+msgid "Traditional Chinese"
+msgstr "Tiếng Trung (Phồn thể)"
+
+msgid "Edit reason"
+msgstr "Chỉnh sửa lý do"
+
+msgid "Set publish date to now"
+msgstr "Chỉnh thời gian xuất bản đến hiện tại"
+
+msgid "Mark problems as public"
+msgstr "Công bố đề bài"
+
+msgid "Memory"
+msgstr "Bộ nhớ"
+
+msgid "Included problems"
+msgstr "Bao gồm các đề"
+
+msgid "These problems are included in this group of problems."
+msgstr "Các đề bài này đã được bao gồm trong nhóm."
+
+msgid "These problems are included in this type of problems."
+msgstr "Các đề bài đã chọn đã được bao gồm trong loại bài này."
+
+msgid "You must solve at least one problem before your voice can be heard."
+msgstr "Bạn cần phải giải ít nhất một bài trước khi bạn tạo một ticket mới."
+
+msgid "Ties will be broken by the last score altering submission time."
+msgstr ""
+"Kết quả do điểm bằng nhau có thể bị thay đổi bởi tổng thời gian nạp bài."
+
+msgid "You must solve at least one problem before you can update your profile."
+msgstr "Bạn cần phải giải ít nhất một bài trước khi được quyền cập nhật hồ sơ."
+
+msgid "Problem code must be ^[a-z0-9]+$"
+msgstr "Mã đầu bài chỉ bao gồm ^[a-z0-9]+$"
+
+msgid "Contest id must be ^[a-z0-9]+$"
+msgstr "Id cuộc thi phải bao gồm ^[a-z0-9]+$"
+
+msgid "Unrated"
+msgstr "Chưa xếp hạng"
+
+msgid "Page code must be ^[pcs]:[a-z0-9]+$|^b:\\d+$"
+msgstr "Mã trang phải bao gồm ^[pcs]:[a-z0-9]+$|^b:\\d+$"
+
+msgid "comment lock"
+msgstr "khoá bình luận"
+
+msgid "comment locks"
+msgstr "khoá các bình luận"
+
+msgid "Hidden permanently"
+msgstr "Ẩn vĩnh viễn"
+
+msgid "testers see scoreboard"
+msgstr "tester thấy bảng xếp hạng"
+
+msgid "If testers can see the scoreboard."
+msgstr "Nếu người kiểm tra có thể nhìn thấy bảng điểm."
+
+msgid "testers see submissions"
+msgstr "người kiểm tra xem các bài nộp"
+
+msgid "If testers can see in-contest submissions."
+msgstr "Nếu người kiểm tra có thể thấy các bài nộp trong cuộc thi."
+
+msgid "spectators"
+msgstr "người theo dõi"
+
+msgid ""
+"These users will be able to spectate the contest, but not see the problems "
+"ahead of time."
+msgstr ""
+"Những người dùng này sẽ có thể theo dõi cuộc thi, nhưng không thể nhìn thấy "
+"các vấn đề trước mắt."
+
+msgid "can see contest submissions"
+msgstr "có thể xem các bài dự thi"
+
+msgid "These users will be able to see in-contest submissions."
+msgstr "Những người dùng này sẽ có thể xem các bài nộp trong cuộc thi."
+
+msgid "Scoreboard visibility through the duration of the contest."
+msgstr "Sự hiện thị của bảng điểm trong cuộc thi."
+
+msgid "If non-empty, only these users may see the contest."
+msgstr "Nếu không để trống, chỉ những người dùng này mới có thể xem cuộc thi."
+
+msgid "If non-empty, only these organizations may see the contest."
+msgstr "Nếu không để trống, chỉ những tổ chức này mới có thể xem cuộc thi."
+
+msgid "limit organizations that can join"
+msgstr "giới hạn các tổ chức có thể tham gia"
+
+msgid "join organizations"
+msgstr "tham gia các tổ chức"
+
+msgid "If non-empty, only these organizations may join the contest."
+msgstr ""
+"Nếu không để trống, chỉ những tổ chức này mới có thể tham gia cuộc thi."
+
+msgid "classes"
+msgstr "các lớp học"
+
+msgid "If organization private, only these classes may see the contest."
+msgstr "Nếu tổ chức là riêng tư, chỉ những lớp này mới có thể xem cuộc thi."
+
+msgid "max submissions"
+msgstr "gửi tối đa"
+
+msgid "Edit post visibility"
+msgstr "Chỉnh sửa mức độ hiển thị của bài đăng"
+
+msgid "A short, unique code for the problem, used in the URL after /problem/"
+msgstr "Một mã ngắn duy nhất cho đề bài, sử dụng sau /problem/ trong URL."
+
+msgid ""
+"The memory limit for this problem, in kilobytes (e.g. 256mb = 262144 "
+"kilobytes)."
+msgstr ""
+"Giới hạn bộ nhớ (kilobytes) cho bài tập này (chẳng hạn 256mb = 262144 "
+"kilobytes)."
+
+msgid "short circuit"
+msgstr "ngắn mạch"
+
+msgid "If private, only these organizations may see the problem."
+msgstr "Nếu riêng tư, chỉ những tổ chức này có thể xem bài tập."
+
+msgid "problem clarification"
+msgstr "làm rõ vấn đề"
+
+msgid "problem clarifications"
+msgstr "làm rõ vấn đề"
+
+msgid "voter"
+msgstr "người bình chọn"
+
+msgid "vote time"
+msgstr "thời gian vote"
+
+msgid "note"
+msgstr "ghi chú"
+
+msgid "problem vote"
+msgstr "Bình chọn cho bài"
+
+msgid "Non-trailing spaces"
+msgstr "Dấu cách liền"
+
+msgid "Unordered"
+msgstr "Không sắp xếp"
+
+msgid "class membership required"
+msgstr "thành viên lớp học yêu cầu"
+
+msgid "Whether members are compelled to select a class when joining."
+msgstr ""
+"Liệu các thành viên có bắt buộc phải chọn một lớp học khi tham gia hay không."
+
+msgid ""
+"Class membership cannot be enforced when organization has open enrollment."
+msgstr ""
+"Tư cách thành viên của lớp không thể được thực thi khi tổ chức có đăng ký mở."
+
+msgid "The organization that this class belongs to."
+msgstr "Tổ chức mà lớp học này thuộc về."
+
+msgid "class name"
+msgstr "tên lớp"
+
+msgid "class slug"
+msgstr "slug lớp"
+
+msgid "Class name shown in URLs."
+msgstr "Tên lớp được hiển thị trong URL."
+
+msgid "class description"
+msgstr "mô tả lớp học"
+
+msgid "is class active"
+msgstr "lớp có hoạt động"
+
+msgid "Those who can approve membership to this class."
+msgstr "Những người có thể phê duyệt làm thành viên của lớp học này."
+
+msgid "members"
+msgstr "các thành viên"
+
+msgid "%(class)s in %(organization)s"
+msgstr "%(class)s trong %(organization)s"
+
+msgid "class"
+msgstr "lớp"
+
+msgid "submission source"
+msgstr "nguồn nộp"
+
+msgid "submission sources"
+msgstr "các nguồn nộp"
+
+msgid "tickets"
+msgstr "vé"
+
+msgid "ticket message"
+msgstr "tin nhắn vé"
+
+msgid "ticket messages"
+msgstr "các tin nhắn vé"
+
+msgid "Page [page] of [topage]"
+msgstr "Trang [page] / [topage]"
+
+msgid "Page %s of %s"
+msgstr "Trang số %s trên %s"
+
+msgid "Newbie"
+msgstr "Newbie"
+
+msgid "Amateur"
+msgstr "Amateur"
+
+msgid "Expert"
+msgstr "Expert"
+
+msgid "Candidate Master"
+msgstr "Candidate Master"
+
+msgid "Master"
+msgstr "Master"
+
+msgid "Grandmaster"
+msgstr "Grandmaster"
+
+msgid "Target"
+msgstr "Đích"
+
+msgid "Input file for case %d does not exist: %s"
+msgstr "Các tập tin đầu vào cho trường hợp %d không tồn tại: %s"
+
+msgid "Output file for case %d does not exist: %s"
+msgstr "Các tập tin đầu ra cho trường hợp %d không tồn tại: %s"
+
+msgid "You must solve at least one problem before you can vote."
+msgstr "Bạn cần phải giải ít nhất một bài trước khi được quyền bầu chọn."
+
+msgid "You already voted."
+msgstr "Bạn đã bỏ phiếu rồi."
+
+msgid "Cannot enter"
+msgstr "Không thể vào"
+
+msgid "You are not able to join this contest."
+msgstr "Bạn không thể tham gia cuộc thi này."
+
+msgid "no permission for %s"
+msgstr "không cho phép %s"
+
+msgid "%s Members"
+msgstr "%s thành viên"
+
+msgid "Class {name} in {organization}"
+msgstr "Lớp {name} trong {organization}"
+
+msgid "Class {name} - {organization}"
+msgstr "Lớp {name} - {organization}"
+
+msgid "Request to join {name} in {organization}"
+msgstr "Yêu cầu tham gia {name} trong {organization}"
+
+msgid "success"
+msgstr "thành công"
+
+msgid "Do you want me to ban you?"
+msgstr "Bạn có muốn bị tôi ngăn chặn?"
+
+msgid "Other"
+msgstr "Khác"
+
+msgid "Language statistics"
+msgstr "Thống kê theo ngôn ngữ"
+
+msgid "Version matrix"
+msgstr "Ma trận phiên bản"
+
+msgid "You must solve at least one problem before you can create a ticket."
+msgstr ""
+"Bạn cần phải giải ít nhất một bài trước khi được quyền tạo một thẻ mới."
+
+msgid "proudly powered by **DMOJ**"
+msgstr "dựa trên nền tảng **DMOJ**"
+
+msgid "You cannot join this contest."
+msgstr "Bạn không thể tham gia cuộc thi này."
+
+msgid "The scoreboard will be **hidden**, even after the contest is over."
+msgstr "Bảng xếp hạng sẽ bị **ẩn** cho đến khi kỳ thi kết thúc."
+
+msgid "AC Rate"
+msgstr "Tỷ lệ AC"
+
+msgid "Additionally, only the following organizations may access this contest:"
+msgstr "Thêm vào đó, chỉ có các tổ chức sau có thể truy cập vào cuộc thi này:"
+
+msgid "Only the following organizations may access this contest:"
+msgstr "Chỉ có các tổ chức sau có thể truy cập vào cuộc thi này:"
+
+msgid "Additionally, only the following classes may access this contest:"
+msgstr "Thêm vào đó, chỉ có các lớp học sau có thể truy cập vào cuộc thi này:"
+
+msgid "Only the following classes may access this contest:"
+msgstr "Chỉ có các lớp học sau có thể truy cập vào cuộc thi này:"
+
+msgid "Alternatively, the following classes may access this contest:"
+msgstr "Ngoài ra, các lớp sau có thể truy cập cuộc thi này:"
+
+msgid "Show organizations"
+msgstr "Hiển thị các tổ chức"
+
+msgid "View members"
+msgstr "Xem các thành viên"
+
+msgid "Class"
+msgstr "Lớp"
+
+msgid "Joined"
+msgstr "Đã tham gia"
+
+msgid "Request to join"
+msgstr "Yêu cầu tham gia"
+
+msgid "Select your class:"
+msgstr "Chọn lớp của bạn:"
+
+msgid "Show columns:"
+msgstr "Hiển thị các cột:"
+
+msgid "Output prefix"
+msgstr "Tiền tố đầu ra"
+
+msgid "Output limit"
+msgstr "Giới hạn đầu ra"
+
+msgid "Checker"
+msgstr "Trình chấm"
+
+msgid "AC %%"
+msgstr "AC %%"
+
+msgid "Time Limit:"
+msgstr "Giới hạn thời gian:"
+
+msgid "Memory Limit:"
+msgstr "Giới hạn bộ nhớ:"
+
+msgid "Vote!"
+msgstr "Bình chọn!"
+
+msgid "Delete vote"
+msgstr "Xóa vote"
+
+msgid "Number of votes: %(val)d"
+msgstr "Số lượng vote: %(val)d"
+
+msgid ""
+"See you soon! If you have problems activating your account, feel free to "
+"send us an email at %(email)s."
+msgstr ""
+"Hẹn gặp lại! Nếu bạn có vấn đề về kích hoạt tài khoản của bạn, hãy email cho "
+"chúng tôi tại %(email)s"
+
+msgid "Activate your %(site_name)s account"
+msgstr "Kích hoạt tài khoản %(site_name)s của bạn"
+
+msgid ""
+"To reset the password for your account \"%(username)s\", click the link "
+"below."
+msgstr ""
+"Để reset lại mật khẩu tài khoản \"%(username)s\" của bạn, nhấn vào link dưới "
+"đây"
+
+msgid ""
+"See you soon! If you have problems resetting your password, feel free to "
+"shoot us an email at %(email)s."
+msgstr ""
+"Hẹn gặp lại! Nếu bạn có vấn đề gì về thiết lập lại mật khẩu, hãy gửi email "
+"cho chúng tôi tại %(email)s."
+
+msgid ""
+"If you lost your authentication device and are unable to use your scratch "
+"codes, please contact us at %(email)s."
+msgstr ""
+"Nếu bạn đánh mất thiết bị xác minh và không thể sử dụng mã dự phòng, hãy "
+"liên lạc chúng tôi bằng email %(email)s."
+
+msgid "Submission Statistics"
+msgstr "Thống kê bài nộp"
+
+msgid "AC Submissions by Language"
+msgstr "Các bài nộp đã AC theo ngôn ngữ"
+
+msgid "Affiliated organizations:"
+msgstr "Tổ chức đại diện:"
+
+msgid "Two-factor Authentication is enabled:"
+msgstr "Xác thực 2 yếu tố đã được kích hoạt:"
+
+msgid "API token:"
+msgstr "Mã API:"
+
+msgid "User-script:"
+msgstr "Script tự định nghĩa:"
+
+#. CSAT custom: mentor (gia sư) feature
+msgid "mentor"
+msgstr "gia sư"
+
+msgid "mentors"
+msgstr "gia sư"
+
+msgid "mentor achievement"
+msgstr "thành tích gia sư"
+
+msgid "mentor achievements"
+msgstr "thành tích gia sư"
+
+msgid "mentor press article"
+msgstr "bài báo về gia sư"
+
+msgid "mentor press articles"
+msgstr "bài báo về gia sư"
+
+msgid "photo"
+msgstr "ảnh"
+
+msgid "achievement"
+msgstr "thành tích"
+
+msgid "thumbnail"
+msgstr "ảnh thu nhỏ"
+
+msgid "education"
+msgstr "học vấn"
+
+msgid "quote"
+msgstr "trích dẫn"
+
+msgid "gold trophy"
+msgstr "cúp vàng"
+
+msgid "orange medal"
+msgstr "huy chương cam"
+
+msgid "blue badge"
+msgstr "huy hiệu xanh"
+
+msgid "Portrait, ideally square or 3:4."
+msgstr "Ảnh chân dung, tốt nhất là vuông hoặc 3:4."
+
+msgid "Shown in blue under the name, e.g. school / university."
+msgstr "Hiển thị màu xanh dưới tên, ví dụ trường / đại học."
+
+msgid "Comma-separated chips, e.g. \"VOI, APIO, 30/4, ICPC\"."
+msgstr "Các nhãn cách nhau bằng dấu phẩy, ví dụ \"VOI, APIO, 30/4, ICPC\"."
+
+msgid "Short line shown in quotes, e.g. teaching experience."
+msgstr "Dòng ngắn hiển thị trong ngoặc kép, ví dụ kinh nghiệm giảng dạy."
+
+#. CSAT custom: student award (thành tích học viên) feature
+msgid "student award"
+msgstr "thành tích học viên"
+
+msgid "student awards"
+msgstr "thành tích học viên"
+
+msgid "award category"
+msgstr "mục thành tích"
+
+msgid "award categories"
+msgstr "mục thành tích"
+
+msgid "category"
+msgstr "mục"
+
+msgid "photos"
+msgstr "số ảnh"
+
+msgid "Heading shown above the photos, e.g. \"Giải HSG quốc gia\"."
+msgstr "Tiêu đề hiển thị phía trên các ảnh, ví dụ \"Giải HSG quốc gia\"."
+
+msgid "The section this photo is shown under."
+msgstr "Mục mà ảnh này được hiển thị bên dưới."
+
+msgid "student name"
+msgstr "họ tên học viên"
+
+msgid "school"
+msgstr "trường"
+
+msgid "prize"
+msgstr "giải thưởng"
+
+msgid "tier"
+msgstr "hạng giải"
+
+msgid "course"
+msgstr "khóa học"
+
+msgid "gold (first prize)"
+msgstr "vàng (Giải Nhất)"
+
+msgid "silver (second prize)"
+msgstr "bạc (Giải Nhì)"
+
+msgid "bronze (third prize)"
+msgstr "đồng (Giải Ba)"
+
+msgid "special (top scorer / other)"
+msgstr "đặc biệt (Thủ khoa / khác)"
+
+msgid "(none)"
+msgstr "(chưa có)"
+
+msgid "Portrait, ideally square."
+msgstr "Ảnh chân dung, tốt nhất là ảnh vuông."
+
+msgid "School - province, e.g. \"THPT Chuyên Nguyễn Du - Đắk Lắk\"."
+msgstr "Trường - tỉnh, ví dụ \"THPT Chuyên Nguyễn Du - Đắk Lắk\"."
+
+msgid "Card headline, e.g. \"Học Sinh Giỏi Quốc Gia\"."
+msgstr "Tiêu đề thẻ, ví dụ \"Học Sinh Giỏi Quốc Gia\"."
+
+msgid "Bottom pill, e.g. \"Giải Nhất 2025\"."
+msgstr "Nhãn dưới thẻ, ví dụ \"Giải Nhất 2025\"."
+
+msgid "Controls the card accent color."
+msgstr "Quyết định màu nhấn của thẻ."
+
+msgid "Optional line under the contest, e.g. \"Khóa Luyện Đề\"."
+msgstr "Dòng tuỳ chọn dưới tên kỳ thi, ví dụ \"Khóa Luyện Đề\"."
+
+#. CSAT custom: student award gallery rework
+msgid "caption"
+msgstr "chú thích"
+
+msgid ""
+"The honor graphic — it should already contain the student name, school and "
+"achievement."
+msgstr ""
+"Ảnh vinh danh — ảnh nên chứa sẵn họ tên, trường và thành tích của học viên."
+
+msgid "Optional, used in the admin list and as the image alt text."
+msgstr ""
+"Tuỳ chọn, dùng trong danh sách quản trị và làm văn bản thay thế cho ảnh."
+
+msgid "Your real full name."
+msgstr "Họ và tên thật của bạn."
+
+msgid "phone number"
+msgstr "số điện thoại"
+
+msgid "Enter a valid phone number."
+msgstr "Số điện thoại không hợp lệ."
+
+msgid "avatar URL"
+msgstr "link ảnh đại diện"
+
+msgid "Link to an image used as your avatar."
+msgstr "Link tới ảnh được dùng làm ảnh đại diện của bạn."
+
+msgid "The avatar link must start with http:// or https://."
+msgstr "Link ảnh đại diện phải bắt đầu bằng http:// hoặc https://."
+
+msgid "e.g. Nguyễn Văn An"
+msgstr "ví dụ: Nguyễn Văn An"
+
+msgid "e.g. 0912 345 678"
+msgstr "ví dụ: 0912 345 678"
+
+msgid "Personal information"
+msgstr "Thông tin cá nhân"
+
+msgid "Phone number"
+msgstr "Số điện thoại"
+
+msgid "Only you and the site administrators can see this."
+msgstr "Chỉ bạn và quản trị viên của trang nhìn thấy thông tin này."
+
+msgid "Avatar link"
+msgstr "Link ảnh đại diện"
+
+msgid "No image link yet?"
+msgstr "Chưa có link ảnh?"
+
+msgid "Open"
+msgstr "Mở"
+
+msgid "click Start uploading and choose your photo"
+msgstr "bấm Start uploading rồi chọn ảnh của bạn"
+
+msgid "copy the Direct link and paste it in the box above."
+msgstr "copy dòng Direct link rồi dán vào ô phía trên."
+
+msgid "Leave this empty to use the default avatar."
+msgstr "Để trống nếu bạn muốn dùng ảnh đại diện mặc định."
+
+msgid "Self-description"
+msgstr "Giới thiệu bản thân"
+
+msgid "Preferences"
+msgstr "Tùy chọn"
+
+msgid "Security & account"
+msgstr "Bảo mật & tài khoản"
+
+msgid "Account"
+msgstr "Tài khoản"
+
+msgid "Two-factor Authentication"
+msgstr "Xác thực hai lớp"
+
+msgid "Disabled"
+msgstr "Đang tắt"
+
+msgid "Choose items and order by drag & drop."
+msgstr "Chọn mục và sắp xếp bằng cách kéo thả."
+
+msgid "grader"
+msgstr "bộ chấm"
+
+msgid "Interactive (interactor)"
+msgstr "Tương tác (interactor)"
+
+msgid "Function signature grading (IOI-style)"
+msgstr "Chấm theo chữ ký hàm (kiểu IOI)"
+
+msgid "Output only"
+msgstr "Chỉ nộp output"
+
+msgid "Standard input/output"
+msgstr "Đầu vào/ra chuẩn"
+
+msgid "Via files (Themis style)"
+msgstr "Qua file (kiểu Themis)"
+
+msgid "interactor / grader file"
+msgstr "file interactor / bộ chấm"
+
+msgid "grader header file"
+msgstr "file header của bộ chấm"
+
+msgid "Grader arguments as a JSON object."
+msgstr "Tham số bộ chấm dạng đối tượng JSON."
+
+msgid "IO method"
+msgstr "Kiểu vào/ra"
+
+msgid "Custom checker type"
+msgstr "Loại trình chấm riêng"
+
+msgid "Let the submission define its own main()"
+msgstr "Cho phép bài nộp tự viết hàm main()"
+
+msgid "For example BAI.INP. Only used when reading from a file."
+msgstr "Ví dụ BAI.INP. Chỉ dùng khi đọc từ file."
+
+msgid "For example BAI.OUT. Only used when writing to a file."
+msgstr "Ví dụ BAI.OUT. Chỉ dùng khi ghi ra file."
+
+msgid "Reading from a file requires an input file name."
+msgstr "Đọc từ file thì phải có tên file đầu vào."
+
+msgid "Writing to a file requires an output file name."
+msgstr "Ghi ra file thì phải có tên file đầu ra."
+
+msgid "This grader needs a .cpp file."
+msgstr "Bộ chấm này cần một file .cpp."
+
+msgid "Signature grading needs a .h header."
+msgstr "Chấm theo chữ ký hàm cần một file header .h."
+
+msgid "A custom checker needs a checker file."
+msgstr "Trình chấm riêng cần một file trình chấm."
+
+msgid "Only C++, Pascal and Java checkers are supported."
+msgstr "Chỉ hỗ trợ trình chấm C++, Pascal và Java."
+
+msgid "Grader arguments must be a JSON object."
+msgstr "Tham số bộ chấm phải là một đối tượng JSON."
+
+msgid "Grader arguments is invalid JSON."
+msgstr "Tham số bộ chấm không phải JSON hợp lệ."
+
+msgid "A custom checker needs its arguments; re-save the problem data."
+msgstr "Trình chấm riêng cần tham số; hãy lưu lại dữ liệu đề."
+
+msgid "An interactive problem needs an interactor file."
+msgstr "Đề tương tác cần file interactor."
+
+msgid "Signature grading needs both a grader file and a header."
+msgstr "Chấm theo chữ ký hàm cần cả file bộ chấm lẫn file header."
+
+msgid "You must specify both an input and an output file."
+msgstr "Phải chỉ định cả file đầu vào lẫn file đầu ra."
+
+msgid "Input/output file names must be strings."
+msgstr "Tên file vào/ra phải là chuỗi."
+
+msgid "How did you corrupt the %s path?"
+msgstr "Bạn làm hỏng đường dẫn %s kiểu gì vậy?"
+
+msgid "interactor"
+msgstr "interactor"
+
+msgid "header"
+msgstr "header"
+
+msgid "or click here to build a zip file from loose test files"
+msgstr "hoặc bấm vào đây để tự đóng gói zip từ các file test rời"
+
+msgid "Number of test cases must not exceed {limit}."
+msgstr "Số test không được vượt quá {limit}."
+
+msgid ""
+"You are about to create more than {limit} test cases. Please avoid making "
+"more than you really need. Continue?"
+msgstr ""
+"Bạn sắp tạo hơn {limit} test. Đừng tạo nhiều hơn mức thật sự cần. Tiếp tục?"
+
+msgid "The test files are not all in the same format."
+msgstr "Các file test không cùng một định dạng."
+
+msgid ""
+"No input/output files found. Make sure they follow the Themis, Polygon or "
+"CMS naming."
+msgstr ""
+"Không tìm thấy file vào/ra. Hãy chắc chắn chúng đặt tên theo kiểu Themis, "
+"Polygon hoặc CMS."
+
+msgid "The number of input files does not match the number of output files."
+msgstr "Số file đầu vào không khớp với số file đầu ra."
+
+msgid ""
+"Only the first {count} test cases were filled in; the rest exceed the limit."
+msgstr "Chỉ {count} test đầu tiên được điền; phần còn lại vượt quá giới hạn."
+
+msgid "That zip is {size} MB; the limit is {max} MB."
+msgstr "File zip nặng {size} MB; giới hạn là {max} MB."
+
+msgid "The test data file must be a zip file."
+msgstr "File dữ liệu test phải là file zip."
+
+msgid ""
+"The test cases below were filled in from the zip. Check them, then save."
+msgstr ""
+"Các test bên dưới đã được điền tự động từ file zip. Kiểm tra lại rồi lưu."
+
+msgid "Build test data zip"
+msgstr "Đóng gói dữ liệu test"
+
+msgid ""
+"Pick the loose .inp/.out files (or the folder holding them). They are zipped "
+"in your browser and attached to the form — nothing is uploaded until you "
+"save."
+msgstr ""
+"Chọn các file .inp/.out rời (hoặc thư mục chứa chúng). Chúng được nén ngay "
+"trên trình duyệt và gắn vào biểu mẫu — chưa có gì được tải lên cho tới khi "
+"bạn bấm lưu."
+
+msgid "Choose files"
+msgstr "Chọn file"
+
+msgid "Choose folder"
+msgstr "Chọn thư mục"
+
+msgid "or drop files and folders here"
+msgstr "hoặc kéo thả file và thư mục vào đây"
+
+msgid "Build and attach zip"
+msgstr "Đóng gói và gắn vào"
+
+msgid ""
+"This browser cannot attach the zip automatically; please upload it by hand."
+msgstr "Trình duyệt này không tự gắn được file zip; hãy tải lên thủ công."
+
+msgid "Failed to create the zip file."
+msgstr "Không tạo được file zip."
+
+msgid "include in problems"
+msgstr "thêm vào mọi đề"
+
+msgid ""
+"If set, this language is added to every problem when it is first created. "
+"Existing problems are untouched."
+msgstr ""
+"Nếu bật, ngôn ngữ này được thêm vào mọi đề ngay khi vừa tạo. Các đề đã có "
+"không bị đụng tới."
+
+msgid "Press this after changing the test data file"
+msgstr "Nhấn nút này nếu bạn mới thay đổi file test"
+
+msgid ""
+"Can be left blank. Only set this if the output can get very long (over 20 "
+"MB)."
+msgstr "Có thể bỏ trống. Chỉ đặt nếu output có thể rất dài (hơn 20 MB)."
+
+msgid ""
+"No input/output files found. Expected Themis (.inp/.out), CMS (input.N/"
+"output.N), Polygon (N and N.a), or separate input/ and output/ folders."
+msgstr ""
+"Không tìm thấy file vào/ra. Chấp nhận kiểu Themis (.inp/.out), CMS (input.N/"
+"output.N), Polygon (N và N.a), hoặc hai thư mục input/ và output/ riêng."
 
 #~ msgid "Suggest new problem"
 #~ msgstr "Đề xuất bài mới"

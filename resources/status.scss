@@ -1,44 +1,47 @@
+@import "vars";
+
+// Soft-tinted verdict badges
 .AB {
-    background-color: #CCC;
-    color: black;
+    background-color: rgba($color_primary100, 0.07);
+    color: $color_primary75;
 }
 
 .AC {
-    background-color: #53f23f;
-    color: green;
+    background-color: rgba(#17a266, 0.16);
+    color: if($is_light_theme, #0e7a47, #5fd99a);
 }
 
 ._AC {
-    background-color: #DFFF00;
-    color: green;
+    background-color: rgba(#d9e64c, 0.3);
+    color: if($is_light_theme, #6b7a10, #d3e35b);
 }
 
 .WA {
-    background-color: #CCC;
-    color: #ef1b53;
+    background-color: rgba(#ee4f2e, 0.13);
+    color: if($is_light_theme, #c43a1c, #ff9a7e);
 }
 
 .TLE, .MLE {
-    background-color: #CCC;
-    color: black;
+    background-color: rgba($color_primary100, 0.07);
+    color: $color_primary75;
 }
 
 .OLE, .IR, .RTE, .OTH {
-    background-color: #FAB623;
-    color: black;
+    background-color: rgba(#f0c22e, 0.22);
+    color: if($is_light_theme, #8a6d10, #f5d35e);
 }
 
 .CE {
-    background-color: #CCC;
-    color: black;
+    background-color: rgba($color_primary100, 0.07);
+    color: $color_primary75;
 }
 
 .IE {
-    background-color: red;
-    color: black;
+    background-color: rgba(#c23a1c, 0.85);
+    color: #fff;
 }
 
 .QU, .G {
-    background: white;
-    color: black;
+    background: transparent;
+    color: $color_primary90;
 }

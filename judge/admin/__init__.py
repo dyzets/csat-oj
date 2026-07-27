@@ -3,10 +3,12 @@ from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.contrib.flatpages.models import FlatPage
 
+from judge.admin.award import AwardCategoryAdmin, StudentAwardAdmin
 from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestTagAdmin
 from judge.admin.interface import BlogPostAdmin, BlogPostTagAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, \
     NavigationBarAdmin
+from judge.admin.mentor import MentorAdmin
 from judge.admin.organization import OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import ProblemAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
@@ -15,12 +17,15 @@ from judge.admin.submission import SubmissionAdmin
 from judge.admin.tag import TagAdmin, TagGroupAdmin, TagProblemAdmin
 from judge.admin.taxon import ProblemGroupAdmin, ProblemTypeAdmin
 from judge.admin.ticket import TicketAdmin
-from judge.models import Badge, BlogPost, BlogPostTag, Comment, CommentLock, Contest, ContestParticipation, \
-    ContestTag, Judge, Language, License, MiscConfig, NavigationBar, Organization, \
-    OrganizationRequest, Problem, ProblemGroup, ProblemType, Profile, Submission, Tag, \
+from judge.models import AwardCategory, Badge, BlogPost, BlogPostTag, Comment, CommentLock, Contest, \
+    ContestParticipation, ContestTag, Judge, Language, License, Mentor, MiscConfig, NavigationBar, Organization, \
+    OrganizationRequest, Problem, ProblemGroup, ProblemType, Profile, StudentAward, Submission, Tag, \
     TagGroup, TagProblem, Ticket
 
 admin.site.register(BlogPost, BlogPostAdmin)
+admin.site.register(Mentor, MentorAdmin)
+admin.site.register(AwardCategory, AwardCategoryAdmin)
+admin.site.register(StudentAward, StudentAwardAdmin)
 admin.site.register(BlogPostTag, BlogPostTagAdmin)
 admin.site.register(Comment, CommentAdmin)
 admin.site.register(CommentLock)

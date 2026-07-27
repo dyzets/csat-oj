@@ -1,8 +1,47 @@
 @use "vars" as *;
 
 td.user-name, td.personal-info, td.organization-name {
-    padding-left: 1em;
+    padding-left: 1.4em;
     text-align: left;
+
+    .user-avatar {
+        vertical-align: middle;
+        border-radius: 8px;
+        margin-right: 0.6em;
+        box-shadow: 0 1px 3px rgba($color_primary100, 0.18);
+    }
+}
+
+td.user-rank {
+    font-family: $monospace-fonts;
+    font-weight: 600;
+    color: $color_primary50;
+}
+
+.rank-medal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    font-family: $display-fonts;
+    font-weight: 900;
+    font-size: 0.92em;
+    color: $csat-ink;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+
+    &.rank-medal--1 {
+        background: $csat-yellow;
+    }
+
+    &.rank-medal--2 {
+        background: #cfcfc9;
+    }
+
+    &.rank-medal--3 {
+        background: #dd9256;
+    }
 }
 
 tr {
@@ -46,6 +85,18 @@ span.organization {
 
     th.username {
         width: 100%;
+        text-align: left;
+        padding-left: 1.4em;
+    }
+
+    td {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    td.user-points, td.rate {
+        font-family: $monospace-fonts;
+        font-weight: 600;
     }
 
     .personal-info {
@@ -70,11 +121,15 @@ span.organization {
     }
 
     th a {
-        color: $color_primary0;
+        color: $color_primary50;
 
         &:link,
         &:visited {
-            color: $color_primary0;
+            color: $color_primary50;
+        }
+
+        &:hover {
+            color: $color_primary90;
         }
     }
 }
@@ -124,16 +179,86 @@ span.organization {
 
 .user-info-page {
     display: flex;
+    gap: 1.6em;
+    align-items: flex-start;
 }
 
 .user-sidebar {
-    width: 150px;
-    padding-left: 15px;
+    width: 210px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 84px;
+}
+
+.user-id-card {
+    background: $color_pageBg;
+    border: 1px solid rgba($color_primary100, 0.06);
+    border-radius: $radius_card;
+    box-shadow: $shadow_card;
+    padding: 1em;
+
+    & + & {
+        margin-top: 1.1em;
+    }
 }
 
 img.user-gravatar {
     display: block;
-    border-radius: 6px;
+    width: 100%;
+    height: auto;
+    border-radius: $widget_border_radius;
+    box-shadow: 0 1px 4px rgba($color_primary100, 0.15);
+}
+
+.user-id-fullname {
+    font-family: $display-fonts;
+    font-weight: 900;
+    font-size: 1.15em;
+    line-height: 1.25;
+    color: $color_primary100;
+    margin-top: 0.7em;
+    overflow-wrap: break-word;
+}
+
+.user-id-solved {
+    font-weight: 700;
+    color: $color_primary100;
+    margin-top: 0.75em;
+    line-height: 1.35;
+
+    .user-id-card > &:first-child {
+        margin-top: 0;
+    }
+}
+
+.user-stat-list {
+    list-style: none;
+    margin: 0.6em 0 0;
+    padding: 0;
+
+    li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6em;
+        padding: 0.4em 0;
+        font-size: 0.92em;
+        border-top: 1px solid rgba($color_primary100, 0.06);
+
+        span {
+            color: $color_primary50;
+        }
+
+        b {
+            font-family: $monospace-fonts;
+            color: $color_primary100;
+            white-space: nowrap;
+        }
+    }
+}
+
+.user-submissions-button {
+    margin-top: 0.9em;
     background-color: white;
 }
 
@@ -149,7 +274,10 @@ img.user-gravatar {
     }
 
     .user-sidebar {
-        margin: 0 auto;
+        width: 100%;
+        max-width: 280px;
+        margin: 0 auto 1.4em;
+        position: static;
     }
 
     .user-content {

@@ -1,5 +1,9 @@
 {% extends "user/base-users-table.html" %}
 
+{% block user_avatar %}
+    <img class="user-avatar" src="{{ gravatar(user, 60) }}" width="30" height="30" alt="" loading="lazy">
+{% endblock %}
+
 {% block after_rank_head %}
     <th class="header rank" style="width: 5%;">
         {% if sort_links %}<a href="{{ sort_links.rating }}">{% endif -%}

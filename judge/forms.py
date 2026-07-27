@@ -56,7 +56,7 @@ class ProfileForm(ModelForm):
     class Meta:
         model = Profile
         fields = ['about', 'display_badge', 'organizations', 'timezone', 'language', 'ace_theme',
-                  'site_theme', 'user_script']
+                  'site_theme', 'phone_number', 'avatar_url']
         widgets = {
             'display_badge': Select2Widget(attrs={'style': 'width:200px'}),
             'timezone': Select2Widget(attrs={'style': 'width:200px'}),
@@ -120,9 +120,16 @@ class UserForm(ModelForm):
         if settings.VNOJ_OFFICIAL_CONTEST_MODE:
             fields.remove('first_name')
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # CSAT requires a real full name; the model stays blank=True so admin and
+        # `adduser` are not blocked, the requirement lives at the form layer only.
+        if 'first_name' in self.fields:
+            self.fields['first_name'].required = True
+
     def clean_first_name(self):
         first_name = self.cleaned_data['first_name']
-        if len(first_name) > 30:
+        if len(first_name) > 60:
             raise ValidationError(_('Your full name is too long!'), code='NAME_LIMIT_EXCEEDED')
         return first_name
 

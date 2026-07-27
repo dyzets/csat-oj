@@ -10,57 +10,66 @@
 
 {% block body %}
     <div class="user-info-page">
-        <div class="user-sidebar">
-            <img src="{{ gravatar(user, 135) }}" class="user-gravatar">
-            <br>
-            {% if user.user == request.user or request.user.is_superuser %}
-                <div>
-                    <b class="semibold">{{ _('Email:') }}</b>
-                    <span style="word-wrap: break-word;">{{ user.user.email }}</span>
-                </div>
-            {% endif %}
-            <div><b>
+        <aside class="user-sidebar">
+            <div class="user-id-card">
+                <img src="{{ gravatar(user, 320) }}" class="user-gravatar" alt="">
+
+                {% if user.user.first_name %}
+                    <div class="user-id-fullname">{{ user.user.first_name }}</div>
+                {% endif %}
+
+                <div class="user-id-solved">
                     {{ _('Problems solved:') }} {{ user.problem_count }}
-            </b></div>
+                </div>
 
-            {% if not user.is_unlisted %}
-                <div><b class="semibold">{{ _('Rank by points:') }}</b> #{{ rank }}</div>
-            {% endif %}
-            <div>
-                <b class="semibold">{{ _('Total points:') }}</b>
-                <span title="{{ user.performance_points|floatformat(2) }}">
-                    {{ user.performance_points|floatformat(2) }}
-                </span>
-            </div>
-            <div>
-                <b class="semibold">{{ _('Contribution points:') }}</b>
-                <span title="{{ user.contribution_points }}">
-                    {{ user.contribution_points }}
-                </span>
-            </div>
+                <ul class="user-stat-list">
+                    {% if not user.is_unlisted %}
+                        <li><span>{{ _('Rank by points:') }}</span> <b>#{{ rank }}</b></li>
+                    {% endif %}
+                    <li>
+                        <span>{{ _('Total points:') }}</span>
+                        <b title="{{ user.performance_points|floatformat(2) }}">
+                            {{- user.performance_points|floatformat(2) -}}
+                        </b>
+                    </li>
+                    <li>
+                        <span>{{ _('Contribution points:') }}</span>
+                        <b>{{ user.contribution_points }}</b>
+                    </li>
+                    {# The phone number is deliberately never rendered on a public page. #}
+                    {% if user.user == request.user or request.user.is_superuser %}
+                        <li>
+                            <span>{{ _('Email:') }}</span>
+                            <b style="word-wrap: break-word;">{{ user.user.email }}</b>
+                        </li>
+                    {% endif %}
+                </ul>
 
-            <br>
-            <div>
-                <a href="{{ url('all_user_submissions', user.user.username) }}">{{ _('View submissions') }}</a>
+                <div style="margin-top: 0.8em">
+                    <a href="{{ url('all_user_submissions', user.user.username) }}">{{ _('View submissions') }}</a>
+                </div>
             </div>
 
             {% if ratings %}
-                <br>
-                <div><b>
-                    {%- trans trimmed counter=ratings|length %}
-                        {{ counter }} contest written
-                    {% pluralize %}
-                        {{ counter }} contests written
-                    {% endtrans -%}
-                </b></div>
-                {% if not user.is_unlisted %}
-                    <div><b class="semibold">{{ _('Rank by rating:') }}</b> #{{ rating_rank }}</div>
-                {% endif %}
-                <div><b class="semibold">{{ _('Rating:') }}</b> {{ rating_number(rating) }}</div>
-                <div><b class="semibold">{{ _('Min. rating:') }}</b> {{ rating_number(min_rating) }}</div>
-                <div><b class="semibold">{{ _('Max rating:') }}</b> {{ rating_number(max_rating) }}</div>
+                <div class="user-id-card">
+                    <div class="user-id-solved">
+                        {%- trans trimmed counter=ratings|length %}
+                            {{ counter }} contest written
+                        {% pluralize %}
+                            {{ counter }} contests written
+                        {% endtrans -%}
+                    </div>
+                    <ul class="user-stat-list">
+                        {% if not user.is_unlisted %}
+                            <li><span>{{ _('Rank by rating:') }}</span> <b>#{{ rating_rank }}</b></li>
+                        {% endif %}
+                        <li><span>{{ _('Rating:') }}</span> <b>{{ rating_number(rating) }}</b></li>
+                        <li><span>{{ _('Min. rating:') }}</span> <b>{{ rating_number(min_rating) }}</b></li>
+                        <li><span>{{ _('Max rating:') }}</span> <b>{{ rating_number(max_rating) }}</b></li>
+                    </ul>
+                </div>
             {% endif %}
-        </div>
+        </aside>
         <div class="user-content">{% block user_content %}{% endblock %}</div>
     </div>
 {% endblock %}

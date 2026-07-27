@@ -241,6 +241,11 @@ class Badge(models.Model):
 
 class Profile(models.Model):
     user = models.OneToOneField(User, verbose_name=_('user associated'), on_delete=models.CASCADE)
+    phone_number = models.CharField(max_length=20, blank=True, verbose_name=_('phone number'),
+                                    validators=[RegexValidator(r'^[0-9+()\-.\s]{8,20}$',
+                                                               _('Enter a valid phone number.'))])
+    avatar_url = models.URLField(max_length=300, blank=True, verbose_name=_('avatar URL'),
+                                 help_text=_('Link to an image used as your avatar.'))
     about = models.TextField(verbose_name=_('self-description'), null=True, blank=True)
     timezone = models.CharField(max_length=50, verbose_name=_('time zone'), choices=TIMEZONE,
                                 default=settings.DEFAULT_USER_TIME_ZONE)
@@ -273,8 +278,6 @@ class Profile(models.Model):
                                         help_text=_('User will be allowed to tag problems.'),
                                         default=True)
     rating = models.IntegerField(null=True, default=None)
-    user_script = models.TextField(verbose_name=_('user script'), default='', blank=True, max_length=65536,
-                                   help_text=_('User-defined JavaScript for site customization.'))
     current_contest = models.OneToOneField('ContestParticipation', verbose_name=_('current contest'),
                                            null=True, blank=True, related_name='+', on_delete=models.SET_NULL)
     math_engine = models.CharField(verbose_name=_('math engine'), choices=MATH_ENGINES_CHOICES, max_length=4,

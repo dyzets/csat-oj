@@ -22,44 +22,57 @@
     float: right;
 }
 
-// Bootstrap-y buttons
+// CSAT candy buttons: glossy cobalt pill with a pressed bottom edge
 .button, button, input[type=submit] {
     color: white !important;
     text-decoration: none !important;
     cursor: pointer;
     vertical-align: middle;
     white-space: nowrap;
-    font-weight: 400;
+    font-family: $ui-fonts;
+    font-weight: 700;
     line-height: 1.4;
-    background: rgb(51, 122, 183) none repeat scroll 0 (0% / auto) padding-box border-box;
-    background: -webkit-linear-gradient(top, #337ab7 0, #265a88 100%) repeat-x;
-    background: linear-gradient(to bottom, #337ab7 0, #265a88 100%) repeat-x;
+    background: linear-gradient(180deg, #3d63f0 0%, $csat-cobalt 100%);
     border-radius: $widget_border_radius;
-    padding: 6px 12px;
+    padding: 7px 14px;
     display: block;
-    border: 0;
+    border: none;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22), 0 3px 10px rgba($csat-cobalt, 0.3);
     text-align: center;
+    transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
 
     // 4k hack
     font-size: $base_font_size;
 
     &:hover {
-        background: #265a88;
+        background: linear-gradient(180deg, #4a6ef4 0%, #3355e4 100%);
+        transform: translateY(-1px);
+        box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22), 0 5px 14px rgba($csat-cobalt, 0.38);
     }
 
     &:active {
-        border-color: #245580;
-        background: #265a88;
+        background: $csat-cobalt-deep;
+        transform: translateY(1px);
+        box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
     }
 
     &.full {
-        padding: 6px 0;
+        padding: 7px 0;
     }
 
     &.disabled {
-        background: linear-gradient(to bottom, darkgray 0, gray 100%) repeat-x !important;
-        border-color: grey !important;
+        background: #8c8678 !important;
+        box-shadow: none !important;
+        transform: none !important;
         cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        &:hover, &:active {
+            transform: none;
+        }
     }
 }
 
@@ -72,11 +85,10 @@
 input {
     &[type=text], &[type=password], &[type=email], &[type=number], &[type=url] {
         padding: 4px 8px;
-        color: $color_primary75;
+        color: $color_primary90;
         background: $color_primary0 none;
         border: 1px solid $color_primary25;
         border-radius: $widget_border_radius;
-        box-shadow: 0 1px 1px rgba($color_primary100, 0.075) inset;
         transition: border-color 0.15s ease-in-out 0s, box-shadow 0.15s ease-in-out 0s;
         box-sizing: border-box;
 
@@ -85,13 +97,12 @@ input {
         font-size: $base_font_size;
 
         &:hover {
-            border-color: rgba(82, 168, 236, 0.8);
-            box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 4px rgba(82, 168, 236, 0.6);
+            border-color: rgba($csat-cobalt, 0.6);
         }
 
         &:focus {
-            border-color: rgba(82, 168, 236, 0.8);
-            box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 8px rgba(82, 168, 236, 0.6);
+            border-color: $csat-cobalt;
+            box-shadow: 0 0 0 3px rgba($csat-cobalt, 0.18);
             outline: 0;
         }
     }
@@ -119,23 +130,21 @@ input {
 
 textarea {
     padding: 4px 8px;
-    color: $color_primary75;
+    color: $color_primary90;
     background: $color_primary0 none;
     border: 1px solid $color_primary25;
     border-radius: $widget_border_radius;
-    box-shadow: 0 1px 1px rgba($color_primary100, 0.075) inset;
     transition: border-color 0.15s ease-in-out 0s, box-shadow 0.15s ease-in-out 0s;
     box-sizing: border-box;
 }
 
 textarea:hover {
-    border-color: rgba(82, 168, 236, 0.8);
-    box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 4px rgba(82, 168, 236, 0.6);
+    border-color: rgba($csat-cobalt, 0.6);
 }
 
 textarea:focus {
-    border-color: rgba(82, 168, 236, 0.8);
-    box-shadow: inset 0 1px 1px rgba($color_primary100, 0.075), 0 0 8px rgba(82, 168, 236, 0.6);
+    border-color: $csat-cobalt;
+    box-shadow: 0 0 0 3px rgba($csat-cobalt, 0.18);
     outline: 0;
 }
 
@@ -160,62 +169,56 @@ textarea:focus {
     margin-top: 1.5em;
 }
 
-// Bootstrap-y tabs
+// Pill tabs in a floating card bar
 .ul_tab_a_active {
-    color: $color_primary100;
-    // Cover up the bottom border of active tabs with this color
-    background: $color_pageBg;
+    color: #fff;
     cursor: default;
-    border: 1px solid $color_primary25;
-    border-bottom-color: $color_pageBg;
-    border-image: none;
+    background: $csat-cobalt;
+    border: none;
+    box-shadow: 0 3px 10px rgba($csat-cobalt, 0.35);
 }
 
 .tabs {
-    border-bottom: 1px solid $color_primary25;
-    margin: 0 0 8px;
+    border-bottom: none;
+    margin: 0 0 14px;
     width: 100%;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
+    align-items: center;
 
     .tab {
         .tab-icon {
             padding-right: 0.3em;
-            color: $color_primary50;
+            color: inherit;
 
             &.fa-plus {
-                color: green !important;
+                color: $csat-green !important;
             }
-        }
-
-        a, span {
-            border-top-width: 3px !important;
         }
 
         &.active {
-            a, span {
-                border-top-color: $highlight_blue !important;
-            }
-
             .tab-icon {
-                color: $color_primary100;
+                color: #fff;
             }
         }
     }
 
     h2 {
-        color: $color_primary75;
+        color: $color_primary90;
     }
 
     > ul {
         margin: 0;
-        margin-bottom: -1px;
-        padding: 0;
+        padding: 5px;
         list-style: outside none none;
         display: flex;
         overflow-x: auto;
         overflow-y: hidden;
+        background: $color_pageBg;
+        border: 1px solid rgba($color_primary100, 0.06);
+        border-radius: 999px;
+        box-shadow: $shadow_card;
 
         > li {
             position: relative;
@@ -236,22 +239,29 @@ textarea:focus {
             > a, > span {
                 margin-right: 2px;
                 line-height: 1.42857;
-                border: 1px solid transparent;
-                border-radius: $widget_border_radius $widget_border_radius 0 0;
+                border: none;
+                border-radius: 999px;
                 position: relative;
                 display: block;
-                padding: 10px 15px;
+                padding: 8px 16px;
                 color: $color_primary66;
+                font-weight: 700;
                 text-decoration: none;
                 white-space: nowrap;
+            }
+
+            > a:hover {
+                color: $color_primary90;
+                background: rgba($color_primary100, 0.05);
             }
         }
     }
 }
 
-// Bootstrap-y pagination
+// Rounded-square pagination
 ul.pagination a:hover {
-    background: rgba($color_primary100, 0.55);
+    color: $csat-cobalt;
+    border-color: rgba($csat-cobalt, 0.55);
 }
 
 ul.pagination {
@@ -263,32 +273,26 @@ ul.pagination {
         li {
             display: inline;
 
-            &:first-child > {
-                a, span {
-                    margin-left: 0;
-                    border-top-left-radius: $widget_border_radius;
-                    border-bottom-left-radius: $widget_border_radius;
-                }
-            }
-
-            &:last-child > {
-                a, span {
-                    border-top-right-radius: $widget_border_radius;
-                    border-bottom-right-radius: $widget_border_radius;
-                }
-            }
-
             > {
                 a, span {
                     position: relative;
                     float: left;
-                    padding: 4px 12px;
+                    padding: 6px 12px;
                     line-height: 1.42857;
+                    font-weight: 700;
                     text-decoration: none;
-                    color: $color_primary0;
-                    background-color: $color_primary75;
-                    border: 1px solid $color_primary50;
-                    margin-left: -1px;
+                    color: $color_primary75;
+                    background-color: $color_pageBg;
+                    border: 1px solid rgba($color_primary100, 0.1);
+                    border-radius: $widget_border_radius;
+                    margin-left: 6px;
+                    transition: border-color 0.12s ease, color 0.12s ease;
+                }
+            }
+
+            &:first-child > {
+                a, span {
+                    margin-left: 0;
                 }
             }
         }
@@ -296,6 +300,7 @@ ul.pagination {
         .disabled-page > {
             a, span {
                 color: $color_primary50;
+                opacity: 0.55;
             }
         }
 
@@ -303,8 +308,9 @@ ul.pagination {
             a, span {
                 z-index: 2;
                 color: #FFF;
-                background-color: $highlight_blue;
+                background-color: $csat-cobalt;
                 border-color: transparent;
+                box-shadow: 0 3px 10px rgba($csat-cobalt, 0.35);
                 cursor: default;
             }
         }
@@ -398,7 +404,7 @@ a.close {
     text-align: center;
     white-space: nowrap;
     vertical-align: middle;
-    background-color: #e84848;
+    background-color: $csat-orange;
     border-radius: 10px;
     box-sizing: border-box;
 }
@@ -411,50 +417,56 @@ a.close {
 }
 
 .sidebox h3 {
-    margin: 0 -5px;
-    background: $color_primary75;
-    border-radius: $widget_border_radius $widget_border_radius 0 0;
-    color: $color_primary0;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    padding-left: 7px;
-    font-size: 1.3em;
+    margin: 0;
+    background: transparent;
+    border-radius: $radius_card $radius_card 0 0;
+    color: $color_primary90;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid rgba($color_primary100, 0.07);
+    font-size: 1.1em;
+    font-weight: 800;
+    letter-spacing: 0.01em;
 }
 
 .sidebox h3 .fa {
-    color: $color_primary0;
+    color: $color_link75;
     float: right;
-    margin: 0.2em 0.4em 0 0;
+    margin: 0.2em 0.1em 0 0;
 }
 
 .sidebox-content {
-    border: 1px solid $color_primary25;
-    border-top: none;
-    margin: 0 -5px;
-    padding: 1px 0.5em 3px;
+    border: none;
+    margin: 0;
+    padding: 8px 14px 12px;
 
     &.sidebox-table {
-        border: none;
         padding: 0;
 
         .table {
             margin: 0 !important;
+            box-shadow: none;
+            border: none;
+            border-radius: 0 0 $radius_card $radius_card;
         }
     }
 }
 
 .sidebox {
-    border-top-left-radius: $widget_border_radius;
-    border-top-right-radius: $widget_border_radius;
-    padding: 0 5px !important;
-    padding-bottom: 1.5em !important;
+    background: $color_pageBg;
+    border: 1px solid rgba($color_primary100, 0.05);
+    border-radius: $radius_card;
+    box-shadow: $shadow_card;
+    overflow: hidden;
+    padding: 0 !important;
+    padding-bottom: 0.5em !important;
+    margin-bottom: 1.3em;
 }
 
 .ws-closed {
     position: sticky;
-    top: 42px;
+    top: 78px;
     background: $announcement_red;
-    border-radius: 5px 5px 0 0;
+    border-radius: $widget_border_radius;
     display: none;
 }
 
@@ -513,10 +525,10 @@ a.close {
 }
 
 details {
-    border: 1px solid $color_primary25;
+    border: 1px solid rgba($color_primary100, 0.08);
     background: $color_primary5;
-    padding: 5px 10px;
-    border-radius: 4px;
+    padding: 6px 12px;
+    border-radius: $widget_border_radius;
 }
 
 .tab-bar {

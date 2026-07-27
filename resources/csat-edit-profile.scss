@@ -1,0 +1,111 @@
+@use "vars" as *;
+
+// VNOJ keeps its own `.centered-form > .form-area` layout for /edit/profile/, so
+// this file only carries the CSAT-specific pieces: field hints, the monospace
+// secret blocks, and the organizations picker fix.
+
+.csat-field-hint {
+    margin: 0.45em 0 0;
+    font-size: 0.83em;
+    line-height: 1.5;
+    color: $color_primary50;
+
+    a {
+        font-weight: 700;
+    }
+}
+
+.centered-form {
+    .form-area {
+        display: block;
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid rgba($color_primary100, 0.08);
+        margin: 1.1em 0;
+    }
+
+    .block-header {
+        font-weight: 700;
+        color: $color_primary75;
+        padding-bottom: 0.25em;
+    }
+
+    input[type=text], input[type=url], input[type=email], input[type=number], textarea {
+        width: 100%;
+    }
+}
+
+.block-buttons {
+    margin: 0.3em 0 0.8em;
+}
+
+.api-token {
+    padding-top: 5px;
+    font-family: $monospace-fonts;
+    font-size: 12px;
+    user-select: all;
+    overflow-wrap: break-word;
+}
+
+.ml-5 {
+    margin-left: 5px;
+}
+
+#hidden-word {
+    padding-top: 5px;
+    font-family: $monospace-fonts;
+    font-size: 12px;
+}
+
+#scratch-codes {
+    font-family: $monospace-fonts;
+    font-size: 12px;
+    white-space: pre;
+}
+
+#scratch-codes-text {
+    padding-top: 5px;
+    font-size: 12px;
+}
+
+// sortedm2m/widget.css is loaded through form.media.css, i.e. AFTER style.css,
+// and hardcodes `ul.sortedm2m { min-height: 200px; width: 554px }` — so these
+// rules have to out-specify it.
+.centered-form {
+    .sortedm2m-container {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .sortedm2m-container p.selector-filter {
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 0.45em;
+    }
+
+    .sortedm2m-container p.selector-filter input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    ul.sortedm2m {
+        width: 100% !important;
+        box-sizing: border-box;
+        min-height: 0 !important;
+        max-height: 160px;
+        height: auto;
+        overflow-y: auto;
+    }
+
+    ul.sortedm2m li {
+        width: auto;
+    }
+}

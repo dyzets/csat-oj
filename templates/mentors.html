@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block body %}
+    <div class="mentor-list">
+        {% for mentor in mentors %}
+            <section class="mentor-card">
+                <aside class="mentor-side">
+                    {% if mentor.photo %}
+                        <div class="mentor-photo"><img src="{{ mentor.photo.url }}" alt="{{ mentor.name }}"></div>
+                    {% endif %}
+                    <h3 class="mentor-name">{{ mentor.name }}</h3>
+                    {% if mentor.education %}
+                        <div class="mentor-edu">{{ mentor.education }}</div>
+                    {% endif %}
+                    {% if mentor.badge_list %}
+                        <div class="mentor-badges">
+                            {% for chip in mentor.badge_list %}
+                                <span class="mentor-chip mentor-chip-{{ loop.index0 % 6 }}">{{ chip }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if mentor.quote %}
+                        <div class="mentor-quote">&ldquo;{{ mentor.quote }}&rdquo;</div>
+                    {% endif %}
+                </aside>
+                <div class="mentor-main">
+                    {% if mentor.achievements.all() %}
+                        <div class="mentor-sec-head">
+                            <span class="mentor-sec-ico"><i class="fa fa-trophy"></i></span>
+                            Thành Tích Nổi Bật
+                        </div>
+                        <ul class="mentor-achievements">
+                            {% for achievement in mentor.achievements.all() %}
+                                <li class="mentor-ach mentor-ach--{{ achievement.icon }}">
+                                    <span class="mentor-ach-ico"><i class="fa {{ 'fa-trophy' if achievement.icon == 'trophy' else 'fa-certificate' }}"></i></span>
+                                    <span class="mentor-ach-text">{{ achievement.text }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if mentor.articles.all() %}
+                        <div class="mentor-sec-head">
+                            <span class="mentor-sec-ico mentor-sec-ico--press"><i class="fa fa-newspaper-o"></i></span>
+                            Bài Báo
+                        </div>
+                        <div class="mentor-articles">
+                            {% for article in mentor.articles.all() %}
+                                <a class="mentor-article" {% if article.url %}href="{{ article.url }}" target="_blank" rel="noopener"{% endif %}>
+                                    {% if article.image %}
+                                        <img src="{{ article.image.url }}" alt="">
+                                    {% endif %}
+                                    <span>{{ article.title }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        {% else %}
+            <section class="mentor-card mentor-card--empty">
+                Thông tin gia sư đang được cập nhật.
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

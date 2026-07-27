@@ -3,25 +3,27 @@
 #judge-versions {
     .version {
         font-family: $monospace-fonts;
+        font-size: 0.95em;
     }
 
     .version-blank {
-        background: $color_primary10;
+        background: rgba($color_primary100, 0.04);
+        color: $color_primary50;
     }
 
     .version-latest {
-        background: #af3c;
-        color: black;
+        background: rgba(#17a266, 0.14);
+        color: if($is_light_theme, #0e7a47, #5fd99a);
     }
 
     .version-outdated {
-        background: #f00c;
-        color: white;
+        background: rgba(#f0c22e, 0.22);
+        color: if($is_light_theme, #8a6d10, #f5d35e);
     }
 
-    tr:first-child {
-        position: sticky;
-        top: 43px;
+    tr th:first-child {
+        text-align: right;
+        padding-right: 1.2em;
     }
 }
 

@@ -1,0 +1,53 @@
+@use "vars" as *;
+
+// Self-hosted fonts, latin + latin-ext + vietnamese subsets.
+// Archivo 400/500/700/900 (900 doubles as display; Archivo Black lacks Vietnamese).
+// IBM Plex Mono 400/600 for code and numeric labels.
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('#{$path_to_root}/fonts/archivo-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('#{$path_to_root}/fonts/archivo-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('#{$path_to_root}/fonts/archivo-700.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+    src: url('#{$path_to_root}/fonts/archivo-900.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('#{$path_to_root}/fonts/plex-mono-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('#{$path_to_root}/fonts/plex-mono-600.woff2') format('woff2');
+}

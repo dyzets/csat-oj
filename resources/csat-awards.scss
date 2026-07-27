@@ -1,0 +1,73 @@
+@use "vars" as *;
+
+// ===== /awards — honor image gallery =====
+// The page is a plain gallery: each StudentAward is one uploaded "ảnh vinh
+// danh" graphic that already carries the student's name, school and prize,
+// so the card is just the image in the soft app-shell frame.
+
+.award-intro {
+    text-align: center;
+    font-weight: 600;
+    color: $color_primary50;
+    margin-bottom: 1.6em;
+}
+
+.award-section {
+    margin-bottom: 2.4em;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.award-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    margin: 0 0 1em;
+    font-size: 1.25em;
+    font-weight: 700;
+    color: $color_primary100;
+
+    &::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(to right, rgba($csat-yellow, 0.55), rgba($csat-yellow, 0));
+    }
+}
+
+.award-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.4em;
+}
+
+// Not a link: the photo is the whole content, so there is nothing to open.
+.award-item {
+    display: block;
+    background: $color_pageBg;
+    border: 1px solid rgba($color_primary100, 0.05);
+    border-radius: $radius_card;
+    box-shadow: $shadow_card;
+    padding: 10px;
+
+    img {
+        display: block;
+        width: 100%;
+        border-radius: $radius_card - 6px;
+    }
+}
+
+.award-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: $color_primary50;
+    font-weight: 600;
+    padding: 3em 1em;
+    background: $color_pageBg;
+    border: 1px solid rgba($color_primary100, 0.05);
+    border-radius: $radius_card;
+    box-shadow: $shadow_card;
+}

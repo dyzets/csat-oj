@@ -3,23 +3,28 @@
 
 $is_light_theme: true;
 
+// CSAT paper palette: warm off-white surfaces, ink near-black text.
 $color_primary0: #fff;
-$color_primary5: #f8f8f8;   // light background
-$color_primary10: #eee;     // background
-$color_primary25: #ccc;     // border
-$color_primary33: #aaa;     // widget
-$color_primary50: #808080;
-$color_primary66: #555;     // tabs
-$color_primary75: #231f20;  // widget
-$color_primary90: #111;
-$color_primary100: #000;
+$color_primary5: #f2efe7;   // light background (body paper)
+$color_primary10: #eae6da;  // background
+$color_primary25: #d5d0c2;  // border
+$color_primary33: #b0aa9a;  // widget
+$color_primary50: #7d786c;
+$color_primary66: #55514a;  // tabs
+$color_primary75: #38352f;  // widget (dark headers on paper)
+$color_primary90: #201e1b;
+$color_primary100: #191917; // ink
 
-$color_link50: #5b80b9;     // default (title)
-$color_link75: #1958c1;     // default
-$color_link100: #0645ad;    // hover
-$color_link200: #faa700;    // active
+$color_link50: #2b50e0;     // default (title)
+$color_link75: #2443cb;     // default
+$color_link100: #1d3cb8;    // hover
+$color_link200: #ee4f2e;    // active
 
-$color_pageBg: color.adjust($color_primary5, $lightness: 10%);
+$color_pageBg: #fff;    // card / surface color in the soft app-shell
+
+$shadow_card: 0 1px 2px rgba(25, 25, 23, 0.04), 0 8px 24px rgba(25, 25, 23, 0.06);
+$shadow_pop: 0 4px 10px rgba(25, 25, 23, 0.08), 0 16px 40px rgba(25, 25, 23, 0.14);
+$shadow_hard: rgba(25, 25, 23, 0.85);   // poster-style hard offset shadows
 
 // custom one-off colours
 $color_contest_ranking_disqualified: #ffa8a8;
@@ -37,7 +42,7 @@ $color_rating_grandmaster: #ff0000;
 
 $color_select2_search_dropdown: $color_primary0;
 
-$color_user_submission_activity0: #ddd;
+$color_user_submission_activity0: #e3dfd4;
 $color_user_submission_activity1: #9be9a8;
 $color_user_submission_activity2: #40c463;
 $color_user_submission_activity3: #2f9c4c;
@@ -58,40 +63,40 @@ $color_danger100: #944;
 
 $color_problem_submit_select2: #757575;
 
-$color_voted_mark: #0000ff;
+$color_voted_mark: #2b50e0;
 
 // Problem page inline-submit tab colors
-$color_problem_tab_bg: #f5f5f5;
-$color_problem_tab_border: #ddd;
-$color_problem_tab_text: #333;
-$color_problem_tab_hover_bg: #e8e8e8;
+$color_problem_tab_bg: #f2efe7;
+$color_problem_tab_border: #d5d0c2;
+$color_problem_tab_text: #38352f;
+$color_problem_tab_hover_bg: #eae6da;
 $color_problem_tab_active_bg: #fff;
-$color_problem_tab_active_text: #007bff;
-$color_problem_submit_bg: #f9f9f9;
+$color_problem_tab_active_text: #2b50e0;
+$color_problem_submit_bg: #faf8f3;
 
 // Blog-specific light mode colors
 $color_blog_bg: #ffffff;
 $color_blog_card_bg: #ffffff;
-$color_blog_sidebar_bg: #f7f7f8;
-$color_blog_border: #dee2e6;
-$color_blog_text_primary: #202123;
-$color_blog_text_secondary: #565869;
-$color_blog_text_muted: #8e8ea0;
-$color_blog_text_tertiary: #6b7280;
-$color_blog_hover_bg: #ececf1;
-$color_blog_active_bg: #202123;
-$color_blog_accent: #1958c1;
-$color_blog_code_bg: #f7f7f7;
-$color_blog_blockquote_border: #292929;
-$color_blog_vote_active: #1a8917;
-$color_blog_tag_bg: #f3f4f6;
-$color_blog_tag_border: #e5e7eb;
-$color_blog_tag_text: #374151;
-$color_blog_tag_hover_bg: #e5e7eb;
-$color_blog_tag_hover_border: #d1d5db;
-$color_blog_tag_hover_text: #1f2937;
-$color_blog_tag_active_bg: #3b82f6;
-$color_blog_hero_bg: #eff6ff;
+$color_blog_sidebar_bg: #f2efe7;
+$color_blog_border: #d5d0c2;
+$color_blog_text_primary: #191917;
+$color_blog_text_secondary: #55514a;
+$color_blog_text_muted: #7d786c;
+$color_blog_text_tertiary: #6b6659;
+$color_blog_hover_bg: #eae6da;
+$color_blog_active_bg: #191917;
+$color_blog_accent: #2b50e0;
+$color_blog_code_bg: #f2efe7;
+$color_blog_blockquote_border: #191917;
+$color_blog_vote_active: #108a51;
+$color_blog_tag_bg: #f2efe7;
+$color_blog_tag_border: #e0dbcd;
+$color_blog_tag_text: #38352f;
+$color_blog_tag_hover_bg: #eae6da;
+$color_blog_tag_hover_border: #d5d0c2;
+$color_blog_tag_hover_text: #191917;
+$color_blog_tag_active_bg: #2b50e0;
+$color_blog_hero_bg: #eaf4fd;
 
 $path_to_root: '.';     // relative path from style.css to STATIC_ROOT
 

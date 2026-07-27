@@ -27,7 +27,7 @@ class CustomRegistrationForm(RegistrationForm):
     username = forms.RegexField(regex=re.compile(r'^\w+$', re.ASCII), max_length=30, label=_('Username'),
                                 error_messages={'invalid': _('A username must contain letters, '
                                                              'numbers, or underscores.')})
-    full_name = forms.CharField(max_length=30, label=_('Full name'), required=False)
+    full_name = forms.CharField(max_length=60, label=_('Full name'), required=True)
     timezone = ChoiceField(label=_('Timezone'), choices=TIMEZONE,
                            widget=Select2Widget(attrs={'style': 'width:100%'}))
     language = ModelChoiceField(queryset=Language.objects.all(), label=_('Preferred language'), empty_label=None,

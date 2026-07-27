@@ -1,5 +1,23 @@
 {% extends "blog/list.html" %}
 {% block before_posts %}
+    <section class="csat-hero">
+        <div class="csat-hero-copy">
+            <h1>Luyện thi <span class="csat-hl">HSG Tin học</span> &amp; Chuyên Tin</h1>
+            <p class="csat-hero-sub">Gia sư chuyên Tin, lộ trình 6 giai đoạn, luyện đề với chấm bài
+                tự động ngay trên web CSAT.</p>
+            <div class="csat-hero-cta">
+                <a class="csat-btn csat-btn--primary" href="{{ url('problem_list') }}">Luyện đề ngay</a>
+                {% if not request.user.is_authenticated %}
+                    <a class="csat-btn csat-btn--ghost" href="{{ url('registration_register') }}">Tạo tài khoản</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="csat-hero-art">
+            <img src="{{ static('icons/csat-mark.png') }}" alt="CSAT online, since 2025. Trust me bro. Tin anh.">
+            <span class="csat-sticker">Tuyển sinh 2026</span>
+        </div>
+    </section>
+
     {% if misc_config.home_page_top %}
         {{ render_django(misc_config.home_page_top, request=request, user_count=user_count, problem_count=problem_count, submission_count=submission_count, language_count=language_count, perms=perms) }}
     {% endif %}

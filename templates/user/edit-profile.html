@@ -95,10 +95,6 @@
     {{ form.media.js }}
     <script type="text/javascript">
         $(function () {
-            $('#ace_user_script').on('ace_load', function (e, editor) {
-                editor.getSession().setMode("ace/mode/javascript");
-            });
-
             $('#disable-2fa-button').click(function () {
                 alert({{ _('The administrators for this site require all the staff to have Two-factor Authentication enabled, so it may not be disabled at this time.')|htmltojs }});
             });
@@ -297,6 +293,23 @@
                             <td>{{ form.display_badge }}</td>
                         {% endif %}
                     </tr>
+                    <tr>
+                        <td><div class="block-header grayed">{{ _('Phone number') }}:</div></td>
+                        <td><div class="block-header grayed">{{ _('Avatar URL') }}:</div></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            {{ form.phone_number }}
+                            {{ form.phone_number.errors }}
+                        </td>
+                        <td>
+                            {{ form.avatar_url }}
+                            {{ form.avatar_url.errors }}
+                            <div class="csat-field-hint">
+                                {{ _('Paste a direct image link — for example, upload the picture to imgbb.com and copy the image address.') }}
+                            </div>
+                        </td>
+                    </tr>
                 </table>
                 <hr>
             {% endif %}
@@ -362,8 +375,8 @@
                             </label>
                         </td></tr>
                         <tr><td>
-                            <a href="https://www.gravatar.com/" target="_blank" class="inline-header" rel="noopener">
-                                {{ _('Change your avatar') }}
+                            <a href="https://imgbb.com/" target="_blank" class="inline-header" rel="noopener">
+                                {{ _('Upload an avatar image') }}
                             </a>
                         </td></tr>
                         <tr><td>

@@ -11,9 +11,9 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from judge.feed import AtomBlogFeed, AtomCommentFeed, AtomProblemFeed, BlogFeed, CommentFeed, ProblemFeed
 from judge.sitemap import sitemaps
-from judge.views import TitledTemplateView, api, blog, comment, contests, language, license, mailgun, notification, \
-    organization, preview, problem, problem_download, problem_manage, ranked_submission, register, stats, status, \
-    submission, tag, tasks, ticket, two_factor, user, widgets
+from judge.views import TitledTemplateView, api, award, blog, comment, contests, language, license, mailgun, \
+    mentor, notification, organization, preview, problem, problem_download, problem_manage, ranked_submission, \
+    register, stats, status, submission, tag, tasks, ticket, two_factor, user, widgets
 from judge.views.magazine import MagazinePage
 from judge.views.misc_config import MiscConfigEdit
 from judge.views.problem_data import ProblemDataView, ProblemSubmissionDiff, \
@@ -110,6 +110,9 @@ urlpatterns = [
 
     # URL Shortener management (on main domain)
     path('shorteners/', include('urlshortener.urls')),
+
+    path('mentors/', mentor.MentorList.as_view(), name='mentor_list'),
+    path('awards/', award.AwardList.as_view(), name='award_list'),
 
     path('problems', include([
         path('/', problem.ProblemList.as_view(), name='problem_list'),

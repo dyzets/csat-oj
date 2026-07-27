@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block body %}
+    <div class="award-intro">
+        Tự hào vinh danh nỗ lực và thành tích của các thế hệ học viên CSAT.
+    </div>
+    {% for section in sections %}
+        <section class="award-section">
+            {% if section.name %}
+                <h3 class="award-section-title">{{ section.name }}</h3>
+            {% endif %}
+            <div class="award-grid">
+                {% for award in section.awards %}
+                    <div class="award-item">
+                        <img src="{{ award.photo.url }}" alt="{{ award.caption or 'Vinh danh học viên CSAT' }}"
+                             loading="lazy">
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <div class="award-empty">
+            Thông tin thành tích đang được cập nhật.
+        </div>
+    {% endfor %}
+{% endblock %}
