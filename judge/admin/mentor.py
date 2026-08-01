@@ -8,7 +8,7 @@ from judge.models import MentorAchievement, MentorArticle
 class MentorAchievementInline(admin.TabularInline):
     model = MentorAchievement
     extra = 1
-    fields = ('text', 'icon', 'order')
+    fields = ('text', 'tone', 'order')
 
 
 class MentorArticleInline(admin.TabularInline):
@@ -21,7 +21,7 @@ class MentorAdmin(admin.ModelAdmin):
     list_display = ('name', 'education', 'order', 'is_visible', 'photo_preview')
     list_editable = ('order', 'is_visible')
     search_fields = ('name',)
-    fields = ('name', 'photo', 'photo_preview', 'education', 'badges', 'quote', 'order', 'is_visible')
+    fields = ('name', 'photo', 'photo_preview', 'education', 'quote', 'order', 'is_visible')
     readonly_fields = ('photo_preview',)
     inlines = (MentorAchievementInline, MentorArticleInline)
 

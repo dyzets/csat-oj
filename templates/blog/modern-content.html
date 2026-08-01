@@ -23,9 +23,8 @@
 
 {% block media %}
     {% include "comments/media-css.html" %}
-    {% compress css %}
-        {{ select_css_theme('blog-post.css', 'dark/blog-post.css') }}
-    {% endcompress %}
+    {# Outside {% compress %}: the link carries its light/dark pair for the navbar theme switch. #}
+    {{ select_css_theme('blog-post.css', 'dark/blog-post.css') }}
 {% endblock %}
 
 {% block title_row %}{% endblock %}

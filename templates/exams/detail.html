@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block body %}
+    <div class="content-description">
+        <p class="exam-detail-back">
+            <a href="{{ url('exams_list') }}">{{ _('← Quay lại thư viện đề thi') }}</a>
+        </p>
+
+        {% if can_manage_exams and exam_admin_change_url %}
+            <p>
+                <a class="button" href="{{ exam_admin_change_url }}">{{ _('Sửa đề thi') }}</a>
+                <a class="button" href="{{ exam_admin_change_url }}#problem_points-group">{{ _('Sửa điểm các bài') }}</a>
+            </p>
+        {% endif %}
+
+        <p class="exam-detail-meta">
+            {% if exam.year %}<b>{{ _('Năm') }}:</b> {{ exam.year }} · {% endif %}
+            <b>{{ _('Ngày thi') }}:</b> {{ exam.exam_date_display }}
+            {% if exam.category %} · <b>{{ _('Danh mục') }}:</b> {{ exam.category }}{% endif %}
+            {% if exam.exam_type %} · <b>{{ _('Dạng đề') }}:</b> {{ exam.exam_type }}{% endif %}
+        </p>
+        {% if exam.status_note %}
+            <p class="exam-detail-note">{{ exam.status_note }}</p>
+        {% endif %}
+
+        <div class="h-scrollable-table">
+            <table class="table striped exam-detail-table">
+                <thead>
+                    <tr>
+                        <th class="exam-code-column">{{ _('Mã bài') }}</th>
+                        <th>{{ _('Tên bài') }}</th>
+                        <th class="exam-progress-column">{{ _('Tiến độ của bạn') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for problem in exam.problems %}
+                        <tr>
+                            <td><a href="{{ problem.url }}">{{ problem.code }}</a></td>
+                            <td>{{ problem.name }}</td>
+                            <td class="exam-progress-cell">
+                                {% if problem.user_progress %}
+                                    <div class="exam-user-progress">
+                                        <div class="exam-user-progress-track">
+                                            <div class="exam-user-progress-fill" style="width: {{ problem.user_progress.percent_css }}%;"></div>
+                                        </div>
+                                        <div class="exam-user-progress-text">{{ problem.user_progress.text }}</div>
+                                    </div>
+                                {% else %}
+                                    <span class="exam-user-progress-empty">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="exam-empty-state"><i>{{ _('Đề này chưa có bài nào.') }}</i></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

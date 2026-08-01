@@ -1,0 +1,43 @@
+{# Poster-style page header shared by /mentors and /awards.
+   The title is split in two boxed words so the second one can carry the lime
+   highlight; `stats` and `nav` are optional strips rendered under the lede. #}
+
+{% macro pagehead(kicker, lead, highlight, lede) %}
+    <header class="csat-ph">
+        <div class="csat-ph-kicker">// {{ kicker }}</div>
+        <h1 class="csat-ph-title">
+            <span class="csat-ph-word">{{ lead }}</span><span class="csat-ph-word csat-ph-word--hl">{{ highlight }}</span>
+        </h1>
+        {% if lede %}<p class="csat-ph-lede">{{ lede }}</p>{% endif %}
+    </header>
+{% endmacro %}
+
+{# points: list of {title, text, tone} — what the page promises, as poster tiles. #}
+{% macro pointstrip(points) %}
+    {% if points %}
+        <ul class="csat-ph-points">
+            {% for point in points %}
+                <li class="csat-ph-point csat-ph-point--{{ point.tone }}">
+                    <b>{{ point.title }}</b>
+                    <span>{{ point.text }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+
+{# links: list of {href, label, count} — jump nav to the sections further down. #}
+{% macro jumpnav(label, links) %}
+    {% if links|length > 1 %}
+        {# A <div role="navigation">, not <nav>: navbar.scss styles the bare `nav` element. #}
+        <div class="csat-ph-nav" role="navigation" aria-label="{{ label }}">
+            <span class="csat-ph-nav-label">{{ label }}</span>
+            {% for link in links %}
+                <a class="csat-ph-chip" href="{{ link.href }}">
+                    {{ link.label }}
+                    {% if link.count %}<b>{{ link.count }}</b>{% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endmacro %}

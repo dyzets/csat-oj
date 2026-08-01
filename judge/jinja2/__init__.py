@@ -36,16 +36,17 @@ def counter(start=1):
 @registry.function
 @pass_context
 def select_css_theme(context, light, dark):
+    # One link carrying both URLs, so the navbar switch can swap it live along with the main
+    # stylesheet; 'auto' ships the light one and the head script corrects it before the first paint.
     theme = context.get('SITE_THEME_NAME', 'auto')
-    if theme == 'dark':
-        return Markup(f'<link rel="stylesheet" href="{django_static(dark)}">')
-    elif theme == 'light':
-        return Markup(f'<link rel="stylesheet" href="{django_static(light)}">')
-    else:  # 'auto'
-        return Markup(
-            f'<link rel="stylesheet" href="{django_static(light)}">'
-            f'<link rel="stylesheet" href="{django_static(dark)}" media="(prefers-color-scheme: dark)">',
-        )
+    version = context.get('STYLE_VERSION', '')
+    light_url = f'{django_static(light)}?v={version}'
+    dark_url = f'{django_static(dark)}?v={version}'
+    href = dark_url if theme == 'dark' else light_url
+    return Markup(
+        f'<link rel="stylesheet" class="theme-css" href="{href}" '
+        f'data-light="{light_url}" data-dark="{dark_url}">',
+    )
 
 
 class DMOJExtension(Extension):

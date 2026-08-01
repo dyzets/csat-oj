@@ -41,7 +41,7 @@
         {% for org in queryset %}
             <tr>
                 <td class="organization-name"><a href="{{ org.get_absolute_url() }}">{{ org.name }}</a></td>
-                <td><a href="{{ org.get_users_url() }}">{{ org.performance_points|floatformat(2) }}</a></td>
+                <td><a href="{{ org.get_users_url() }}">{{ org.performance_points|floatformat(0) }}</a></td>
                 <td><a href="{{ org.get_users_url() }}">{{ org.member_count }}</a></td>
                 {% if show_admin_info %}
                     <td>{{ org.short_name }}</td>

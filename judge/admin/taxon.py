@@ -7,3 +7,9 @@ class ProblemGroupAdmin(admin.ModelAdmin):
 
 class ProblemTypeAdmin(admin.ModelAdmin):
     fields = ('name', 'full_name')
+
+
+class ProblemTagAdmin(admin.ModelAdmin):
+    fields = ('name',)
+    list_display = ('name',)
+    search_fields = ('name',)

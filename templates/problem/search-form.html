@@ -26,11 +26,6 @@
                         {% if has_public_editorial %} checked{% endif %}>
                 <label for="has_public_editorial">{{ _('Has editorial') }}</label>
             </div>
-            <div>
-                <input id="show_types" type="checkbox" name="show_types" value="1"
-                        {% if show_types %} checked{% endif %}>
-                <label for="show_types">{{ _('Show problem types') }}</label>
-            </div>
             <div class="filter-form-group">
                 <label for="category"><i>{{ _('Category') }}</i></label>
                 <select id="category" name="category">
@@ -56,6 +51,16 @@
                     {% endfor %}
                 </select>
             </div>
+            <div class="filter-form-group">
+                <label for="tag"><i>{{ _('Problem tags') }}</i></label>
+                <select id="tags" name="tag" multiple>
+                    {% for tag in problem_tags %}
+                        <option value="{{ tag.id }}"{% if tag.id in selected_tags %} selected{% endif %}>
+                            {{ user_trans(tag.name) }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
             {% if point_values %}
                 <div class="form-label">{{ _('Point range') }}</div>
                 <div id="point-slider"></div>
@@ -69,15 +74,19 @@
         </form>
 
         <script>
-            var my_options = $("#types option");
-            var selected = $("#types").val();
+            // Sort the multi-selects by their localized label, which the server can't do.
+            ['#types', '#tags'].forEach(function (id) {
+                var $select = $(id);
+                var options = $select.find('option');
+                var selected = $select.val();
 
-            my_options.sort(function(a,b) {
-                return a.text.localeCompare(b.text, 'vi');
-            })
+                options.sort(function (a, b) {
+                    return a.text.localeCompare(b.text, 'vi');
+                });
 
-            $("#types").empty().append(my_options);
-            $("#types").val(selected);
+                $select.empty().append(options);
+                $select.val(selected);
+            });
         </script>
     </div>
 </div>

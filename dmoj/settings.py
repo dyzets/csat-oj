@@ -260,11 +260,19 @@ DMOJ_CAMO_EXCLUDE = ()
 
 DMOJ_PROBLEM_DATA_ROOT = None
 
+# Where the exam library writes its JSON snapshots. Must be writable by both the
+# web process and the celery worker; falls back to a temp directory when unset.
+CSAT_EXAMS_SNAPSHOT_ROOT = None
+
 DMOJ_PROBLEM_MIN_TIME_LIMIT = 0.01  # seconds
 DMOJ_PROBLEM_MAX_TIME_LIMIT = 60  # seconds
 DMOJ_PROBLEM_MIN_MEMORY_LIMIT = 0  # kilobytes
 DMOJ_PROBLEM_MAX_MEMORY_LIMIT = 1048576  # kilobytes
-DMOJ_PROBLEM_MIN_PROBLEM_POINTS = 0
+# Problem points follow the Codeforces difficulty scale: a whole number between the
+# bounds below, and a multiple of the step.
+DMOJ_PROBLEM_MIN_PROBLEM_POINTS = 800
+DMOJ_PROBLEM_MAX_PROBLEM_POINTS = 3500
+DMOJ_PROBLEM_POINTS_STEP = 100
 DMOJ_PROBLEM_HOT_PROBLEM_COUNT = 7
 
 # Grace period before a soft-deleted problem is permanently removed
@@ -403,6 +411,7 @@ else:
                     'children': [
                         'judge.ProblemGroup',
                         'judge.ProblemType',
+                        'judge.ProblemTag',
                         'judge.License',
                     ],
                 },
@@ -412,6 +421,13 @@ else:
                     'children': [
                         'judge.TagGroup',
                         'judge.Tag',
+                    ],
+                },
+                {
+                    'model': 'judge.ExamTag',
+                    'icon': 'fa-graduation-cap',
+                    'children': [
+                        'judge.ExamCategory',
                     ],
                 },
                 ('judge.Submission', 'fa-check-square-o'),
@@ -450,7 +466,7 @@ else:
                 },
                 ('judge.Mentor', 'fa-graduation-cap'),
                 {
-                    'model': 'judge.StudentAward',
+                    'model': 'judge.HonoredStudent',
                     'icon': 'fa-certificate',
                     'children': [
                         'judge.AwardCategory',

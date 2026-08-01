@@ -9,7 +9,7 @@ from reversion.admin import VersionAdmin
 
 from judge.models import Profile, WebAuthnCredential
 from judge.utils.views import NoBatchDeleteMixin
-from judge.widgets import AdminAceWidget, AdminMartorWidget, AdminSelect2MultipleWidget, AdminSelect2Widget
+from judge.widgets import AdminMartorWidget, AdminSelect2MultipleWidget, AdminSelect2Widget
 
 
 class ProfileForm(ModelForm):
@@ -61,7 +61,7 @@ class WebAuthnInline(admin.TabularInline):
 class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
     fields = ('user', 'display_rank', 'badges', 'display_badge', 'about', 'organizations', 'vnoj_points', 'timezone',
               'language', 'ace_theme', 'math_engine', 'last_access', 'ip', 'mute', 'is_unlisted', 'allow_tagging',
-              'notes', 'username_display_override', 'ban_reason', 'is_totp_enabled', 'ip_auth', 'user_script',
+              'notes', 'username_display_override', 'ban_reason', 'is_totp_enabled', 'ip_auth',
               'current_contest')
     readonly_fields = ('user',)
     list_display = ('admin_user_admin', 'email', 'is_totp_enabled', 'timezone_full',
@@ -144,15 +144,6 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         self.message_user(request, ngettext('%d user has contribution scores recalculated.',
                                             '%d users have contribution scores recalculated.',
                                             count) % count)
-
-    def get_form(self, request, obj=None, **kwargs):
-        form = super(ProfileAdmin, self).get_form(request, obj, **kwargs)
-        if 'user_script' in form.base_fields:
-            # form.base_fields['user_script'] does not exist when the user has only view permission on the model.
-            form.base_fields['user_script'].widget = AdminAceWidget(
-                mode='javascript', theme=request.profile.resolved_ace_theme,
-            )
-        return form
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

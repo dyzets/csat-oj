@@ -28,9 +28,7 @@
                     {% endif %}
                     <li>
                         <span>{{ _('Total points:') }}</span>
-                        <b title="{{ user.performance_points|floatformat(2) }}">
-                            {{- user.performance_points|floatformat(2) -}}
-                        </b>
+                        <b>{{ user.performance_points|floatformat(0) }}</b>
                     </li>
                     <li>
                         <span>{{ _('Contribution points:') }}</span>
@@ -38,9 +36,9 @@
                     </li>
                     {# The phone number is deliberately never rendered on a public page. #}
                     {% if user.user == request.user or request.user.is_superuser %}
-                        <li>
+                        <li class="user-stat-stacked">
                             <span>{{ _('Email:') }}</span>
-                            <b style="word-wrap: break-word;">{{ user.user.email }}</b>
+                            <b>{{ user.user.email }}</b>
                         </li>
                     {% endif %}
                 </ul>

@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from judge.models.award import TONE_GOLD, TONES, frame_tone_for
+
 __all__ = ['Mentor', 'MentorAchievement', 'MentorArticle']
 
 
@@ -10,8 +12,6 @@ class Mentor(models.Model):
                               help_text=_('Portrait, ideally square or 3:4.'))
     education = models.CharField(max_length=200, verbose_name=_('education'), blank=True,
                                  help_text=_('Shown in blue under the name, e.g. school / university.'))
-    badges = models.CharField(max_length=300, verbose_name=_('badges'), blank=True,
-                              help_text=_('Comma-separated chips, e.g. "VOI, APIO, 30/4, ICPC".'))
     quote = models.CharField(max_length=200, verbose_name=_('quote'), blank=True,
                              help_text=_('Short line shown in quotes, e.g. teaching experience.'))
     order = models.PositiveIntegerField(default=0, db_index=True, verbose_name=_('order'))
@@ -26,21 +26,19 @@ class Mentor(models.Model):
         return self.name
 
     @property
-    def badge_list(self):
-        return [chip.strip() for chip in self.badges.split(',') if chip.strip()]
+    def frame_tone(self):
+        """The card frame, same rule as a student card: a brand hue, stable per row."""
+        return frame_tone_for(self.pk)
 
 
 class MentorAchievement(models.Model):
-    ICON_CHOICES = (
-        ('trophy', _('gold trophy')),
-        ('medal', _('orange medal')),
-        ('badge', _('blue badge')),
-    )
-
     mentor = models.ForeignKey(Mentor, related_name='achievements', on_delete=models.CASCADE,
                                verbose_name=_('mentor'))
     text = models.CharField(max_length=200, verbose_name=_('achievement'))
-    icon = models.CharField(max_length=10, choices=ICON_CHOICES, default='badge', verbose_name=_('icon'))
+    # Mentor lines were never counted in the board tally, so the category they used
+    # to point at existed only to carry this colour: the field replaces it outright.
+    tone = models.CharField(max_length=10, verbose_name=_('colour'), choices=TONES, default=TONE_GOLD,
+                            help_text=_('The colour of this line, the same six the student board uses.'))
     order = models.PositiveIntegerField(default=0, verbose_name=_('order'))
 
     class Meta:

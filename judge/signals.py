@@ -14,9 +14,10 @@ from registration.signals import user_registered
 
 from judge.caching import finished_submission
 from judge.models import BlogPost, Comment, Contest, ContestAnnouncement, ContestProblem, ContestSubmission, \
-    EFFECTIVE_MATH_ENGINES, Judge, Language, License, MiscConfig, Organization, Problem, Profile, Submission, \
-    WebAuthnCredential
-from judge.tasks import on_new_comment
+    EFFECTIVE_MATH_ENGINES, ExamTag, ExamTagProblemPoint, Judge, Language, License, MiscConfig, Organization, \
+    Problem, Profile, Submission, WebAuthnCredential
+from judge.tasks import on_new_comment, rebuild_exam_progress_for_exam, rebuild_exams_snapshots, \
+    sync_exam_progress_for_user_problem
 from judge.views.register import RegistrationView
 
 
@@ -33,6 +34,28 @@ def unlink_if_exists(file):
     except OSError as e:
         if e.errno != errno.ENOENT:
             raise
+
+
+def queue_exams_snapshot_rebuild():
+    def _enqueue():
+        # Debounce repeated model save events in short bursts.
+        if cache.add('exams:snapshot:queued', 1, 10):
+            result = rebuild_exams_snapshots.apply_async(countdown=2)
+            cache.set('exams:snapshot:last_task', result.id, 86400)
+
+    transaction.on_commit(_enqueue)
+
+
+def queue_exam_progress_rebuild(exam_tag_id):
+    if not exam_tag_id:
+        return
+    cache_key = f'exams:progress:queued:{exam_tag_id}'
+
+    def _enqueue():
+        if cache.add(cache_key, 1, 10):
+            rebuild_exam_progress_for_exam.apply_async(args=[exam_tag_id], countdown=2)
+
+    transaction.on_commit(_enqueue)
 
 
 @receiver(post_save, sender=Problem)
@@ -133,6 +156,21 @@ def submission_delete(sender, instance, **kwargs):
     instance.user.calculate_points()
     instance.problem._updating_stats_only = True
     instance.problem.update_stats()
+    if ExamTagProblemPoint.objects.filter(problem_id=instance.problem_id).exists():
+        sync_exam_progress_for_user_problem.delay(instance.user_id, instance.problem_id)
+
+
+@receiver(post_save, sender=ExamTag)
+@receiver(post_delete, sender=ExamTag)
+def exam_tag_update(sender, instance, **kwargs):
+    queue_exams_snapshot_rebuild()
+
+
+@receiver(post_save, sender=ExamTagProblemPoint)
+@receiver(post_delete, sender=ExamTagProblemPoint)
+def exam_tag_problem_point_update(sender, instance, **kwargs):
+    queue_exams_snapshot_rebuild()
+    queue_exam_progress_rebuild(instance.exam_tag_id)
 
 
 @receiver(post_delete, sender=ContestSubmission)

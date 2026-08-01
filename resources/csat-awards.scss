@@ -1,57 +1,207 @@
 @use "vars" as *;
 
-// ===== /awards — honor image gallery =====
-// The page is a plain gallery: each StudentAward is one uploaded "ảnh vinh
-// danh" graphic that already carries the student's name, school and prize,
-// so the card is just the image in the soft app-shell frame.
+// ===== /awards — student honor board =====
+// One flat grid of student cards: avatar on the left, name / school / the list
+// of achievements stacked on the right. A student can hold any number of
+// achievements and each one carries its own colour, chosen line by line and
+// independent of the category it is filed under. The card takes the tone of the
+// first line into --award-tone for the photo ring; each further line overrides it
+// for itself. The card's own frame — left stripe and hairline — is a separate
+// scale again (--award-frame, further down), picked per student.
 
-.award-intro {
-    text-align: center;
-    font-weight: 600;
-    color: $color_primary50;
-    margin-bottom: 1.6em;
-}
-
-.award-section {
+// --- tally strip: the categories as a row of counted cells above the board ---
+// Hairline dividers only, no per-cell border: the numbers carry the colour and
+// the strip has to stay quiet next to the poster header above it.
+.award-tally {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: $color_pageBg;
+    border: 1px solid rgba($color_primary100, 0.06);
+    border-radius: $radius_card;
+    box-shadow: $shadow_card;
+    overflow: hidden;
     margin-bottom: 2.4em;
-
-    &:last-child {
-        margin-bottom: 0;
-    }
 }
 
-.award-section-title {
-    display: flex;
-    align-items: center;
-    gap: 0.7em;
-    margin: 0 0 1em;
-    font-size: 1.25em;
-    font-weight: 700;
-    color: $color_primary100;
+.award-tally-cell {
+    padding: $space-16 $space-20;
+    border-left: 1px solid rgba($color_primary100, 0.09);
 
-    &::after {
-        content: '';
-        flex: 1;
-        height: 2px;
-        border-radius: 2px;
-        background: linear-gradient(to right, rgba($csat-yellow, 0.55), rgba($csat-yellow, 0));
+    &:first-child {
+        border-left: 0;
+    }
+
+    b {
+        display: block;
+        font-family: $display-fonts;
+        font-size: 1.35em;
+        font-weight: 900;
+        line-height: 1.1;
+        color: var(--award-tone-text);
+    }
+
+    span {
+        display: block;
+        margin-top: $space-4;
+        font-size: 0.78em;
+        font-weight: 600;
+        line-height: 1.35;
+        color: $color_primary50;
     }
 }
 
 .award-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 1.4em;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    // Cards keep their own height: a short one must not stretch to match the tall
+    // legacy graphics now that both sit in the same grid.
+    align-items: start;
+    gap: 1.1em;
 }
 
-// Not a link: the photo is the whole content, so there is nothing to open.
+// --- the card ---
+.award-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    align-items: start;
+    gap: 1.05em;
+    padding: 1.05em 1.15em 1.05em 1.35em;
+    overflow: hidden;
+    background: $color_pageBg;
+    // Hairline in the frame colour, closing the loop the left stripe starts.
+    border: 1px solid var(--award-frame, var(--award-tone));
+    border-radius: $radius_card;
+    box-shadow: $shadow_card;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+
+    // frame stripe down the left edge
+    &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 6px;
+        background: var(--award-frame, var(--award-tone));
+    }
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: $shadow_pop;
+    }
+}
+
+// --- the six tones: on the card for its stripe, on every line and tally cell ---
+// SCSS does not interpolate variables inside custom properties: every value
+// below has to go through #{} or the literal `$name` is emitted.
+@mixin award-tone($base, $text) {
+    --award-tone: #{$base};
+    --award-tone-text: #{$text};
+    --award-tone-soft: #{rgba($base, if($is_light_theme, 0.12, 0.2))};
+}
+
+.award-tone--gold {
+    @include award-tone($csat-yellow, if($is_light_theme, $csat-gold-ink, #f2cf5c));
+}
+
+.award-tone--silver {
+    @include award-tone(#b3b8c2, if($is_light_theme, #5b6270, #c3c8d2));
+}
+
+.award-tone--bronze {
+    @include award-tone(#c9782f, if($is_light_theme, #9c5a1d, #e0975a));
+}
+
+.award-tone--sky {
+    @include award-tone($csat-sky, if($is_light_theme, $csat-sky-ink, $csat-sky));
+}
+
+.award-tone--lime {
+    @include award-tone($csat-lime, if($is_light_theme, $csat-lime-ink, $csat-lime));
+}
+
+.award-tone--orange {
+    @include award-tone($csat-orange, if($is_light_theme, $csat-orange-ink, #ff8163));
+}
+
+// --- the card frame: brand hues, independent of the prize ---
+// A separate scale from the tones above: it paints the left stripe and the
+// hairline around the card, and a card without a frame class falls back to its
+// tone. Mentor cards use these same classes.
+.award-frame--sky { --award-frame: #{$csat-sky}; }
+.award-frame--cobalt { --award-frame: #{if($is_light_theme, $csat-cobalt, $csat-cobalt-on-dark)}; }
+.award-frame--teal { --award-frame: #{if($is_light_theme, $csat-teal, $csat-teal-on-dark)}; }
+.award-frame--green { --award-frame: #{$csat-green}; }
+.award-frame--lime { --award-frame: #{$csat-lime}; }
+.award-frame--gold { --award-frame: #{$csat-yellow}; }
+.award-frame--orange { --award-frame: #{$csat-orange}; }
+.award-frame--purple { --award-frame: #{$csat-purple}; }
+
+// --- left: the photo, square with a thin ring in the prize colour ---
+.award-avatar img {
+    display: block;
+    width: 88px;
+    height: 88px;
+    object-fit: cover;
+    object-position: center top;   // keep the face in frame on tall photos
+    border-radius: 14px;
+    border: 2px solid var(--award-tone);
+    background: $color_primary10;
+}
+
+// --- right: the details ---
+.award-info {
+    min-width: 0;
+}
+
+h4.award-name {
+    margin: 0;
+    font-family: $display-fonts;
+    font-size: 1.08em;
+    font-weight: 900;
+    line-height: 1.25;
+    color: $color_primary100;
+}
+
+.award-school {
+    margin-top: 0.25em;
+    font-size: 0.8em;
+    font-weight: 600;
+    line-height: 1.4;
+    color: $color_primary50;
+}
+
+// --- the achievement lines: one per award, each with its own colour ---
+ul.award-achievements {
+    list-style: none;
+    margin: 0.65em 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-6;
+}
+
+.award-achievement {
+    padding: $space-4 $space-10 5px;
+    border-left: 3px solid var(--award-tone);
+    border-radius: 3px $widget_border_radius $widget_border_radius 3px;
+    background: var(--award-tone-soft);
+    color: var(--award-tone-text);
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+// Legacy row: the whole honor graphic, kept until it is split into fields.
 .award-item {
     display: block;
     background: $color_pageBg;
     border: 1px solid rgba($color_primary100, 0.05);
     border-radius: $radius_card;
     box-shadow: $shadow_card;
-    padding: 10px;
+    padding: $space-10;
 
     img {
         display: block;
@@ -70,4 +220,36 @@
     border: 1px solid rgba($color_primary100, 0.05);
     border-radius: $radius_card;
     box-shadow: $shadow_card;
+}
+
+@media (max-width: 600px) {
+    // Three cells side by side stop fitting: stack them and move the divider.
+    .award-tally {
+        grid-auto-flow: row;
+    }
+
+    .award-tally-cell {
+        border-left: 0;
+        border-top: 1px solid rgba($color_primary100, 0.09);
+
+        &:first-child {
+            border-top: 0;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .award-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .award-card {
+        grid-template-columns: 76px 1fr;
+        gap: 0.85em;
+    }
+
+    .award-avatar img {
+        width: 72px;
+        height: 72px;
+    }
 }

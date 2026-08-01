@@ -1,3 +1,4 @@
+import os
 from functools import partial
 
 from django.conf import settings
@@ -87,6 +88,25 @@ def site_name(request):
             'SITE_ADMIN_EMAIL': settings.SITE_ADMIN_EMAIL}
 
 
+# Cache-buster for the theme stylesheets: they sit outside {% compress %} so the navbar switch can
+# swap them, and nginx serves /static/ with a very long max-age, so the URL has to change when they do.
+# Computed once per worker process; deploys reload uwsgi anyway.
+_style_version = None
+
+
+def style_version():
+    global _style_version
+    if _style_version is None:
+        mtimes = []
+        for path in ('style.css', 'dark/style.css', 'blog-post.css', 'blog-modern.css'):
+            try:
+                mtimes.append(int(os.path.getmtime(os.path.join(settings.STATIC_ROOT, path))))
+            except OSError:
+                pass
+        _style_version = str(max(mtimes, default=0))
+    return _style_version
+
+
 def site_theme(request):
     # Middleware populating `profile` may not have loaded at this point if we're called from an error context.
     if hasattr(request.user, 'profile'):
@@ -101,6 +121,7 @@ def site_theme(request):
         'LIGHT_STYLE_CSS': settings.DMOJ_THEME_CSS['light'],
         'PREFERRED_STYLE_CSS': preferred_css,
         'SITE_THEME_NAME': site_theme,
+        'STYLE_VERSION': style_version(),
     }
 
 

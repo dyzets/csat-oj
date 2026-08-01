@@ -872,13 +872,14 @@ msgstr ""
 "Tên đầy đủ của bài, được hiển thị trong danh sách bài. Ví dụ: VOI19 - A cộng "
 "B"
 
-#: judge/forms.py:249
+#: judge/forms.py:256
+#, python-brace-format
 msgid ""
-"Points awarded for problem completion. From 0 to 2. You can approximate: 0.5 "
-"is as hard as Problem 1 of VOI; 1 = Problem 2 of VOI; 1.5 = Problem 3 of VOI."
+"A whole number from {min} to {max} and divisible by {step}, like on "
+"Codeforces. For example: 1500."
 msgstr ""
-"Điểm của bài, từ 0 tới 2. Có thể xấp xỉ điểm như sau: bài có điểm 0.5 sẽ khó "
-"như bài 1 thi HSG QG; 1 điểm = bài 2; 1.5 điểm = bài 3."
+"Số nguyên từ {min} đến {max} và chia hết cho {step}, giống Codeforces. Ví "
+"dụ: 1500."
 
 #: judge/forms.py:255 judge/forms.py:888
 msgid "Only accept alphanumeric characters (a-z, 0-9) and underscore (_)"
@@ -2118,6 +2119,14 @@ msgstr "dạng đề"
 msgid "problem types"
 msgstr "dạng đề"
 
+#: judge/models/problem.py:72 judge/models/problem.py:81
+msgid "problem tag"
+msgstr "tag của bài"
+
+#: judge/models/problem.py:83 judge/models/problem.py:190
+msgid "problem tags"
+msgstr "tag của bài"
+
 #: judge/models/problem.py:50
 msgid "problem group ID"
 msgstr "ID của nhóm bài"
@@ -2296,11 +2305,22 @@ msgid ""
 "kilobytes)."
 msgstr "Giới hạn bộ nhớ theo KILOBYTES. Muốn bài 256MB thì điền 262144."
 
-#: judge/models/problem.py:193
+#: judge/models/problem.py:41
+#, python-format
 msgid ""
-"Points awarded for problem completion. Points are displayed with a 'p' "
-"suffix if partial."
-msgstr "Điểm của bài tập."
+"Points must be a whole number from %(min)d to %(max)d, in steps of %(step)d."
+msgstr ""
+"Điểm của bài phải là số nguyên từ %(min)d đến %(max)d và chia hết cho "
+"%(step)d."
+
+#: judge/models/problem.py:203
+msgid ""
+"Points awarded for problem completion, on the Codeforces difficulty scale: a "
+"whole number from 800 to 3500, divisible by 100. Points are displayed with a "
+"'p' suffix if partial."
+msgstr ""
+"Điểm của bài tập, theo thang độ khó của Codeforces: số nguyên từ 800 đến "
+"3500 và chia hết cho 100."
 
 #: judge/models/problem.py:196
 msgid "allows partial points"
@@ -7365,6 +7385,10 @@ msgstr "Nhập"
 msgid "Filter by type..."
 msgstr "Lọc theo dạng..."
 
+#: templates/problem/list.html:53
+msgid "Filter by tag..."
+msgstr "Lọc theo tag..."
+
 #: templates/problem/list.html:135
 msgid "Hot problems"
 msgstr "Những bài tập nổi bật"
@@ -7577,6 +7601,11 @@ msgid "Problem type"
 msgid_plural "Problem types"
 msgstr[0] "Dạng bài"
 
+#: templates/problem/problem.html:334
+msgid "Problem tag"
+msgid_plural "Problem tags"
+msgstr[0] "Tag của bài"
+
 #: templates/problem/problem.html:338
 msgid "Allowed languages"
 msgstr "Ngôn ngữ cho phép"
@@ -7634,6 +7663,10 @@ msgstr "Hiện dạng bài"
 #: templates/problem/search-form.html:50
 msgid "Problem types"
 msgstr "Dạng bài"
+
+#: templates/problem/search-form.html:61
+msgid "Problem tags"
+msgstr "Tag của bài"
 
 #: templates/problem/search-form.html:60
 msgid "Point range"
@@ -7949,6 +7982,12 @@ msgstr ""
 "của bạn."
 
 #: templates/registration/registration_complete.html:4
+msgid "If you don't see it in your inbox, please check your spam or junk folder."
+msgstr ""
+"Nếu bạn không thấy email trong hộp thư đến, hãy kiểm tra cả mục thư rác "
+"(spam)."
+
+#: templates/registration/registration_complete.html:5
 msgid ""
 "See you soon! If you have problems activating your account, feel free to "
 "shoot us a message at: "
@@ -9612,12 +9651,30 @@ msgstr "Các nhãn cách nhau bằng dấu phẩy, ví dụ \"VOI, APIO, 30/4, I
 msgid "Short line shown in quotes, e.g. teaching experience."
 msgstr "Dòng ngắn hiển thị trong ngoặc kép, ví dụ kinh nghiệm giảng dạy."
 
-#. CSAT custom: student award (thành tích học viên) feature
-msgid "student award"
-msgstr "thành tích học viên"
+#. CSAT custom: student honor board (thành tích học viên)
+msgid "honored student"
+msgstr "học viên vinh danh"
 
-msgid "student awards"
-msgstr "thành tích học viên"
+msgid "honored students"
+msgstr "học viên vinh danh"
+
+msgid "achievements"
+msgstr "thành tích"
+
+msgid "student"
+msgstr "học viên"
+
+msgid "student name"
+msgstr "họ tên học viên"
+
+msgid "school"
+msgstr "trường"
+
+msgid "colour"
+msgstr "màu"
+
+msgid "Frames the photos and stripes the cards of this section."
+msgstr "Dùng làm khung ảnh và vạch màu cho các thẻ trong mục này."
 
 msgid "award category"
 msgstr "mục thành tích"
@@ -9628,76 +9685,92 @@ msgstr "mục thành tích"
 msgid "category"
 msgstr "mục"
 
-msgid "photos"
-msgstr "số ảnh"
+msgid "students"
+msgstr "số học viên"
 
-msgid "Heading shown above the photos, e.g. \"Giải HSG quốc gia\"."
-msgstr "Tiêu đề hiển thị phía trên các ảnh, ví dụ \"Giải HSG quốc gia\"."
+msgid "achievements on the board"
+msgstr "số thành tích trên trang"
 
-msgid "The section this photo is shown under."
-msgstr "Mục mà ảnh này được hiển thị bên dưới."
+msgid ""
+"Which prize this is — the same categories the student board uses. It sets the "
+"colour of the line."
+msgstr ""
+"Thành tích này thuộc loại giải nào — dùng chung hạng mục với bảng vinh danh "
+"học viên. Nó quyết định màu của dòng."
 
-msgid "student name"
-msgstr "họ tên học viên"
+msgid "Student"
+msgstr "Học viên"
 
-msgid "school"
-msgstr "trường"
+msgid "Display"
+msgstr "Hiển thị"
 
-msgid "prize"
-msgstr "giải thưởng"
+msgid ""
+"The kind of prize, e.g. \"Giải HSG quốc gia\". Shown in the tally strip above "
+"the board with the number of achievements in it."
+msgstr ""
+"Loại giải, ví dụ \"Giải HSG quốc gia\". Hiển thị ở dải phía trên bảng vinh "
+"danh kèm số thành tích thuộc loại này."
 
-msgid "tier"
-msgstr "hạng giải"
+msgid ""
+"Colours every achievement line filed under this category, and the card of a "
+"student whose first achievement is one of them."
+msgstr ""
+"Tô màu mọi dòng thành tích thuộc hạng mục này, và tô thẻ của học viên có "
+"thành tích đầu tiên nằm trong hạng mục."
 
-msgid "course"
-msgstr "khóa học"
+msgid ""
+"Which prize this is. It sets the colour of the line and adds one to that "
+"category's number in the strip above the board."
+msgstr ""
+"Thành tích này thuộc loại giải nào. Nó quyết định màu của dòng và cộng thêm "
+"một vào con số của hạng mục đó ở dải phía trên bảng vinh danh."
 
-msgid "gold (first prize)"
-msgstr "vàng (Giải Nhất)"
+msgid "One line, e.g. \"Giải nhất HSG quốc gia môn Tin học 2025\"."
+msgstr "Một dòng, ví dụ \"Giải nhất HSG quốc gia môn Tin học 2025\"."
 
-msgid "silver (second prize)"
-msgstr "bạc (Giải Nhì)"
+msgid "gold — first prize"
+msgstr "vàng — giải nhất"
 
-msgid "bronze (third prize)"
-msgstr "đồng (Giải Ba)"
+msgid "silver — second prize"
+msgstr "bạc — giải nhì"
 
-msgid "special (top scorer / other)"
-msgstr "đặc biệt (Thủ khoa / khác)"
+msgid "bronze — third prize"
+msgstr "đồng — giải ba"
+
+msgid "blue — consolation / qualifier"
+msgstr "xanh — giải khuyến khích / lọt vòng trong"
+
+msgid "purple — special award"
+msgstr "tím — giải đặc biệt"
+
+msgid "green — entrance exam"
+msgstr "lục — tuyển sinh"
 
 msgid "(none)"
 msgstr "(chưa có)"
-
-msgid "Portrait, ideally square."
-msgstr "Ảnh chân dung, tốt nhất là ảnh vuông."
-
-msgid "School - province, e.g. \"THPT Chuyên Nguyễn Du - Đắk Lắk\"."
-msgstr "Trường - tỉnh, ví dụ \"THPT Chuyên Nguyễn Du - Đắk Lắk\"."
-
-msgid "Card headline, e.g. \"Học Sinh Giỏi Quốc Gia\"."
-msgstr "Tiêu đề thẻ, ví dụ \"Học Sinh Giỏi Quốc Gia\"."
-
-msgid "Bottom pill, e.g. \"Giải Nhất 2025\"."
-msgstr "Nhãn dưới thẻ, ví dụ \"Giải Nhất 2025\"."
-
-msgid "Controls the card accent color."
-msgstr "Quyết định màu nhấn của thẻ."
-
-msgid "Optional line under the contest, e.g. \"Khóa Luyện Đề\"."
-msgstr "Dòng tuỳ chọn dưới tên kỳ thi, ví dụ \"Khóa Luyện Đề\"."
 
 #. CSAT custom: student award gallery rework
 msgid "caption"
 msgstr "chú thích"
 
 msgid ""
-"The honor graphic — it should already contain the student name, school and "
-"achievement."
+"The student photo, shown in the frame on the left of the card. A square crop "
+"looks best."
 msgstr ""
-"Ảnh vinh danh — ảnh nên chứa sẵn họ tên, trường và thành tích của học viên."
+"Ảnh học viên, hiển thị trong khung bên trái thẻ. Ảnh cắt vuông là đẹp nhất."
 
-msgid "Optional, used in the admin list and as the image alt text."
+msgid ""
+"Leave empty only for a legacy honor graphic that already carries the name — "
+"such a photo is then shown on its own."
 msgstr ""
-"Tuỳ chọn, dùng trong danh sách quản trị và làm văn bản thay thế cho ảnh."
+"Chỉ để trống với ảnh vinh danh cũ đã có sẵn họ tên — ảnh đó sẽ được hiển thị "
+"riêng một mình."
+
+msgid "e.g. \"THPT Chuyên Nguyễn Du - Đắk Lắk\"."
+msgstr "Ví dụ \"THPT Chuyên Nguyễn Du - Đắk Lắk\"."
+
+msgid "Optional, used as the image alt text."
+msgstr "Tuỳ chọn, dùng làm văn bản thay thế cho ảnh."
 
 msgid "Your real full name."
 msgstr "Họ và tên thật của bạn."
@@ -9956,6 +10029,12 @@ msgid ""
 msgstr ""
 "Không tìm thấy file vào/ra. Chấp nhận kiểu Themis (.inp/.out), CMS (input.N/"
 "output.N), Polygon (N và N.a), hoặc hai thư mục input/ và output/ riêng."
+
+msgid "Dark mode"
+msgstr "Chế độ tối"
+
+msgid "Switch between light and dark theme"
+msgstr "Đổi giao diện sáng/tối"
 
 #~ msgid "Suggest new problem"
 #~ msgstr "Đề xuất bài mới"

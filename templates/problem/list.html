@@ -3,7 +3,7 @@
 {% block media %}
     <link rel="stylesheet" href="{{ static('libs/nouislider.min.css') }}">
     <noscript>
-        <style>#category, #types {
+        <style>#category, #types, #tags {
             visibility: visible;
         }
         </style>
@@ -49,6 +49,10 @@
                     theme: '{{ DMOJ_SELECT2_THEME }}',
                     multiple: 1, placeholder: {{ _('Filter by type...')|htmltojs }}
                 }).css({'visibility': 'visible'});
+                $('#tags').select2({
+                    theme: '{{ DMOJ_SELECT2_THEME }}',
+                    multiple: 1, placeholder: {{ _('Filter by tag...')|htmltojs }}
+                }).css({'visibility': 'visible'});
 
                 // This is incredibly nasty to do but it's needed because otherwise the select2 steals the focus
                 $search.keypress(function (e) {
@@ -65,7 +69,7 @@
 
                 $('#go').click(clean_submit);
 
-                $('input#full_text, input#hide_solved, input#show_types, input#has_public_editorial').click(function () {
+                $('input#full_text, input#hide_solved, input#has_public_editorial').click(function () {
                     prep_form();
                     ($('<form>').attr('action', window.location.pathname + '?' + $form.serialize())
                         .append($('<input>').attr('type', 'hidden').attr('name', 'csrfmiddlewaretoken')
@@ -155,20 +159,18 @@
                             </a>
                         </th>
                     {% endif %}
-                    <th class="problem-code">
-                        <a href="{{ sort_links.code }}">{{ _('ID') }}{{ sort_order.code}}</a>
-                    </th>
                     <th class="problem-name">
                         <a href="{{ sort_links.name }}">{{ _('Problem') }}{{ sort_order.name }}</a>
                     </th>
                     <th class="category">
                         <a href="{{ sort_links.group }}">{{ _('Category') }}{{ sort_order.group }}</a>
                     </th>
-                    {% if show_types %}
-                        <th class="types">
-                            <a href="{{ sort_links.type }}">{{ _('Types') }}{{ sort_order.type }}</a>
-                        </th>
-                    {% endif %}
+                    <th class="tags">
+                        <a href="{{ sort_links.tag }}">{{ _('Tags') }}{{ sort_order.tag }}</a>
+                    </th>
+                    <th class="types">
+                        <a href="{{ sort_links.type }}">{{ _('Type') }}{{ sort_order.type }}</a>
+                    </th>
                     <th class="points">
                         <a href="{{ sort_links.points }}">{{ _('Points') }}{{ sort_order.points }}</a>
                     </th>
@@ -219,21 +221,21 @@
                                 </td>
                             {% endif %}
                         {% endif %}
-                        <td class="problem-code">
-                            <a href="{{ url('problem_detail', problem.code) }}">{{ problem.code}}</a>
-                        </td>
                         <td class="problem-name">
                             <a href="{{ url('problem_detail', problem.code) }}">{{ problem.i18n_name or problem.name }}</a>
                         </td>
                         <td class="category">{{ problem.group.full_name }}</td>
-                        {% if show_types %}
-                            <td class="types">
-                                {% for type in problem.types_list %}
-                                    <span class="type-tag">{{ type }}</span>{% if not loop.last %}, {% endif %}
-                                {% endfor %}
-                            </td>
-                        {% endif %}
-                        <td class="p">{{ problem.points|floatformat(2) }}</td>
+                        <td class="tags">
+                            {% for tag in problem.tags_list %}
+                                <span class="problem-tag">{{ tag }}</span>
+                            {% endfor %}
+                        </td>
+                        <td class="types">
+                            {% for type in problem.types_list %}
+                                <span class="type-tag">{{ type }}</span>{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td class="p">{{ problem.points|floatformat(0) }}</td>
                         <td class="ac-rate">{{ problem.ac_rate|floatformat(1) }}%</td>
                         <td class="users">
                             <a href="{{ url('ranked_submissions', problem.code) }}">

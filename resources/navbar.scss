@@ -17,7 +17,6 @@ nav {
 
 #nav-container {
     pointer-events: auto;
-    max-width: 1480px;
     margin: 0 auto;
     height: 58px;
     background: $color_pageBg;
@@ -154,16 +153,19 @@ nav ul#nav-list {
 }
 
 @include nav-item('home', '\f015', $csat-sky, if($is_light_theme, #1272b8, #6cc4ff));
-@include nav-item('problems', '\f058', $csat-cobalt, if($is_light_theme, $csat-cobalt, #92a9ff));
+@include nav-item('problems', '\f058', $csat-cobalt, if($is_light_theme, $csat-cobalt, $csat-cobalt-on-dark));
 @include nav-item('submit', '\f1d8', $csat-orange, if($is_light_theme, #c43a1c, #ff9a7e));
 @include nav-item('contest', '\f091', $csat-green, if($is_light_theme, #0e7a47, #5fd99a));
+// A sheet of paper, not a book: the item lists exam papers. Orange because its
+// neighbours in the bar are the purple 'user' and the sky 'about'.
+@include nav-item('exams', '\f0f6', $csat-orange, if($is_light_theme, #c43a1c, #ff9a7e));
 @include nav-item('mentors', '\f19d', $csat-green, if($is_light_theme, #0e7a47, #5fd99a));
 @include nav-item('awards', '\f0a3', $csat-yellow, if($is_light_theme, #b7791f, #f2d06b));
 @include nav-item('user', '\f0c0', $csat-purple, if($is_light_theme, #6f29ae, #c89bf5));
 @include nav-item('status', '\f233', $csat-teal, if($is_light_theme, #0b6f60, #58cfbd));
 @include nav-item('about', '\f05a', $csat-sky, if($is_light_theme, #1272b8, #6cc4ff));
 // VNOJ organization sub-navigation reuses its own keys.
-@include nav-item('problem-list', '\f058', $csat-cobalt, if($is_light_theme, $csat-cobalt, #92a9ff));
+@include nav-item('problem-list', '\f058', $csat-cobalt, if($is_light_theme, $csat-cobalt, $csat-cobalt-on-dark));
 @include nav-item('submission-list', '\f233', $csat-teal, if($is_light_theme, #0b6f60, #58cfbd));
 @include nav-item('contest-list', '\f091', $csat-green, if($is_light_theme, #0e7a47, #5fd99a));
 @include nav-item('users', '\f0c0', $csat-purple, if($is_light_theme, #6f29ae, #c89bf5));
@@ -367,75 +369,151 @@ nav button {
     }
 }
 
-// --- settings popup: theme + language segmented switches ---
-nav .settings-popup {
-    background: $color_pageBg;
-    border: 1px solid rgba($color_primary100, 0.07);
-    border-radius: 14px;
-    box-shadow: $shadow_pop;
-    padding: 6px;
-    color: $color_primary90;
-    margin-top: 2px;
+// The dropdowns hang a few px below their trigger, and the trigger itself sits
+// inside the pill's vertical padding — so moving the pointer down towards a menu
+// crossed dead space, dropped :hover on the <li> and closed the menu before it
+// could be reached. This transparent strip bridges that gap: it belongs to the
+// dropdown, so the pointer never leaves the <li> on the way down.
+// Keep it just tall enough to cover the gap —
+// a taller strip would also sit over the bottom of the neighbouring icons and
+// swallow their hovers while a menu is open.
+nav li > ul::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 8px;
 }
 
-.nav-settings-row {
+// Quick language switch (VN / EN flags), first control in #user-links; its track
+// matches the theme toggle's so the two read as one control group.
+#lang-switch {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 7px 10px;
-}
-
-.nav-settings-lbl {
-    font-family: $ui-fonts;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: $color_primary75;
-}
-
-.nav-seg {
-    display: inline-flex;
-    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
     padding: 2px;
+    box-sizing: border-box;
+    height: 26px;
     border: 1px solid rgba($color_primary100, 0.14);
     border-radius: 999px;
     background: if($is_light_theme, rgba($color_primary100, 0.08), rgba($color_primary100, 0.12));
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, if($is_light_theme, 0.06, 0.25));
+
+    form {
+        display: flex;
+        margin: 0;
+        padding: 0;
+    }
+
+    .lang-opt {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 20px;
+        padding: 0;
+        margin: 0;
+        border: none;
+        border-radius: 999px;
+        background: none;
+        box-shadow: none;
+        cursor: pointer;
+        transform: none;
+        transition: background 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+        opacity: 0.5;
+        filter: grayscale(0.75);
+
+        svg {
+            width: 19px;
+            height: 13px;
+            border-radius: 2px;
+            display: block;
+        }
+
+        &:hover {
+            background: none;
+            box-shadow: none;
+            transform: none;
+            opacity: 1;
+            filter: none;
+        }
+
+        &:active {
+            transform: none;
+            box-shadow: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid if($is_light_theme, $csat-cobalt, $csat-sky);
+            outline-offset: 2px;
+        }
+
+        &.active {
+            opacity: 1;
+            filter: none;
+            background: if($is_light_theme, #fff, #f4f1e9);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+    }
 }
 
-.nav-seg-btn {
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 30px;
-    height: 22px;
-    padding: 0 8px;
+// darkmode switch: pill track with a sliding knob — sun knob on the left in
+// light theme, moon knob on the right (cobalt "on" track) in dark theme.
+// Both positions come from $is_light_theme, so swapping the stylesheet is all
+// the JS toggle has to do: the knob slides on its own.
+#theme-toggle {
+    flex-shrink: 0;
+    position: relative;
+    box-sizing: border-box;
+    width: 48px;
+    height: 26px;
+    margin: 0 4px 0 6px;
+    padding: 0;
+    border: 1px solid rgba($color_primary100, 0.14);
     border-radius: 999px;
-    font-family: $ui-fonts;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: $color_primary66;
-    line-height: 1;
-    transition: background 0.15s ease, color 0.15s ease;
+    background: if($is_light_theme, rgba($color_primary100, 0.08), rgba($csat-cobalt, 0.55));
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, if($is_light_theme, 0.06, 0.25));
+    cursor: pointer;
+    transition: background 0.15s ease;
 
     &:hover {
-        color: $color_primary90;
-        margin: 0;
+        background: if($is_light_theme, rgba($color_primary100, 0.14), rgba($csat-cobalt, 0.75));
     }
 
-    &.active {
+    &:focus-visible {
+        outline: 2px solid if($is_light_theme, $csat-cobalt, $csat-sky);
+        outline-offset: 2px;
+    }
+
+    .theme-knob {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
         background: if($is_light_theme, #fff, #f4f1e9);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        color: if($is_light_theme, $color_primary90, #262420);
-    }
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        transform: translateX(if($is_light_theme, 0, 22px));
+        transition: transform 0.18s ease;
 
-    .fa-sun-o {
-        color: #b7791f;
-    }
+        .fa-sun-o {
+            color: #b7791f;
+        }
 
-    .fa-moon-o {
-        color: $csat-cobalt-deep;
+        .fa-moon-o {
+            color: $csat-cobalt-deep;
+        }
+
+        .fa-#{if($is_light_theme, "moon-o", "sun-o")} {
+            display: none;
+        }
     }
 }
 
@@ -508,6 +586,12 @@ nav .settings-popup {
                 left: 100%;
                 top: 0;
                 border-radius: 14px;
+
+                // Submenus open sideways here, so the downward hover bridge
+                // would only cover the item above them.
+                &::before {
+                    display: none;
+                }
             }
 
             &.home-nav-element {
@@ -521,6 +605,23 @@ nav .settings-popup {
 
         & > ul > li > a > span {
             padding: 4px 8px 4px 4px;
+        }
+    }
+}
+
+// Narrow phones: the nav row now carries two extra controls, so tighten them
+// rather than let the account menu wrap.
+@media (max-width: 420px) {
+    #lang-switch .lang-opt {
+        width: 24px;
+    }
+
+    #theme-toggle {
+        width: 42px;
+        margin: 0 2px 0 4px;
+
+        .theme-knob {
+            transform: translateX(if($is_light_theme, 0, 16px));
         }
     }
 }

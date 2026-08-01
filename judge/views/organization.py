@@ -216,7 +216,7 @@ class OrganizationUsers(QueryStringSortMixin, DiggPaginatorMixin, BaseOrganizati
 
     def get_queryset(self):
         return self.object.members.filter(is_unlisted=False).order_by(self.order, 'id') \
-            .select_related('user', 'display_badge').defer('about', 'user_script', 'notes')
+            .select_related('user', 'display_badge').defer('about', 'notes')
 
     def get_context_data(self, **kwargs):
         context = super(OrganizationUsers, self).get_context_data(**kwargs)
@@ -356,7 +356,7 @@ class OrganizationRequestBaseView(LoginRequiredMixin, SingleObjectTemplateRespon
 
     def get_requests(self):
         queryset = self.object.requests.select_related('user__user').defer(
-            'user__about', 'user__notes', 'user__user_script',
+            'user__about', 'user__notes',
         ).order_by('-id')
         return queryset
 

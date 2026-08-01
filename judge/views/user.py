@@ -526,7 +526,6 @@ def edit_profile(request):
         'form': form, 'title': _('Edit profile'), 'profile': request.profile,
         'can_download_data': bool(settings.DMOJ_USER_DATA_DOWNLOAD),
         'has_math_config': bool(settings.MATHOID_URL),
-        'ignore_user_script': True,
         'TIMEZONE_MAP': settings.TIMEZONE_MAP,
     })
 
@@ -546,7 +545,12 @@ def set_theme(request):
     theme = request.POST.get('theme', 'light')
     if theme not in ('light', 'dark', 'auto'):
         theme = 'light'
-    response = HttpResponseRedirect(request.POST.get('next', '/'))
+    # The navbar switch has already repainted the page and only needs the choice persisted, so
+    # answer it with an empty body instead of making it download a whole redirected page.
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        response = JsonResponse({'theme': theme})
+    else:
+        response = HttpResponseRedirect(request.POST.get('next', '/'))
     if request.user.is_authenticated:
         request.profile.site_theme = theme
         request.profile.save(update_fields=['site_theme'])

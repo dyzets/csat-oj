@@ -7,9 +7,8 @@
   <link rel="alternate" type="application/atom+xml" href="{{ url('blog_atom') }}" title="Atom Blog Feed">
   <link rel="alternate" type="application/rss+xml" href="{{ url('blog_rss') }}" title="RSS Blog Feed">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  {% compress css %}
-    {{ select_css_theme('blog-modern.css', 'dark/blog-modern.css') }}
-  {% endcompress %}
+  {# Outside {% compress %}: the link carries its light/dark pair for the navbar theme switch. #}
+  {{ select_css_theme('blog-modern.css', 'dark/blog-modern.css') }}
 {% endblock %}
 
 {% block js_media %}

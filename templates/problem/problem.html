@@ -39,7 +39,7 @@
             min-width: 12.5em;
         }
 
-        #problem-types, #allowed-langs, #available-judges {
+        #problem-types, #problem-tags, #allowed-langs, #available-judges {
             padding-top: 1em;
         }
 
@@ -242,7 +242,7 @@
             {% if contest_problem %}
                 {{ contest_problem.points }}{% if contest_problem.partial %} {{ _('(partial)') }}{% endif %}
             {% else %}
-                {{ problem.points|floatformat(2) }}{% if problem.partial %} {{ _('(partial)') }}{% endif %}
+                {{ problem.points|floatformat(0) }}{% if problem.partial %} {{ _('(partial)') }}{% endif %}
             {% endif %}
         </span>
     </div>
@@ -331,6 +331,18 @@
                 <div style="display:none" class="toggled">{{ problem.types_list|join(", ") }}</div>
             {% endwith %}
         </div>
+        {% if problem.tags_list %}
+            <div id="problem-tags">
+                <div class="toggle closed unselectable">
+                    <i class="fa fa-chevron-right fa-fw"></i>{% trans trimmed count=problem.tags_list|length %}
+                    Problem tag
+                    {% pluralize count %}
+                    Problem tags
+                {% endtrans %}
+                </div>
+                <div style="display:none" class="toggled">{{ problem.tags_list|join(", ") }}</div>
+            </div>
+        {% endif %}
     {% endif %}
     {% if show_languages %}
         <div id="allowed-langs">

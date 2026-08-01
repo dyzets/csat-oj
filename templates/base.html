@@ -11,6 +11,10 @@
     {% endif %}
     <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1">
     <!-- Favicons-->
+    {% if misc_config.site_favicon %}
+    <link rel="icon" href="{{ misc_config.site_favicon }}">
+    <link rel="apple-touch-icon" href="{{ misc_config.site_favicon }}">
+    {% else %}
     <link rel="apple-touch-icon" sizes="57x57" href="{{ static('icons/apple-touch-icon-57x57.png') }}">
     <link rel="apple-touch-icon" sizes="60x60" href="{{ static('icons/apple-touch-icon-60x60.png') }}">
     <link rel="apple-touch-icon" sizes="72x72" href="{{ static('icons/apple-touch-icon-72x72.png') }}">
@@ -24,6 +28,7 @@
     <link rel="icon" type="image/png" href="{{ static('icons/android-chrome-192x192.png') }}" sizes="192x192">
     <link rel="icon" type="image/png" href="{{ static('icons/favicon-96x96.png') }}" sizes="96x96">
     <link rel="icon" type="image/png" href="{{ static('icons/favicon-16x16.png') }}" sizes="16x16">
+    {% endif %}
     <meta name="msapplication-TileColor" content="#38a9f0">
     <meta name="msapplication-TileImage" content="{{ static('icons/mstile-144x144.png') }}">
     {# Chrome 39 for Android colour #}
@@ -44,13 +49,13 @@
     {% if not INLINE_FONTAWESOME %}
         <link rel="stylesheet" href="{{ FONTAWESOME_CSS }}">
     {% endif %}
+    {# Theme stylesheet stays outside the compress block so #theme-toggle can swap its href without a reload.
+       'auto' renders the light sheet and is corrected before the first paint by the script at the end of <head>. #}
+    <link rel="stylesheet" id="theme-css" class="theme-css"
+          href="{{ static(DARK_STYLE_CSS if SITE_THEME_NAME == 'dark' else LIGHT_STYLE_CSS) }}?v={{ STYLE_VERSION }}"
+          data-light="{{ static(LIGHT_STYLE_CSS) }}?v={{ STYLE_VERSION }}"
+          data-dark="{{ static(DARK_STYLE_CSS) }}?v={{ STYLE_VERSION }}">
     {% compress css %}
-        {% if PREFERRED_STYLE_CSS is not none %}
-            <link rel="stylesheet" href="{{ static(PREFERRED_STYLE_CSS) }}">
-        {% else %}
-            <link rel="stylesheet" href="{{ static(LIGHT_STYLE_CSS) }}">
-            <link rel="stylesheet" href="{{ static(DARK_STYLE_CSS) }}" media="(prefers-color-scheme: dark)">
-        {% endif %}
         {% if INLINE_FONTAWESOME %}<link rel="stylesheet" href="{{ static('libs/fontawesome/font-awesome.css') }}">{% endif %}
         <link rel="stylesheet" type="text/css" href="{{ static('libs/clipboard/tooltip.css') }}">
         <link rel="stylesheet" type="text/css" href="{{ static('libs/select2/select2.css') }}">
@@ -195,17 +200,34 @@
     {% endif %}
 
     {# Don't run userscript since it may be malicious #}
+    {# Theme switching without a reload: every stylesheet that has a light/dark pair carries
+       data-light/data-dark (see select_css_theme), so flipping the theme is just a swap of hrefs.
+       This runs at the end of <head>, after {% block media %}, so late links are covered too — and
+       before the first paint, so 'auto' never flashes the light theme on a dark-mode machine. #}
     <script>
-        function submmit_language(lang) {
-            if (lang != "{{ LANGUAGE_CODE }}" ) {
-                $("input[name=language]").val(lang)
-                $("#set_language").submit()
+        window.siteTheme = (function () {
+            var theme = '{{ SITE_THEME_NAME }}';
+            if (theme !== 'dark' && theme !== 'light')
+                theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+
+            function apply(next) {
+                theme = next === 'dark' ? 'dark' : 'light';
+                var links = document.querySelectorAll('link.theme-css');
+                for (var i = 0; i < links.length; i++) {
+                    var href = links[i].getAttribute(theme === 'dark' ? 'data-dark' : 'data-light');
+                    if (href && links[i].getAttribute('href') !== href)
+                        links[i].setAttribute('href', href);
+                }
+                if (document.body)
+                    document.body.setAttribute('data-theme', theme);
             }
-        }
-        function set_theme(theme) {
-            $("input[name=theme]").val(theme);
-            $("#set_theme").submit();
-        }
+
+            apply(theme);
+            return {
+                get: function () { return theme; },
+                apply: apply
+            };
+        })();
     </script>
     <noscript>
         <style>
@@ -265,39 +287,57 @@
         </ul>
 
         <span id="user-links">
-            <ul>
-                <li>
-                    {% if request.user.is_superuser %}
+            {# Language and theme used to live in the settings gear popup; they are first-class nav controls now. #}
+            {# One form per flag: common.js disables every submit button on submit, which would strip a
+               button's own name/value from the POST — so the language goes in a hidden field. #}
+            <div id="lang-switch">
+                <form action="{{ url('set_language') }}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path() }}">
+                    <input type="hidden" name="language" value="vi">
+                    <button type="submit" title="Tiếng Việt" aria-label="Tiếng Việt"
+                            class="lang-opt{% if LANGUAGE_CODE.startswith('vi') %} active{% endif %}"
+                            {% if LANGUAGE_CODE.startswith('vi') %}aria-current="true"{% endif %}>
+                        <svg viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+                            <rect width="60" height="40" fill="#da251d"/>
+                            <path fill="#ffff00" d="M30 7 34.02 14.47 42.36 15.98 34.72 21.53 37.64 30.52 30 24.97
+                                                    22.36 30.52 25.28 21.53 17.64 15.98 25.98 14.47Z"/>
+                        </svg>
+                    </button>
+                </form>
+                <form action="{{ url('set_language') }}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path() }}">
+                    <input type="hidden" name="language" value="en">
+                    <button type="submit" title="English" aria-label="English"
+                            class="lang-opt{% if LANGUAGE_CODE.startswith('en') %} active{% endif %}"
+                            {% if LANGUAGE_CODE.startswith('en') %}aria-current="true"{% endif %}>
+                        <svg viewBox="0 0 60 40" aria-hidden="true" focusable="false">
+                            <rect width="60" height="40" fill="#012169"/>
+                            <path stroke="#ffffff" stroke-width="8" d="M0 0 60 40M60 0 0 40"/>
+                            <path stroke="#c8102e" stroke-width="4" d="M0 0 60 40M60 0 0 40"/>
+                            <path stroke="#ffffff" stroke-width="13" d="M30 0V40M0 20H60"/>
+                            <path stroke="#c8102e" stroke-width="7" d="M30 0V40M0 20H60"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+            <button id="theme-toggle" type="button" role="switch"
+                    title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Dark mode') }}"
+                    aria-checked="{{ 'true' if SITE_THEME_NAME == 'dark' else 'false' }}">
+                <span class="theme-knob"><i class="fa fa-sun-o"></i><i class="fa fa-moon-o"></i></span>
+            </button>
+            {% if request.user.is_superuser %}
+                <ul>
+                    <li>
                         <a href="{{ url('misc_config') }}" style="margin-right: 5px;">
-                    {% else %}
-                        <a href="javascript:void(0)" style="margin-right: 5px;">
-                    {% endif %}
-                        <span title="{{ _('Settings') }}">
-                            <i class="fa fa-gear" style="color: rgb(200,200,200); font-size: 1.15em"></i>
-                        </span>
-                    </a>
-                    <ul class="settings-popup" style="min-width: 210px; right: 0; left: auto;">
-                        <li>
-                            <div class="nav-settings-row">
-                                <span class="nav-settings-lbl">{{ _('Theme') }}</span>
-                                <span class="nav-seg">
-                                    <span onclick="set_theme('light')" class="nav-seg-btn{% if SITE_THEME_NAME != 'dark' %} active{% endif %}"><i class="fa fa-sun-o"></i></span>
-                                    <span onclick="set_theme('dark')" class="nav-seg-btn{% if SITE_THEME_NAME == 'dark' %} active{% endif %}"><i class="fa fa-moon-o"></i></span>
-                                </span>
-                            </div>
-                        </li>
-                        <li>
-                            <div class="nav-settings-row">
-                                <span class="nav-settings-lbl">{{ _('Language') }}</span>
-                                <span class="nav-seg">
-                                    <span onclick="submmit_language('vi')" class="nav-seg-btn{% if LANGUAGE_CODE == 'vi' %} active{% endif %}">VI</span>
-                                    <span onclick="submmit_language('en')" class="nav-seg-btn{% if LANGUAGE_CODE == 'en' %} active{% endif %}">EN</span>
-                                </span>
-                            </div>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+                            <span title="{{ _('Settings') }}">
+                                <i class="fa fa-gear" style="color: rgb(200,200,200); font-size: 1.15em"></i>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            {% endif %}
             <a href=
                 {% if request.resolver_match.view_name == "problem_detail" and problem %}
                     "{{ url('new_problem_ticket', problem.code) }}"
@@ -370,6 +410,38 @@
     </div>
     <div id="nav-shadow"></div>
 </nav>
+<script>
+    // The switch flips the stylesheets on the spot and only tells the server afterwards:
+    // the POST persists the choice (profile for logged-in users, cookie otherwise) but
+    // nothing on screen waits for it.
+    (function () {
+        var toggle = document.getElementById('theme-toggle');
+
+        // #set_theme lives in the footer, which this script runs before: look it up at click time.
+        function themeForm() {
+            return document.getElementById('set_theme');
+        }
+
+        function sync() {
+            var dark = window.siteTheme.get() === 'dark';
+            toggle.setAttribute('aria-checked', dark ? 'true' : 'false');
+            document.body.setAttribute('data-theme', dark ? 'dark' : 'light');
+        }
+
+        sync();
+        toggle.addEventListener('click', function () {
+            var next = window.siteTheme.get() === 'dark' ? 'light' : 'dark';
+            window.siteTheme.apply(next);
+            sync();
+            var form = themeForm();
+            if (form)
+                $.post(form.getAttribute('action'), {
+                    csrfmiddlewaretoken: $(form).find('input[name=csrfmiddlewaretoken]').val(),
+                    theme: next
+                });
+        });
+    })();
+</script>
 {% if request.in_contest %}
     {% set current_contest = request.participation.contest %}
     <div id="contest-info">
@@ -393,6 +465,8 @@
     </div>
 {% endif %}
 <div aria-hidden="true">
+    <div class="csat-blob csat-blob--lime"></div>
+    <div class="csat-blob csat-blob--mint"></div>
     <img src="{{ static('icons/favicon-96x96.png') }}" alt="" class="csat-floater csat-floater-1">
     <img src="{{ static('icons/favicon-96x96.png') }}" alt="" class="csat-floater csat-floater-2">
 </div>
@@ -434,15 +508,9 @@
             {% if misc_config.footer %}
                 {{ misc_config.footer|safe }} |
             {% endif %}
-            <form id="set_language" action="{{ url('set_language') }}" method="post" style="display: inline">
-                {% csrf_token %}
-            <input name="next" type="hidden" value="{{ request.get_full_path() }}">
-            <input name="language" type="hidden" value="{{LANGUAGE_CODE}}">
-          </form>
+            {# Carries the action URL and a CSRF token for #theme-toggle's background POST. #}
             <form id="set_theme" action="{{ url('set_theme') }}" method="post" style="display: inline">
                 {% csrf_token %}
-                <input name="next" type="hidden" value="{{ request.get_full_path() }}">
-                <input name="theme" type="hidden" value="{{ SITE_THEME_NAME }}">
             </form>
         </span>
     </footer>

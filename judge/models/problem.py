@@ -22,8 +22,11 @@ from judge.models.runtime import Language
 from judge.user_translations import gettext as user_gettext
 from judge.utils.url import get_absolute_pdf_url
 
-__all__ = ['ProblemGroup', 'ProblemType', 'Problem', 'ProblemTranslation', 'ProblemClarification', 'License',
-           'Solution', 'SubmissionSourceAccess', 'TranslatedProblemQuerySet']
+__all__ = ['ProblemGroup', 'ProblemTag', 'ProblemType', 'Problem', 'ProblemTranslation', 'ProblemClarification',
+           'License', 'Solution', 'SubmissionSourceAccess', 'TranslatedProblemQuerySet']
+
+DEFAULT_PROBLEM_GROUP = 'uncategorized'
+DEFAULT_PROBLEM_TYPE = 'batch'
 
 
 def disallowed_characters_validator(text):
@@ -31,6 +34,16 @@ def disallowed_characters_validator(text):
     if common_disallowed_characters:
         raise ValidationError(_('Disallowed characters: %(value)s'),
                               params={'value': ''.join(common_disallowed_characters)})
+
+
+def problem_points_validator(points):
+    minimum = settings.DMOJ_PROBLEM_MIN_PROBLEM_POINTS
+    maximum = settings.DMOJ_PROBLEM_MAX_PROBLEM_POINTS
+    step = settings.DMOJ_PROBLEM_POINTS_STEP
+    if points != int(points) or int(points) % step or not minimum <= points <= maximum:
+        raise ValidationError(_('Points must be a whole number from %(min)d to %(max)d, in steps of %(step)d.'),
+                              code='invalid_problem_points',
+                              params={'min': minimum, 'max': maximum, 'step': step})
 
 
 class ProblemType(models.Model):
@@ -57,6 +70,33 @@ class ProblemGroup(models.Model):
         ordering = ['full_name']
         verbose_name = _('problem group')
         verbose_name_plural = _('problem groups')
+
+
+class ProblemTag(models.Model):
+    # Unlike groups and types, a tag is just its label — no separate short ID to keep in sync.
+    name = models.CharField(max_length=100, verbose_name=_('problem tag'), unique=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = _('problem tag')
+        verbose_name_plural = _('problem tags')
+
+
+def default_problem_group():
+    group, _created = ProblemGroup.objects.get_or_create(
+        name=DEFAULT_PROBLEM_GROUP, defaults={'full_name': 'Uncategorized'},
+    )
+    return group.pk
+
+
+def default_problem_types():
+    problem_type, _created = ProblemType.objects.get_or_create(
+        name=DEFAULT_PROBLEM_TYPE, defaults={'full_name': 'Batch'},
+    )
+    return [problem_type.pk]
 
 
 class License(models.Model):
@@ -175,8 +215,13 @@ class Problem(models.Model):
                                      help_text=_(
                                          'These users will be able to view the private problem, but not edit it.'))
     types = models.ManyToManyField(ProblemType, verbose_name=_('problem types'),
-                                   help_text=_("The type of problem, as shown on the problem's page."))
+                                   help_text=_('The judging type of problem, e.g. batch, interactive, output only. '
+                                               'Shown under Type in the problem list.'))
+    tags = models.ManyToManyField(ProblemTag, verbose_name=_('problem tags'), blank=True, related_name='problems',
+                                  help_text=_('The topics of problem, e.g. math, tree, heavy light decomposition. '
+                                              'Shown under Tags in the problem list.'))
     group = models.ForeignKey(ProblemGroup, verbose_name=_('problem group'), on_delete=CASCADE,
+                              default=default_problem_group,
                               help_text=_('The group of problem, shown under Category in the problem list.'))
     time_limit = models.FloatField(verbose_name=_('time limit'),
                                    help_text=_('The time limit for this problem, in seconds. '
@@ -190,9 +235,10 @@ class Problem(models.Model):
                                                            MaxValueValidator(settings.DMOJ_PROBLEM_MAX_MEMORY_LIMIT)])
     short_circuit = models.BooleanField(default=False)
     points = models.FloatField(verbose_name=_('points'),
-                               help_text=_('Points awarded for problem completion. '
-                                           "Points are displayed with a 'p' suffix if partial."),
-                               validators=[MinValueValidator(settings.DMOJ_PROBLEM_MIN_PROBLEM_POINTS)])
+                               help_text=_('Points awarded for problem completion, on the Codeforces difficulty '
+                                           'scale: a whole number from 800 to 3500, divisible by 100. Points are '
+                                           'displayed with a \'p\' suffix if partial.'),
+                               validators=[problem_points_validator])
     partial = models.BooleanField(verbose_name=_('allows partial points'), default=False)
     allowed_languages = models.ManyToManyField(Language, verbose_name=_('allowed languages'),
                                                help_text=_('List of allowed submission languages.'))
@@ -261,6 +307,10 @@ class Problem(models.Model):
     @cached_property
     def types_list(self):
         return list(map(user_gettext, map(attrgetter('full_name'), self.types.all())))
+
+    @cached_property
+    def tags_list(self):
+        return list(map(user_gettext, map(attrgetter('name'), self.tags.all())))
 
     def languages_list(self):
         return self.allowed_languages.values_list('common_name', flat=True).distinct().order_by('common_name')

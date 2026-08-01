@@ -1,0 +1,177 @@
+@use "vars" as *;
+
+// ===== shared poster page header (/mentors, /awards) =====
+// Same language as the landing hero: mono kicker, chunky uppercase display set
+// in bordered boxes with hard offset shadows, lime block on the second word.
+// Kept generic so any CSAT page can drop it in above its own content.
+
+.csat-ph {
+    padding: 1em 0 2em;
+}
+
+.csat-ph-kicker {
+    display: inline-block;
+    font-family: $monospace-fonts;
+    font-weight: 600;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: $color_primary75;
+    border: 1px solid $color_primary25;
+    border-radius: 999px;
+    padding: $space-6 $space-16 $space-4;
+    margin-bottom: 1.15em;
+}
+
+.csat-ph-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.14em; // tight: the tilt already pulls the two blocks apart
+    font-size: clamp(2.1em, 4.8vw, 3.8em);
+    line-height: 1.05; // the boxes carry the breathing room, not the leading
+    // Rotation cuts the corners out of the flow box; this keeps the shadows and
+    // the tilted corners off the kicker above and the lede below.
+    margin: 0.12em 0;
+}
+
+.csat-ph-word {
+    font-family: $display-fonts;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: $color_primary100;
+    background: $color_pageBg;
+    border: 3px solid if($is_light_theme, $csat-ink, $color_primary25);
+    border-radius: $widget_border_radius;
+    box-shadow: 6px 6px 0 $shadow_hard;
+    padding: 0.16em 0.34em 0.22em; // asymmetric: Vietnamese descenders sit low
+    // Hand-placed poster blocks: the pair leans apart instead of sitting on one
+    // baseline. Same trick as .csat-sticker / .csat-track-tag on the landing page.
+    transform: rotate(-1.1deg);
+    transform-origin: left center;
+}
+
+.csat-ph-word--hl {
+    background: $csat-lime;
+    border-color: $csat-ink;
+    color: $csat-ink;
+    transform: rotate(1.3deg) translateY(0.09em);
+}
+
+.csat-ph-lede {
+    max-width: 44em;
+    margin: 1.9em 0 0;
+    font-size: 1.12em;
+    line-height: 1.6;
+    color: $color_primary75;
+}
+
+// --- promise tiles ---
+.csat-ph-points {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1em;
+    margin: 0 0 2.2em;
+    padding: 0;
+}
+
+.csat-ph-point {
+    border: 2px solid if($is_light_theme, $csat-ink, $color_primary25);
+    border-radius: $radius_card;
+    box-shadow: 4px 4px 0 $shadow_hard;
+    padding: 1em 1.1em 0.95em;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+    &:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 $shadow_hard;
+    }
+
+    b {
+        display: block;
+        font-family: $display-fonts;
+        font-weight: 900;
+        font-size: 1.15em;
+        line-height: 1.2;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+    }
+
+    span {
+        display: block;
+        margin-top: 0.45em;
+        font-weight: 600;
+        font-size: 0.85em;
+        line-height: 1.45;
+        opacity: 0.85;
+    }
+
+    &.csat-ph-point--cobalt { background: $csat-cobalt; color: #fff; }
+    &.csat-ph-point--ink { background: $csat-ink; color: #fff; }
+    &.csat-ph-point--sky { background: $csat-sky; color: $csat-ink; }
+    &.csat-ph-point--orange { background: $csat-orange; color: $csat-ink; }
+    &.csat-ph-point--lime { background: $csat-lime; color: $csat-ink; }
+    &.csat-ph-point--green { background: $csat-green; color: #fff; }
+}
+
+// --- jump nav ---
+.csat-ph-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0 0 2em;
+}
+
+.csat-ph-nav-label {
+    font-family: $monospace-fonts;
+    font-size: 0.82em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color_primary50;
+}
+
+a.csat-ph-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: 700;
+    font-size: 0.92em;
+    color: $color_primary90;
+    background: $color_pageBg;
+    border: 2px solid $color_primary100;
+    border-radius: $widget_border_radius;
+    padding: $space-6 $space-12;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+    &:hover {
+        color: $color_primary100;
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 $shadow_hard;
+    }
+
+    b {
+        font-family: $monospace-fonts;
+        font-size: 0.85em;
+        color: $color_primary50;
+    }
+}
+
+// Jump targets have to clear the fixed pill navbar (top 10px + its own height).
+.mentor-card[id] {
+    scroll-margin-top: 90px;
+}
+
+@media (max-width: 760px) {
+    .csat-ph-title {
+        font-size: clamp(1.5em, 8vw, 2.2em);
+    }
+
+    .csat-ph-points {
+        grid-template-columns: 1fr;
+        gap: 0.8em;
+    }
+}

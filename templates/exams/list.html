@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "csat-pagehead.html" import pagehead %}
+
+{# The poster header replaces the plain page title and its ruler. #}
+{% block title_row %}
+    {{ pagehead('Ngân hàng đề · Luyện theo bộ đề trọn vẹn', 'Thư viện', 'Đề thi',
+                'Mỗi đề gom đủ các bài của một kỳ thi thật, chấm theo đúng thang điểm của đề — làm hết để
+                 biết mình đứng ở đâu trước khi bước vào phòng thi.') }}
+{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block body %}
+    <div class="content-description">
+        <form method="get" class="exam-filters">
+            <div class="exam-filters-grid">
+                <label class="exam-filter-field exam-filter-field--keyword">
+                    <span>{{ _('Từ khóa') }}</span>
+                    <input type="text" name="keyword" value="{{ filters.keyword }}"
+                           placeholder="{{ _('Tìm theo tên đề, ghi chú...') }}">
+                </label>
+
+                <label class="exam-filter-field">
+                    <span>{{ _('Danh mục') }}</span>
+                    <select name="exam_category">
+                        {% for value, label in category_choices %}
+                            <option value="{{ value }}"{% if filters.exam_category == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="exam-filter-field">
+                    <span>{{ _('Năm') }}</span>
+                    <select name="year">
+                        {% for value, label in year_choices %}
+                            <option value="{{ value }}"{% if filters.year == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <div class="exam-filter-actions">
+                    <button type="submit">{{ _('Lọc đề') }}</button>
+                    <a href="?" class="exam-filter-reset">{{ _('Xóa lọc') }}</a>
+                </div>
+            </div>
+        </form>
+
+        {# A second form so ticking the box keeps the filters but submits on its own. #}
+        <form method="get" class="exam-quick-toggle">
+            <input type="hidden" name="keyword" value="{{ filters.keyword }}">
+            <input type="hidden" name="exam_category" value="{{ filters.exam_category }}">
+            <input type="hidden" name="year" value="{{ filters.year }}">
+            <label class="exam-filter-checkbox">
+                <input type="checkbox" name="hide_completed" value="1"
+                       {% if filters.hide_completed %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span>{{ _('Ẩn đề đã hoàn thành') }}</span>
+            </label>
+            <span class="exam-summary-line">{{ _('Trang') }} {{ current_page }}/{{ total_pages }}</span>
+        </form>
+
+        {% if page_obj.has_other_pages() %}
+            <div class="top-pagination-bar">{% include "list-pages.html" %}</div>
+        {% endif %}
+
+        <div class="h-scrollable-table">
+            <table class="table striped exam-list-table">
+                <thead>
+                    <tr>
+                        <th>{{ _('Đề thi') }}</th>
+                        <th class="exam-progress-column">{{ _('Tiến độ của bạn') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="exam-title-cell">
+                                <a href="{{ item.detail_url }}" class="exam-title-link">{{ item.name }}</a>
+                                {% if item.meta_line %}
+                                    <div class="exam-title-meta">{{ item.meta_line }}</div>
+                                {% endif %}
+                                <div class="exam-title-meta"><b>{{ _('Ngày thi') }}:</b> {{ item.exam_date_display }}</div>
+                            </td>
+                            <td class="exam-progress-cell">
+                                {% if item.user_progress %}
+                                    <div class="exam-user-progress">
+                                        <div class="exam-user-progress-track">
+                                            <div class="exam-user-progress-fill" style="width: {{ item.user_progress.percent_css }}%;"></div>
+                                        </div>
+                                        <div class="exam-user-progress-text">{{ item.user_progress.text }}</div>
+                                    </div>
+                                {% else %}
+                                    <span class="exam-user-progress-empty">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2" class="exam-empty-state"><i>{{ _('Không có đề phù hợp bộ lọc.') }}</i></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages() %}
+            <div class="bottom-pagination-bar">{% include "list-pages.html" %}</div>
+        {% endif %}
+    </div>
+{% endblock %}

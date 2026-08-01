@@ -29,8 +29,9 @@ from reversion import revisions
 from judge.comments import CommentedDetailView
 from judge.forms import LanguageLimitFormSet, ProblemCloneForm, ProblemEditForm, ProblemEditTypeGroupForm, \
     ProblemImportPolygonForm, ProblemImportPolygonStatementFormSet, ProblemSubmitForm, ProposeProblemSolutionFormSet
-from judge.models import Contest, ContestSubmission, Judge, Language, Problem, ProblemGroup, \
+from judge.models import Contest, ContestSubmission, Judge, Language, Problem, ProblemGroup, ProblemTag, \
     ProblemTranslation, ProblemType, RuntimeVersion, Solution, Submission, SubmissionSource
+from judge.models.problem import default_problem_group, default_problem_types
 from judge.template_context import misc_config
 from judge.utils.codeforces_polygon import ImportPolygonError, PolygonImporter
 from judge.utils.infinite_paginator import InfinitePaginationMixin
@@ -550,7 +551,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
     template_name = 'problem/list.html'
     paginate_by = 50
     sql_sort = frozenset(('points', 'ac_rate', 'user_count', 'code', 'date'))
-    manual_sort = frozenset(('name', 'group', 'solved', 'type', 'editorial'))
+    manual_sort = frozenset(('name', 'group', 'solved', 'type', 'tag', 'editorial'))
     all_sorts = sql_sort | manual_sort
     default_desc = frozenset(('points', 'ac_rate', 'user_count'))
     # Default sort by date
@@ -586,10 +587,13 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
                 queryset = list(queryset)
                 queryset.sort(key=_solved_sort_order, reverse=self.order.startswith('-'))
         elif sort_key == 'type':
-            if self.show_types:
-                queryset = list(queryset)
-                queryset.sort(key=lambda problem: problem.types_list[0] if problem.types_list else '',
-                              reverse=self.order.startswith('-'))
+            queryset = list(queryset)
+            queryset.sort(key=lambda problem: problem.types_list[0] if problem.types_list else '',
+                          reverse=self.order.startswith('-'))
+        elif sort_key == 'tag':
+            queryset = list(queryset)
+            queryset.sort(key=lambda problem: problem.tags_list[0] if problem.tags_list else '',
+                          reverse=self.order.startswith('-'))
         return queryset
 
     @cached_property
@@ -622,8 +626,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
             queryset = queryset.exclude(id__in=Submission.objects
                                         .filter(user=self.profile, result='AC')
                                         .values_list('problem_id', flat=True))
-        if self.show_types:
-            queryset = queryset.prefetch_related('types')
+        queryset = queryset.prefetch_related('types', 'tags')
         queryset = queryset.annotate(has_public_editorial=Case(
             When(solution__is_public=True, solution__publish_on__lte=timezone.now(), then=True),
             default=False,
@@ -635,6 +638,9 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
             queryset = queryset.filter(group__id=self.category)
         if self.selected_types:
             queryset = queryset.filter(types__in=self.selected_types)
+        for tag in self.selected_tags:
+            # Chained filters, so a problem must carry *every* selected tag.
+            queryset = queryset.filter(tags__id=tag)
         if 'search' in self.request.GET:
             self.search_query = query = ' '.join(self.request.GET.getlist('search')).strip()
             if query:
@@ -661,13 +667,14 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
     def get_context_data(self, **kwargs):
         context = super(ProblemList, self).get_context_data(**kwargs)
         context['hide_solved'] = int(self.hide_solved)
-        context['show_types'] = int(self.show_types)
         context['has_public_editorial'] = int(self.has_public_editorial)
         context['full_text'] = int(self.full_text)
         context['category'] = self.category
         context['categories'] = ProblemGroup.objects.all()
         context['selected_types'] = self.selected_types
         context['problem_types'] = ProblemType.objects.all()
+        context['selected_tags'] = self.selected_tags
+        context['problem_tags'] = ProblemTag.objects.all()
         context['has_fts'] = settings.ENABLE_FTS
         context['search_query'] = self.search_query
         context['completed_problem_ids'] = self.get_completed_problems()
@@ -705,23 +712,26 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
 
     def setup_problem_list(self, request):
         self.hide_solved = self.GET_with_session(request, 'hide_solved')
-        self.show_types = self.GET_with_session(request, 'show_types')
         self.full_text = self.GET_with_session(request, 'full_text')
         self.has_public_editorial = self.GET_with_session(request, 'has_public_editorial')
 
         self.search_query = None
         self.category = None
         self.selected_types = []
+        self.selected_tags = []
 
         # This actually copies into the instance dictionary...
         self.all_sorts = set(self.all_sorts)
-        if not self.show_types:
-            self.all_sorts.discard('type')
 
         self.category = safe_int_or_none(request.GET.get('category'))
         if 'type' in request.GET:
             try:
                 self.selected_types = list(map(int, request.GET.getlist('type')))
+            except ValueError:
+                pass
+        if 'tag' in request.GET:
+            try:
+                self.selected_tags = list(map(int, request.GET.getlist('tag')))
             except ValueError:
                 pass
 
@@ -737,7 +747,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
             return generic_message(request, 'FTS syntax error', e.args[1], status=400)
 
     def post(self, request, *args, **kwargs):
-        to_update = ('hide_solved', 'show_types', 'has_public_editorial', 'full_text')
+        to_update = ('hide_solved', 'has_public_editorial', 'full_text')
         for key in to_update:
             if key in request.GET:
                 val = request.GET.get(key) == '1'
@@ -849,6 +859,7 @@ class ProblemClone(ProblemMixin, PermissionRequiredMixin, TitleMixin, SingleObje
         language_limits = problem.language_limits.all()
         organization = problem.organization
         types = problem.types.all()
+        tags = problem.tags.all()
         old_code = problem.code
 
         problem.pk = None
@@ -864,6 +875,7 @@ class ProblemClone(ProblemMixin, PermissionRequiredMixin, TitleMixin, SingleObje
             problem.language_limits.set(language_limits)
             problem.organization = organization
             problem.types.set(types)
+            problem.tags.set(tags)
             revisions.set_user(self.request.user)
             revisions.set_comment(_('Cloned problem from %s') % old_code)
 
@@ -906,6 +918,7 @@ class ProblemCreate(PermissionRequiredMixin, TitleMixin, CreateView):
             problem.date = timezone.now()
             self.save_statement(form, problem)
             problem.save()
+            form.save_exam_links(problem)
 
             revisions.set_comment(_('Created on site'))
             revisions.set_user(self.request.user)
@@ -918,14 +931,8 @@ class ProblemCreate(PermissionRequiredMixin, TitleMixin, CreateView):
         initial['description'] = misc_config(self.request)['misc_config']['description_example']
         initial['memory_limit'] = 262144  # 256 MB
         initial['partial'] = True
-        try:
-            initial['group'] = ProblemGroup.objects.get(name='Uncategorized').pk
-        except ProblemGroup.DoesNotExist:
-            initial['group'] = ProblemGroup.objects.order_by('id').first().pk
-        try:
-            initial['types'] = ProblemType.objects.get(name='uncategorized').pk
-        except ProblemType.DoesNotExist:
-            initial['types'] = ProblemType.objects.order_by('id').first().pk
+        initial['group'] = default_problem_group()
+        initial['types'] = default_problem_types()
         return initial
 
 
@@ -1070,6 +1077,7 @@ class ProblemEdit(ProblemMixin, TitleMixin, UpdateView):
                 problem = form.save()
                 self.save_statement(form, problem)
                 problem.save()
+                form.save_exam_links(problem)
                 form_lang_limit.save()
                 form_edit.save()
 

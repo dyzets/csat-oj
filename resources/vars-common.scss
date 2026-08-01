@@ -13,8 +13,39 @@ $csat-teal: #0d7f6e;
 $csat-ink: #191917;
 $csat-paper: #f6f4ee;
 
+// Dark-theme variants of the brand accents. Cobalt and the poster gold are both
+// unreadable on the dim ramp, so dark mode substitutes these — they are design
+// decisions, not one-off tweaks, and several files need the same value.
+$csat-cobalt-on-dark: #92a9ff;
+$csat-gold-ink: #8a6a06;
+
+// Same problem for the rest of the palette once it is used as *text*: sky, lime
+// and orange are too light to read on paper, teal too dark to read on the dim
+// ramp. These are the readable substitutes, kept next to their source colour.
+$csat-sky-ink: #1b7fbd;
+$csat-lime-ink: #6d7a12;
+$csat-orange-ink: #c33a19;
+$csat-teal-on-dark: #34b7a3;
+
 $highlight_blue: $csat-cobalt;
 $announcement_red: #c23a1c;
+
+// ===== Spacing scale =====
+// Derived from what the stylesheets already use (the 11 most common px values),
+// so adopting it never moves a pixel. Anything off this scale — 3, 5, 7, 9, 14,
+// 15, 18px — is legacy: migrate it to the nearest step when you next touch that
+// component, don't add new off-scale values.
+$space-2: 2px;
+$space-4: 4px;
+$space-6: 6px;
+$space-8: 8px;
+$space-10: 10px;
+$space-12: 12px;
+$space-16: 16px;
+$space-20: 20px;
+$space-24: 24px;
+$space-32: 32px;
+$space-48: 48px;
 
 $base_font_size: 14px;
 $widget_border_radius: 10px;   // controls: buttons, inputs, chips

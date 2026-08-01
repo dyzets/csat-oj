@@ -3,9 +3,10 @@ from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.contrib.flatpages.models import FlatPage
 
-from judge.admin.award import AwardCategoryAdmin, StudentAwardAdmin
+from judge.admin.award import AwardCategoryAdmin, HonoredStudentAdmin
 from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestTagAdmin
+from judge.admin.exam import ExamCategoryAdmin, ExamTagAdmin
 from judge.admin.interface import BlogPostAdmin, BlogPostTagAdmin, FlatPageAdmin, LicenseAdmin, LogEntryAdmin, \
     NavigationBarAdmin
 from judge.admin.mentor import MentorAdmin
@@ -15,23 +16,25 @@ from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
 from judge.admin.submission import SubmissionAdmin
 from judge.admin.tag import TagAdmin, TagGroupAdmin, TagProblemAdmin
-from judge.admin.taxon import ProblemGroupAdmin, ProblemTypeAdmin
+from judge.admin.taxon import ProblemGroupAdmin, ProblemTagAdmin, ProblemTypeAdmin
 from judge.admin.ticket import TicketAdmin
 from judge.models import AwardCategory, Badge, BlogPost, BlogPostTag, Comment, CommentLock, Contest, \
-    ContestParticipation, ContestTag, Judge, Language, License, Mentor, MiscConfig, NavigationBar, Organization, \
-    OrganizationRequest, Problem, ProblemGroup, ProblemType, Profile, StudentAward, Submission, Tag, \
-    TagGroup, TagProblem, Ticket
+    ContestParticipation, ContestTag, ExamCategory, ExamTag, HonoredStudent, Judge, Language, \
+    License, Mentor, MiscConfig, NavigationBar, Organization, OrganizationRequest, Problem, ProblemGroup, \
+    ProblemTag, ProblemType, Profile, Submission, Tag, TagGroup, TagProblem, Ticket
 
 admin.site.register(BlogPost, BlogPostAdmin)
 admin.site.register(Mentor, MentorAdmin)
 admin.site.register(AwardCategory, AwardCategoryAdmin)
-admin.site.register(StudentAward, StudentAwardAdmin)
+admin.site.register(HonoredStudent, HonoredStudentAdmin)
 admin.site.register(BlogPostTag, BlogPostTagAdmin)
 admin.site.register(Comment, CommentAdmin)
 admin.site.register(CommentLock)
 admin.site.register(Contest, ContestAdmin)
 admin.site.register(ContestParticipation, ContestParticipationAdmin)
 admin.site.register(ContestTag, ContestTagAdmin)
+admin.site.register(ExamCategory, ExamCategoryAdmin)
+admin.site.register(ExamTag, ExamTagAdmin)
 admin.site.unregister(FlatPage)
 admin.site.register(FlatPage, FlatPageAdmin)
 admin.site.register(Judge, JudgeAdmin)
@@ -45,6 +48,7 @@ admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)
 admin.site.register(Problem, ProblemAdmin)
 admin.site.register(ProblemGroup, ProblemGroupAdmin)
+admin.site.register(ProblemTag, ProblemTagAdmin)
 admin.site.register(ProblemType, ProblemTypeAdmin)
 admin.site.register(Profile, ProfileAdmin)
 admin.site.register(Submission, SubmissionAdmin)

@@ -1,9 +1,25 @@
 {% extends "base.html" %}
+{% from "csat-pagehead.html" import pagehead, pointstrip, jumpnav %}
+
+{# The poster header replaces the plain page title and its ruler. #}
+{% block title_row %}
+    {{ pagehead('Ôn thi HSGQG · Gia sư chuyên Tin', 'Đội ngũ', 'Gia sư CSAT',
+                'Những người trực tiếp đứng lớp tại CSAT — cựu học sinh chuyên Tin và thí sinh học sinh giỏi
+                 quốc gia, đồng hành cùng học viên từ nền tảng thuật toán đến vòng thi HSG Quốc gia.') }}
+{% endblock %}
+{% block title_ruler %}{% endblock %}
 
 {% block body %}
+    {{ pointstrip([
+        {'title': 'Kinh nghiệm đào tạo', 'text': 'Trực tiếp đứng lớp chuyên Tin và ôn luyện đội tuyển học sinh giỏi.', 'tone': 'cobalt'},
+        {'title': 'Thành tích nổi bật', 'text': 'Giải thưởng của từng gia sư được liệt kê ngay trong hồ sơ bên dưới.', 'tone': 'lime'},
+        {'title': 'Định hướng rõ ràng', 'text': 'Lộ trình 6 giai đoạn, từ nền tảng thuật toán đến vòng thi Quốc gia.', 'tone': 'sky'},
+    ]) }}
+    {{ jumpnav('Gia sư', head_nav) }}
     <div class="mentor-list">
         {% for mentor in mentors %}
-            <section class="mentor-card">
+            {# The frame colour paints the edge stripe and the hairline border. #}
+            <section class="mentor-card award-frame--{{ mentor.frame_tone }}" id="mentor-{{ mentor.id }}">
                 <aside class="mentor-side">
                     {% if mentor.photo %}
                         <div class="mentor-photo"><img src="{{ mentor.photo.url }}" alt="{{ mentor.name }}"></div>
@@ -11,13 +27,6 @@
                     <h3 class="mentor-name">{{ mentor.name }}</h3>
                     {% if mentor.education %}
                         <div class="mentor-edu">{{ mentor.education }}</div>
-                    {% endif %}
-                    {% if mentor.badge_list %}
-                        <div class="mentor-badges">
-                            {% for chip in mentor.badge_list %}
-                                <span class="mentor-chip mentor-chip-{{ loop.index0 % 6 }}">{{ chip }}</span>
-                            {% endfor %}
-                        </div>
                     {% endif %}
                     {% if mentor.quote %}
                         <div class="mentor-quote">&ldquo;{{ mentor.quote }}&rdquo;</div>
@@ -29,11 +38,12 @@
                             <span class="mentor-sec-ico"><i class="fa fa-trophy"></i></span>
                             Thành Tích Nổi Bật
                         </div>
-                        <ul class="mentor-achievements">
+                        {# Same award lines as the student board: one line per prize,
+                           each in the colour chosen for it. #}
+                        <ul class="award-achievements mentor-achievements">
                             {% for achievement in mentor.achievements.all() %}
-                                <li class="mentor-ach mentor-ach--{{ achievement.icon }}">
-                                    <span class="mentor-ach-ico"><i class="fa {{ 'fa-trophy' if achievement.icon == 'trophy' else 'fa-certificate' }}"></i></span>
-                                    <span class="mentor-ach-text">{{ achievement.text }}</span>
+                                <li class="award-achievement award-tone--{{ achievement.tone }}">
+                                    {{ achievement.text }}
                                 </li>
                             {% endfor %}
                         </ul>

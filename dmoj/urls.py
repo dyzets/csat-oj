@@ -11,16 +11,16 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from judge.feed import AtomBlogFeed, AtomCommentFeed, AtomProblemFeed, BlogFeed, CommentFeed, ProblemFeed
 from judge.sitemap import sitemaps
-from judge.views import TitledTemplateView, api, award, blog, comment, contests, language, license, mailgun, \
-    mentor, notification, organization, preview, problem, problem_download, problem_manage, ranked_submission, \
-    register, stats, status, submission, tag, tasks, ticket, two_factor, user, widgets
+from judge.views import TitledTemplateView, api, award, blog, comment, contests, exams, language, license, \
+    mailgun, mentor, notification, organization, preview, problem, problem_download, problem_manage, \
+    ranked_submission, register, stats, status, submission, tag, tasks, ticket, two_factor, user, widgets
 from judge.views.magazine import MagazinePage
 from judge.views.misc_config import MiscConfigEdit
 from judge.views.problem_data import ProblemDataView, ProblemSubmissionDiff, \
     problem_data_file, problem_init_view
 from judge.views.register import ActivationView, RegistrationView
 from judge.views.select2 import AssigneeSelect2View, CommentSelect2View, ContestSelect2View, \
-    OrganizationProblemSelect2View, OrganizationSelect2View, \
+    ExamTagSelect2View, OrganizationProblemSelect2View, OrganizationSelect2View, \
     OrganizationUserSearchSelect2View, OrganizationUserSelect2View, ProblemSelect2View, \
     PublicProblemSelect2View, TagGroupSelect2View, TagSelect2View, TicketUserSelect2View, \
     UserSearchSelect2View, UserSelect2View
@@ -233,6 +233,13 @@ urlpatterns = [
         path('render', comment.CommentContent.as_view(), name='comment_content'),
     ])),
 
+    path('exams-list/', exams.ExamsListView.as_view(), name='exams_list'),
+    path('exams/<slug:slug>/', exams.ExamDetailView.as_view(), name='exam_detail'),
+    path('api/exams/list', exams.ExamsListApiView.as_view(), name='api_exams_list'),
+    # Must precede the slug route, which would otherwise swallow "rebuild".
+    path('api/exams/rebuild', exams.ExamsRebuildApiView.as_view(), name='api_exams_rebuild'),
+    path('api/exams/<slug:slug>', exams.ExamDetailApiView.as_view(), name='api_exam_detail'),
+
     path('contests/', paged_list_view(contests.ContestList, 'contest_list')),
     path('contests.ics', contests.ContestICal.as_view(), name='contest_ical'),
     path('contests/<int:year>/<int:month>/', contests.ContestCalendar.as_view(), name='contest_calendar'),
@@ -436,6 +443,7 @@ urlpatterns = [
         path('problem/org/<int:org_pk>/', OrganizationProblemSelect2View.as_view(), name='org_problem_select2'),
         path('contest/', ContestSelect2View.as_view(), name='contest_select2'),
         path('comment/', CommentSelect2View.as_view(), name='comment_select2'),
+        path('exams/', ExamTagSelect2View.as_view(), name='examtag_select2'),
         path('tag/', TagSelect2View.as_view(), name='tag_select2'),
         path('taggroup/', TagGroupSelect2View.as_view(), name='taggroup_select2'),
     ])),
@@ -495,6 +503,12 @@ if getattr(settings, 'DMOJ_SERVE_MEDIA', False):
     from django.views.static import serve as _serve_static
     urlpatterns.append(
         re_path(r'^media/(?P<path>.*)$', _serve_static, {'document_root': settings.MEDIA_ROOT}),
+    )
+    # Uploads land in MEDIA_ROOT/<dir> but are handed out at /<dir>/ by
+    # MARTOR_UPLOAD_URL_PREFIX and friends, so they need their own route.
+    urlpatterns.append(
+        re_path(r'^(?P<path>(?:martor|pdf|static-upload|submission_file)/.*)$',
+                _serve_static, {'document_root': settings.MEDIA_ROOT}),
     )
 
 try:

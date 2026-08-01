@@ -47,9 +47,13 @@
 #problem-table {
     td, th {
         // Text columns are left-aligned
-        &.problem-code, &.problem-name, &.category, &.types {
+        &.problem-code, &.problem-name, &.category, &.tags, &.types {
             text-align: left;
             padding: 0 1rem;
+        }
+
+        &.tags {
+            max-width: 18em;
         }
 
         // Numeric columns are center-aligned
@@ -120,7 +124,7 @@
     height: 2.3em;
 }
 
-label[for="category"], label[for="type"] {
+label[for="category"], label[for="type"], label[for="tag"] {
     padding-bottom: 0.25em;
     display: block;
 }
@@ -130,13 +134,26 @@ label[for="category"], label[for="type"] {
     width: 100%;
 }
 
-#types {
+#types, #tags {
     width: 100%;
 }
 
 // span.type-tag {
 //     white-space: nowrap;
 // }
+
+span.problem-tag {
+    display: inline-block;
+    padding: 2px 9px;
+    margin: 2px 4px 2px 0;
+    background: $color_blog_tag_bg;
+    border: 1px solid $color_blog_tag_border;
+    border-radius: 16px;
+    color: $color_blog_tag_text;
+    font-size: 0.75em;
+    font-weight: 500;
+    white-space: nowrap;
+}
 
 ul.problem-list {
     list-style: none;
@@ -395,6 +412,18 @@ ul.problem-list {
     }
 }
 
+@media (max-width: 800px) {
+    #problem-table tr .tags {
+        display: none;
+    }
+}
+
+@media (max-width: 650px) {
+    #problem-table tr .types {
+        display: none;
+    }
+}
+
 @media (max-width: 550px) {
     #problem-table tr .users {
         display: none;
@@ -413,7 +442,7 @@ ul.problem-list {
     }
 }
 
-#category, #types {
+#category, #types, #tags {
     visibility: hidden;
 }
 

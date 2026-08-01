@@ -21,8 +21,11 @@ from django.utils import timezone
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _, ngettext_lazy
 
-from judge.models import BlogPost, Contest, ContestAnnouncement, ContestParticipation, ContestProblem, Language, \
-    LanguageLimit, Organization, Problem, Profile, Solution, Submission, Tag, WebAuthnCredential
+from judge.models import BlogPost, Contest, ContestAnnouncement, ContestParticipation, ContestProblem, ExamTag, \
+    ExamTagProblemPoint, Language, LanguageLimit, Organization, Problem, Profile, Solution, Submission, Tag, \
+    WebAuthnCredential
+from judge.models.problem import default_problem_types
+from judge.utils.exams import apply_exam_links
 from judge.utils.subscription import newsletter_id
 from judge.widgets import AceWidget, HeavySelect2MultipleWidget, HeavySelect2Widget, MartorWidget, \
     Select2MultipleWidget, Select2Widget
@@ -175,12 +178,46 @@ class ProblemEditForm(ModelForm):
         widget=forms.FileInput(attrs={'accept': 'application/pdf'}),
         label=_('Statement file'),
     )
+    # Not model fields: the exam link lives on ExamTagProblemPoint, which carries
+    # the exam's own point value for this problem. Both are dropped below unless
+    # a superuser is editing a non-organization problem.
+    exam_tags = forms.ModelMultipleChoiceField(
+        required=False,
+        queryset=ExamTag.objects.none(),
+        label=_('Exams'),
+        widget=HeavySelect2MultipleWidget(data_view='examtag_select2', attrs={'style': 'width: 100%'}),
+        help_text=_('Exams this problem belongs to. Create exams at Admin > Judge > Exam tags.'),
+    )
+    exam_points = forms.FloatField(
+        required=False,
+        min_value=0,
+        label=_('Points within the exam'),
+        help_text=_("Applied to every exam selected above. Leave blank to keep each exam's current value, "
+                    "or the problem's own points when it is attached for the first time."),
+    )
     required_css_class = 'required'
+
+    EXAM_FIELDS = ('exam_tags', 'exam_points')
 
     def __init__(self, *args, **kwargs):
         self.org_pk = org_pk = kwargs.pop('org_pk', None)
         self.user = kwargs.pop('user', None)
         super(ProblemEditForm, self).__init__(*args, **kwargs)
+
+        # Exams are a site-wide taxonomy, so they are superuser-only and never
+        # offered inside an organization.
+        self.enable_exam_tags = org_pk is None and self.user is not None and self.user.is_superuser
+        if not self.enable_exam_tags:
+            for field_name in self.EXAM_FIELDS:
+                self.fields.pop(field_name, None)
+        else:
+            self.fields['exam_tags'].queryset = ExamTag.objects.order_by('-year', 'sort_order', 'name', 'slug')
+            if self.instance.pk is not None:
+                self.initial['exam_tags'] = list(
+                    ExamTagProblemPoint.objects
+                    .filter(problem=self.instance)
+                    .values_list('exam_tag_id', flat=True),
+                )
 
         # Only allow to public/private problem in organization
         if org_pk is None:
@@ -195,6 +232,9 @@ class ProblemEditForm(ModelForm):
         self.fields['testers'].help_text = \
             str(self.fields['testers'].help_text) + ' ' + \
             str(_('You can paste a list of usernames into this box.'))
+
+        if self.instance.pk is None:
+            self.initial.setdefault('types', default_problem_types())
 
     def clean_code(self):
         code = self.cleaned_data['code']
@@ -229,14 +269,31 @@ class ProblemEditForm(ModelForm):
                                         'problem_timelimit_too_long')
         return self.cleaned_data['time_limit']
 
+    def save_exam_links(self, problem):
+        """Sync this problem's exam rows after the problem itself is saved.
+
+        A no-op when the exam fields were never offered, so callers do not have
+        to repeat the permission check.
+        """
+        if not self.enable_exam_tags:
+            return
+        apply_exam_links(problem, self.cleaned_data.get('exam_tags') or [],
+                         exam_points=self.cleaned_data.get('exam_points'))
+
     class Meta:
         model = Problem
         fields = ['is_public', 'code', 'name', 'time_limit', 'memory_limit', 'points', 'partial',
-                  'statement_file', 'source', 'types', 'group', 'submission_source_visibility_mode',
+                  'statement_file', 'source', 'group', 'types', 'tags', 'submission_source_visibility_mode',
                   'testcase_visibility_mode', 'description', 'testers']
         widgets = {
             'types': Select2MultipleWidget,
+            'tags': Select2MultipleWidget,
             'group': Select2Widget,
+            'points': forms.NumberInput(attrs={
+                'min': settings.DMOJ_PROBLEM_MIN_PROBLEM_POINTS,
+                'max': settings.DMOJ_PROBLEM_MAX_PROBLEM_POINTS,
+                'step': settings.DMOJ_PROBLEM_POINTS_STEP,
+            }),
             'submission_source_visibility_mode': Select2Widget,
             'testcase_visibility_mode': Select2Widget,
             'description': MartorWidget(attrs={'data-markdownfy-url': reverse_lazy('problem_preview')}),
@@ -253,9 +310,11 @@ class ProblemEditForm(ModelForm):
             'code': _('Problem code, e.g: voi19_post'),
             'name': _('The full name of the problem, '
                       'as shown in the problem list. For example: VOI19 - A cong B'),
-            'points': _('Points awarded for problem completion. From 0 to 2. '
-                        'You can approximate: 0.5 is as hard as Problem 1 of VOI; 1 = Problem 2 of VOI; '
-                        '1.5 = Problem 3 of VOI.'),
+            'points': format_lazy(_('A whole number from {min} to {max} and divisible by {step}, '
+                                    'like on Codeforces. For example: 1500.'),
+                                  min=settings.DMOJ_PROBLEM_MIN_PROBLEM_POINTS,
+                                  max=settings.DMOJ_PROBLEM_MAX_PROBLEM_POINTS,
+                                  step=settings.DMOJ_PROBLEM_POINTS_STEP),
         }
         error_messages = {
             'code': {
@@ -267,9 +326,10 @@ class ProblemEditForm(ModelForm):
 class ProblemEditTypeGroupForm(ModelForm):
     class Meta:
         model = Problem
-        fields = ['types', 'group']
+        fields = ['group', 'types', 'tags']
         widgets = {
             'types': Select2MultipleWidget,
+            'tags': Select2MultipleWidget,
             'group': Select2Widget,
         }
 

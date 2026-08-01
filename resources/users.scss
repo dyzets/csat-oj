@@ -253,6 +253,21 @@ img.user-gravatar {
             font-family: $monospace-fonts;
             color: $color_primary100;
             white-space: nowrap;
+            min-width: 0;
+        }
+    }
+
+    // Values with no break opportunity (emails) would run out of the 210px card
+    // on one line, so give them the full width and let them wrap.
+    li.user-stat-stacked {
+        display: block;
+
+        b {
+            display: block;
+            margin-top: 0.15em;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
     }
 }
