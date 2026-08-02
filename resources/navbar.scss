@@ -33,7 +33,10 @@ nav ul#nav-list {
     align-items: center;
     margin: 0;
     padding: 0;
-    min-width: 0;
+    // Never let flex squeeze this below its min-content width: the items are
+    // nowrap and nothing clips them, so a squeezed list would spill out and
+    // paint on top of #user-links. The tiers below keep it fitting instead.
+    flex-shrink: 0;
 
     li {
         display: block;
@@ -521,19 +524,63 @@ nav li > ul::before {
     display: none;
 }
 
-@media (max-width: 760px) {
-    nav {
-        top: 8px;
-        left: 8px;
-        right: 8px;
+// The full row — logo, six menu items, then five right-hand controls — needs
+// roughly 1150px to lay out at full size, and browser zoom shrinks the viewport
+// in CSS pixels just like a narrower window does. So it steps down twice before
+// the phone layout: tighten first, then fold the menu into the drawer.
+@media (max-width: 1200px) {
+    nav ul#nav-list > li {
+        > a, > button {
+            gap: 5px;
+            padding: 0 8px;
+            margin: 0 1px;
+        }
     }
 
-    #nav-container {
-        height: 48px;
-        border-radius: 16px;
-        padding: 0 6px;
+    #user-links > ul > li > a > span {
+        padding: 4px;
+
+        // The greeting is by far the widest thing on the right; the avatar on
+        // its own still opens the same account menu.
+        > span {
+            display: none;
+        }
+
+        > img {
+            margin-right: 0;
+        }
     }
 
+    // Logged out, these two buttons stand where the avatar does and are much
+    // wider, so the row is at its tightest for anonymous visitors.
+    #user-links .anon a {
+        padding: 8px 12px;
+
+        &:first-child {
+            margin-right: 6px;
+        }
+    }
+
+    #lang-switch .lang-opt {
+        width: 24px;
+    }
+
+    #theme-toggle {
+        width: 42px;
+        margin: 0 2px 0 4px;
+
+        .theme-knob {
+            transform: translateX(if($is_light_theme, 0, 16px));
+        }
+    }
+}
+
+// Below this the menu no longer fits next to the controls: hamburger + drawer.
+// The threshold is set by the logged-out row (the widest of the two), not the
+// logged-in one, so a visitor never sees the labels collide either.
+// The bar keeps its 58px desktop height here — only the phone tier shrinks it,
+// which is why #content's top margin still switches at 760px (base.scss).
+@media (max-width: 1100px) {
     #navicon {
         display: flex;
         align-items: center;
@@ -554,8 +601,8 @@ nav li > ul::before {
         padding: 8px;
         margin: 0;
         position: fixed;
-        top: 62px;
-        left: 8px;
+        top: 74px;
+        left: 12px;
         bottom: auto;
         width: 15em;
         background: $color_pageBg;
@@ -602,31 +649,32 @@ nav li > ul::before {
 
     #user-links {
         margin-left: auto;
-
-        & > ul > li > a > span {
-            padding: 4px 8px 4px 4px;
-        }
     }
 }
 
-// Narrow phones: the nav row now carries two extra controls, so tighten them
-// rather than let the account menu wrap.
-@media (max-width: 420px) {
-    #lang-switch .lang-opt {
-        width: 24px;
+@media (max-width: 760px) {
+    nav {
+        top: 8px;
+        left: 8px;
+        right: 8px;
     }
 
-    #theme-toggle {
-        width: 42px;
-        margin: 0 2px 0 4px;
+    #nav-container {
+        height: 48px;
+        border-radius: 16px;
+        padding: 0 6px;
+    }
 
-        .theme-knob {
-            transform: translateX(if($is_light_theme, 0, 16px));
-        }
+    // The bar is shorter here, so the drawer hangs higher.
+    nav ul#nav-list {
+        top: 62px;
+        left: 8px;
     }
 }
 
-@media not all and (max-width: 760px) {
+// Keyed to the drawer breakpoint above: once #nav-list is a click-toggled
+// drawer, its submenus open on .show-list, and this rule would fight that.
+@media not all and (max-width: 1100px) {
     #nav-list {
         li {
             &.home-menu-item {
