@@ -2,6 +2,9 @@ import json
 import logging
 import os
 import re
+import shutil
+import uuid
+import zipfile
 from datetime import timedelta
 from operator import itemgetter
 from random import randrange
@@ -32,8 +35,10 @@ from judge.forms import LanguageLimitFormSet, ProblemCloneForm, ProblemEditForm,
 from judge.models import Contest, ContestSubmission, Judge, Language, Problem, ProblemGroup, ProblemTag, \
     ProblemTranslation, ProblemType, RuntimeVersion, Solution, Submission, SubmissionSource
 from judge.models.problem import default_problem_group, default_problem_types
+from judge.tasks import import_polygon_package
 from judge.template_context import misc_config
-from judge.utils.codeforces_polygon import ImportPolygonError, PolygonImporter
+from judge.utils.celery import redirect_to_task_status
+from judge.utils.codeforces_polygon import ImportPolygonError, PolygonImporter, import_scratch_dir
 from judge.utils.infinite_paginator import InfinitePaginationMixin
 from judge.utils.opengraph import generate_opengraph
 from judge.utils.pdfoid import PDF_RENDERING_ENABLED, render_pdf
@@ -955,11 +960,30 @@ class ProblemImportPolygon(PermissionRequiredMixin, TitleMixin, FormView):
         context['site_languages_json'] = mark_safe(json.dumps({code: str(name) for code, name in settings.LANGUAGES}))
         return context
 
+    @staticmethod
+    def stash_package(package):
+        """Park the uploaded package where the Celery worker can pick it up.
+
+        Uploads over FILE_UPLOAD_MAX_MEMORY_SIZE are already on disk, so they are
+        moved rather than copied.
+        """
+        path = os.path.join(import_scratch_dir(), '%s.zip' % uuid.uuid4())
+
+        if hasattr(package, 'temporary_file_path'):
+            # TemporaryUploadedFile.close() tolerates its file having been moved away.
+            shutil.move(package.temporary_file_path(), path)
+        else:
+            with open(path, 'wb') as f:
+                for chunk in package.chunks():
+                    f.write(chunk)
+
+        return path
+
     def post(self, request, *args, **kwargs):
         form = self.get_form()
         formset = self.get_formset()
         if form.is_valid() and formset.is_valid():
-            package = form.cleaned_data['package'].file
+            package = form.cleaned_data['package']
             code = form.cleaned_data['code']
             do_update = form.cleaned_data['do_update']
             config = {
@@ -980,21 +1004,34 @@ class ProblemImportPolygon(PermissionRequiredMixin, TitleMixin, FormView):
                     else:
                         config['polygon_to_site_language_map'][polygon_language] = site_language
 
+            package_path = self.stash_package(package)
             try:
+                # Cheap up-front checks (pandoc available, problem code usable, package
+                # complete) so obvious mistakes are reported here instead of minutes
+                # later on the task status page.
                 importer = PolygonImporter(
-                    package=package,
+                    package=package_path,
                     code=code,
-                    authors=[self.request.profile],
-                    curators=[],
                     do_update=do_update,
                     interactive=False,
                     config=config,
                 )
-                importer.run()
-            except ImportPolygonError as e:
+                importer.package.close()
+            except (ImportPolygonError, zipfile.BadZipFile) as e:
+                os.remove(package_path)
                 return generic_message(request, _('Failed to import problem'), str(e), status=400)
+            except Exception:
+                os.remove(package_path)
+                raise
 
-            return HttpResponseRedirect(reverse('problem_detail', args=[code]))
+            status = import_polygon_package.delay(
+                package_path, code, [self.request.profile.id], do_update, config,
+                language=translation.get_language(),
+            )
+            return redirect_to_task_status(
+                status, message=_('Importing %s from Polygon package...') % (code,),
+                redirect=reverse('problem_detail', args=[code]),
+            )
 
         return self.render_to_response(self.get_context_data())
 

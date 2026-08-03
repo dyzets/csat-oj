@@ -1,12 +1,17 @@
+import atexit
+import functools
 import hashlib
 import json
+import logging
 import math
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from operator import itemgetter
 from typing import BinaryIO, List, Union
 
@@ -15,6 +20,7 @@ from django.core.files import File
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from lxml import etree as ET
 
 from judge.models import Language, Problem, ProblemData, ProblemGroup, ProblemTestCase, ProblemTranslation, \
@@ -22,7 +28,18 @@ from judge.models import Language, Problem, ProblemData, ProblemGroup, ProblemTe
 from judge.utils.problem_data import ProblemDataCompiler
 from judge.views.widgets import django_uploader
 
-__all__ = ['ImportPolygonError', 'PolygonImporter']
+__all__ = ['ImportPolygonError', 'PolygonImporter', 'import_scratch_dir']
+
+logger = logging.getLogger('judge.polygon')
+
+# Deflate level 1 is roughly four times faster than zlib's default level 6, while
+# only being a few percent larger on the plain-text data that testcases are made of.
+TESTS_ZIP_COMPRESSLEVEL = 1
+
+# How many pandoc processes to run at once when converting a statement. pandoc spends
+# most of its time in process startup and is single-threaded, so converting the
+# sections of a statement concurrently is close to a free speedup.
+PANDOC_MAX_WORKERS = 4
 
 
 PANDOC_FILTER = r"""
@@ -236,17 +253,45 @@ TEX_MACROS = r"""
 """
 
 
+def import_scratch_dir():
+    """Directory for large temporary files created while importing.
+
+    It lives inside the problem data root so that a finished archive can be moved
+    into its final place with a rename instead of a full copy. Falls back to the
+    system temporary directory if the problem data root is not configured.
+    """
+    root = getattr(settings, 'DMOJ_PROBLEM_DATA_ROOT', None)
+    if not root:
+        return tempfile.gettempdir()
+
+    # Not a valid problem code, so it is unreachable through the problem data views.
+    scratch = os.path.join(root, '_import_scratch')
+    os.makedirs(scratch, exist_ok=True)
+    return scratch
+
+
+@functools.lru_cache(maxsize=1)
+def pandoc_filter_path():
+    """Write the Lua filter once per process instead of once per pandoc invocation."""
+    tmp_dir = tempfile.mkdtemp(prefix='polygon-pandoc-')
+    atexit.register(shutil.rmtree, tmp_dir, True)
+
+    path = os.path.join(tmp_dir, 'filter.lua')
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(PANDOC_FILTER)
+
+    return path
+
+
 def pandoc_tex_to_markdown(tex):
     tex = TEX_MACROS + tex
+    filter_path = pandoc_filter_path()
     with tempfile.TemporaryDirectory() as tmp_dir:
         with open(os.path.join(tmp_dir, 'temp.tex'), 'w', encoding='utf-8') as f:
             f.write(tex)
 
-        with open(os.path.join(tmp_dir, 'filter.lua'), 'w', encoding='utf-8') as f:
-            f.write(PANDOC_FILTER)
-
         subprocess.run(
-            ['pandoc', '--lua-filter=filter.lua', '-t', 'gfm', '-o', 'temp.md', 'temp.tex'],
+            ['pandoc', f'--lua-filter={filter_path}', '-t', 'gfm', '-o', 'temp.md', 'temp.tex'],
             cwd=tmp_dir,
             check=True,
         )
@@ -257,6 +302,19 @@ def pandoc_tex_to_markdown(tex):
     return md
 
 
+def pandoc_tex_to_markdown_many(texs):
+    """Convert several independent TeX snippets, running pandoc concurrently.
+
+    Each snippet still gets its own pandoc invocation, so the Lua filter's per-section
+    footnote numbering is unchanged.
+    """
+    if len(texs) < 2:
+        return [pandoc_tex_to_markdown(tex) for tex in texs]
+
+    with ThreadPoolExecutor(max_workers=min(len(texs), PANDOC_MAX_WORKERS)) as executor:
+        return list(executor.map(pandoc_tex_to_markdown, texs))
+
+
 def pandoc_get_version():
     parts = subprocess.check_output(['pandoc', '--version']).decode().splitlines()[0].split(' ')[1].split('.')
     return tuple(map(int, parts))
@@ -264,6 +322,19 @@ def pandoc_get_version():
 
 class ImportPolygonError(Exception):
     pass
+
+
+class MovableFile(File):
+    """A file that Django's FileSystemStorage is allowed to move instead of copy.
+
+    Storage checks for `temporary_file_path()` to decide whether it can hand the file
+    over with `file_move_safe()`, which is a rename when source and destination share
+    a filesystem. Without it, a multi-hundred-megabyte archive gets copied chunk by
+    chunk on the way into the problem data root.
+    """
+
+    def temporary_file_path(self):
+        return self.file.name
 
 
 class PolygonImporter:
@@ -276,6 +347,7 @@ class PolygonImporter:
             do_update: bool = False,
             interactive: bool = True,
             config=None,
+            progress=None,
     ):
         # Check if pandoc is available
         if not shutil.which('pandoc'):
@@ -287,6 +359,7 @@ class PolygonImporter:
             raise ImportPolygonError('config must be provided if interactive is False')
         self.interactive = interactive
         self.config = config
+        self.progress = progress
 
         # Let's validate the problem code right now.
         # We don't want to have done everything and still fail
@@ -326,14 +399,33 @@ class PolygonImporter:
             raise ImportPolygonError('not full package')
 
     def run(self):
+        stages = (
+            (_('Reading checker and interactor'), self.parse_assets),
+            (_('Building test data archive'), self.parse_tests),
+            (_('Converting statements'), self.parse_statements),
+            (_('Reading main solution'), self.parse_solutions),
+            (_('Saving problem'), self.update_or_create_problem),
+        )
+
         try:
             self.meta['image_cache'] = {}
-            self.meta['tmp_dir'] = tempfile.TemporaryDirectory()
-            self.parse_assets()
-            self.parse_tests()
-            self.parse_statements()
-            self.parse_solutions()
-            self.update_or_create_problem()
+            self.meta['tmp_dir'] = tempfile.TemporaryDirectory(dir=import_scratch_dir())
+
+            if self.progress is not None:
+                self.progress.total = len(stages)
+
+            for index, (label, stage) in enumerate(stages):
+                if self.progress is not None:
+                    self.progress.stage = label
+                    self.progress.done = index
+
+                start = time.monotonic()
+                stage()
+                elapsed = time.monotonic() - start
+                # Goes through logging as well, so the timings are visible in the
+                # Celery worker log where self.log() is silent.
+                logger.info('[%s] %s: %.1fs', self.meta['code'], label, elapsed)
+                self.log(f'{label}: {elapsed:.1f}s')
         except Exception:
             # Remove imported images
             for image_url in self.meta['image_cache'].values():
@@ -497,7 +589,8 @@ class PolygonImporter:
                     'cases': [],
                 }
 
-        with zipfile.ZipFile(self.meta['zipfile'], 'w') as tests_zip:
+        with zipfile.ZipFile(self.meta['zipfile'], 'w', zipfile.ZIP_DEFLATED,
+                             compresslevel=TESTS_ZIP_COMPRESSLEVEL) as tests_zip:
             input_path_pattern = testset.find('input-path-pattern').text
             answer_path_pattern = testset.find('answer-path-pattern').text
             for i, test in enumerate(testset.find('tests').getchildren()):
@@ -671,28 +764,31 @@ class PolygonImporter:
             return text
 
         def parse_problem_properties(problem_properties):
-            description = ''
+            # Collect every section that needs pandoc first, so they can all be
+            # converted at once. Each still gets its own pandoc invocation.
+            sections = [(None, problem_properties['legend']),
+                        ('Input', problem_properties['input']),
+                        ('Output', problem_properties['output'])]
 
-            # Legend
-            description += pandoc_tex_to_markdown(problem_properties['legend'])
-
-            # Input
-            description += '\n## Input\n\n'
-            description += pandoc_tex_to_markdown(problem_properties['input'])
-
-            # Output
-            description += '\n## Output\n\n'
-            description += pandoc_tex_to_markdown(problem_properties['output'])
-
-            # Interaction
             if problem_properties['interaction'] is not None:
-                description += '\n## Interaction\n\n'
-                description += pandoc_tex_to_markdown(problem_properties['interaction'])
+                sections.append(('Interaction', problem_properties['interaction']))
 
-            # Scoring
             if problem_properties['scoring'] is not None:
-                description += '\n## Scoring\n\n'
-                description += pandoc_tex_to_markdown(problem_properties['scoring'])
+                sections.append(('Scoring', problem_properties['scoring']))
+
+            has_notes = problem_properties['notes'] != ''
+            if has_notes:
+                sections.append(('Notes', problem_properties['notes']))
+
+            rendered = pandoc_tex_to_markdown_many([tex for _unused, tex in sections])
+            # Notes go after the sample tests, so hold it back until the very end.
+            notes = rendered.pop() if has_notes else None
+
+            description = ''
+            for (header, _unused), markdown in zip(sections, rendered):
+                if header is not None:
+                    description += f'\n## {header}\n\n'
+                description += markdown
 
             # Sample tests
             for i, sample in enumerate(problem_properties['sampleTests'], start=1):
@@ -702,9 +798,9 @@ class PolygonImporter:
                 description += '```\n' + sample['output'].strip() + '\n```\n'
 
             # Notes
-            if problem_properties['notes'] != '':
+            if notes is not None:
                 description += '\n## Notes\n\n'
-                description += pandoc_tex_to_markdown(problem_properties['notes'])
+                description += notes
 
             return description
 
@@ -844,7 +940,7 @@ class PolygonImporter:
     @transaction.atomic
     def update_or_create_problem(self):
         self.log('Creating/Updating problem in database.')
-        problem, _ = Problem.objects.update_or_create(code=self.meta['code'], defaults={
+        problem, _created = Problem.objects.update_or_create(code=self.meta['code'], defaults={
             'code': self.meta['code'],
             'name': self.meta['name'],
             'time_limit': self.meta['time_limit'],
@@ -854,12 +950,12 @@ class PolygonImporter:
             'group': ProblemGroup.objects.order_by('id').first(),  # Uncategorized
             'points': 0.01,
         })
-        problem.save()
+        # update_or_create() already saved the problem, and every save() blows away a
+        # few dozen cache keys through the problem_update signal, so don't save again.
         problem.allowed_languages.set(Language.objects.filter(include_in_problem=True))
         problem.authors.set(self.meta['authors'])
         problem.curators.set(self.meta['curators'])
         problem.types.set([ProblemType.objects.order_by('id').first()])  # Uncategorized
-        problem.save()
 
         ProblemTranslation.objects.filter(problem=problem).delete()
         for tran in self.meta['translations']:
@@ -879,71 +975,75 @@ class PolygonImporter:
                 content=self.meta['tutorial'].strip(),
             ).save()
 
+        # MovableFile lets storage rename the archive into place instead of copying it.
         with open(self.meta['zipfile'], 'rb') as f:
-            problem_data, _ = ProblemData.objects.update_or_create(problem=problem, defaults={
+            problem_data, _created = ProblemData.objects.update_or_create(problem=problem, defaults={
                 'problem': problem,
-                'zipfile': File(f),
+                'zipfile': MovableFile(f),
                 'grader': self.meta['grader'],
                 'checker': self.meta['checker'],
                 'grader_args': json.dumps(self.meta['grader_args']),
             })
-            problem_data.save()
 
+        # Collect the remaining fields and save once, since every save() re-stats
+        # every attached file to recompute zipfile_size.
+        extra_files = []
         if self.meta['checker'] == 'bridged':
-            with open(self.meta['custom_checker'], 'rb') as f:
-                problem_data.custom_checker = File(f)
-                problem_data.save()
+            extra_files.append(open(self.meta['custom_checker'], 'rb'))
+            problem_data.custom_checker = File(extra_files[-1])
+
+        if 'custom_grader' in self.meta:
+            extra_files.append(open(self.meta['custom_grader'], 'rb'))
+            problem_data.custom_grader = File(extra_files[-1])
 
         if 'checker_args' in self.meta:
             problem_data.checker_args = json.dumps(self.meta['checker_args'])
-            problem_data.save()
 
-        if 'custom_grader' in self.meta:
-            with open(self.meta['custom_grader'], 'rb') as f:
-                problem_data.custom_grader = File(f)
-                problem_data.save()
+        try:
+            problem_data.save()
+        finally:
+            for f in extra_files:
+                f.close()
 
         ProblemTestCase.objects.filter(dataset=problem).delete()
 
         order = 0
         last_case = None
+        cases = []
 
         for batch in self.meta['batches'].values():
             if len(batch['cases']) == 0:
                 continue
 
             order += 1
-            start_batch = ProblemTestCase(
+            last_case = ProblemTestCase(
                 dataset=problem,
                 order=order,
                 type='S',
                 points=batch['points'],
                 is_pretest=False,
             )
-            start_batch.save()
-            last_case = start_batch
+            cases.append(last_case)
 
             for case_index in batch['cases']:
                 order += 1
                 case_data = self.meta['cases_data'][case_index]
-                case = ProblemTestCase(
+                cases.append(ProblemTestCase(
                     dataset=problem,
                     order=order,
                     type='C',
                     input_file=case_data['input_file'],
                     output_file=case_data['output_file'],
                     is_pretest=False,
-                )
-                case.save()
+                ))
 
             order += 1
-            end_batch = ProblemTestCase(dataset=problem, order=order, type='E', is_pretest=False)
-            end_batch.save()
+            cases.append(ProblemTestCase(dataset=problem, order=order, type='E', is_pretest=False))
 
         for case_index in self.meta['normal_cases']:
             order += 1
             case_data = self.meta['cases_data'][case_index]
-            last_case = case = ProblemTestCase(
+            last_case = ProblemTestCase(
                 dataset=problem,
                 order=order,
                 type='C',
@@ -952,11 +1052,12 @@ class PolygonImporter:
                 points=case_data['points'],
                 is_pretest=False,
             )
-            case.save()
+            cases.append(last_case)
 
         if not self.meta['partial'] and last_case is not None:
             last_case.points = 1
-            last_case.save()
+
+        ProblemTestCase.objects.bulk_create(cases, batch_size=500)
 
         self.log('Generating init.yml')
         ProblemDataCompiler.generate(

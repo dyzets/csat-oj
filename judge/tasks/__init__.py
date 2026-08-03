@@ -2,6 +2,7 @@ from judge.tasks.contest import *
 from judge.tasks.demo import *
 from judge.tasks.exams import *
 from judge.tasks.organization import *
+from judge.tasks.polygon import *
 from judge.tasks.problem import *
 from judge.tasks.submission import *
 from judge.tasks.user import *
