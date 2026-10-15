@@ -1,0 +1,116 @@
+@use "vars" as *;
+
+// Overlay shown the moment the Polygon import form is submitted. Uploading a
+// package is the one form on the site where the browser can be busy for minutes
+// with nothing to show for it, so the bar covers both halves of the wait: the
+// determinate byte-count while the file goes up, then an indeterminate stripe
+// while the view unpacks and validates it before the Celery task takes over.
+
+#polygon-upload-progress {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+}
+
+.pup-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(25, 25, 23, 0.45);
+}
+
+.pup-dialog {
+    position: relative;
+    margin: 18vh auto 0;
+    max-width: 32em;
+    padding: $space-32 $space-24;
+    text-align: center;
+    border-radius: $radius_card;
+    background: $color_pageBg;
+    box-shadow: $shadow_pop;
+}
+
+.pup-logo {
+    display: block;
+    margin: 0 auto $space-20;
+    width: 5rem;
+    height: auto;
+    border-radius: $widget_border_radius;
+}
+
+.pup-stage {
+    margin: 0 0 $space-16;
+    font-family: $display-fonts;
+    font-size: 1.15em;
+    font-weight: bold;
+}
+
+.pup-track {
+    height: $space-12;
+    overflow: hidden;
+    border-radius: $space-6;
+    background: $color_primary10;
+}
+
+.pup-bar {
+    width: 0;
+    height: 100%;
+    // Cobalt disappears into the dim ramp, so dark mode takes the lighter
+    // substitute the rest of the theme already uses for cobalt accents.
+    background: if($is_light_theme, $csat-cobalt, $csat-cobalt-on-dark);
+    transition: width 0.2s linear;
+}
+
+// Upload finished, server is still unpacking: width is meaningless from here on,
+// so the bar fills and marches instead of pretending to measure something.
+#polygon-upload-progress.pup-indeterminate {
+    .pup-bar {
+        width: 100%;
+        background-image: linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.25) 25%, transparent 25%,
+            transparent 50%, rgba(255, 255, 255, 0.25) 50%,
+            rgba(255, 255, 255, 0.25) 75%, transparent 75%, transparent
+        );
+        background-size: 1rem 1rem;
+        animation: pup-stripes 1s linear infinite;
+    }
+}
+
+#polygon-upload-progress.pup-error {
+    .pup-bar {
+        width: 100%;
+        animation: none;
+        background: $csat-orange;
+    }
+
+    .pup-stage {
+        color: if($is_light_theme, $csat-orange-ink, $csat-orange);
+    }
+}
+
+.pup-detail {
+    margin: $space-12 0 0;
+    color: $color_primary50;
+    font-size: 0.9em;
+}
+
+.pup-retry {
+    margin-top: $space-16;
+}
+
+@keyframes pup-stripes {
+    from {
+        background-position: 1rem 0;
+    }
+
+    to {
+        background-position: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pup-bar {
+        transition: none;
+        animation: none;
+    }
+}

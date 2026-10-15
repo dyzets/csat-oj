@@ -7369,6 +7369,32 @@ msgstr[0] "Tác giả:"
 msgid "Not valid Polygon package"
 msgstr "Gói Polygon không hợp lệ"
 
+#: templates/problem/import-polygon.html:124
+msgid "Reload the page"
+msgstr "Tải lại trang"
+
+#: templates/problem/import-polygon.html:150
+msgid "Uploading package..."
+msgstr "Đang tải gói lên…"
+
+#: templates/problem/import-polygon.html:157
+msgid "Checking package..."
+msgstr "Đang kiểm tra gói…"
+
+#: templates/problem/import-polygon.html:158
+msgid "This can take a while for large packages."
+msgstr "Việc này có thể mất một lúc với các gói lớn."
+
+#: templates/problem/import-polygon.html:171
+#: templates/problem/import-polygon.html:190
+#: templates/problem/import-polygon.html:201
+msgid "Upload failed. Please try again."
+msgstr "Tải lên thất bại. Vui lòng thử lại."
+
+#: templates/problem/import-polygon.html:186
+msgid "Package is too large for the server to accept."
+msgstr "Gói vượt quá dung lượng máy chủ cho phép."
+
 #: templates/problem/import-polygon.html:130
 msgid "Statement language"
 msgstr "Ngôn ngữ đề bài"

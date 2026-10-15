@@ -98,6 +98,113 @@
                 };
                 reader.readAsArrayBuffer(fileInput);
             });
+
+            // Packages run to hundreds of megabytes, and once they land the view
+            // still unpacks and validates them synchronously before it can hand
+            // off to Celery. Submitting through XHR is the only way to show any
+            // of that; the request itself is byte-for-byte what the plain form
+            // would have sent, so the view needs no special casing.
+            var $panel = $('#polygon-upload-progress');
+            var $bar = $panel.find('.pup-bar');
+            var $stage = $panel.find('.pup-stage');
+            var $detail = $panel.find('.pup-detail');
+            var uploading = false;
+
+            function mb(bytes) {
+                return (bytes / (1024 * 1024)).toFixed(1);
+            }
+
+            function fail(message) {
+                uploading = false;
+                window.removeEventListener('beforeunload', warn_before_unload);
+                $panel.removeClass('pup-indeterminate').addClass('pup-error');
+                $stage.text(message);
+                $detail.empty().append($('<button>', {
+                    type: 'button',
+                    'class': 'button pup-retry',
+                    text: {{ _('Reload the page')|htmltojs }},
+                }).click(function () {
+                    window.location.reload();
+                }));
+            }
+
+            // Native listener rather than jQuery: beforeunload only honours
+            // preventDefault/returnValue on the real event object.
+            function warn_before_unload(e) {
+                if (!uploading) return;
+                e.preventDefault();
+                e.returnValue = '';
+            }
+
+            $('form.centered-form').submit(function (e) {
+                var form = this;
+                if (!window.FormData || !window.XMLHttpRequest || !new XMLHttpRequest().upload) {
+                    return;  // Let the browser submit the old way.
+                }
+                e.preventDefault();
+
+                var start_url = window.location.href;
+                var xhr = new XMLHttpRequest();
+
+                uploading = true;
+                $(form).find('input[type=submit]').prop('disabled', true);
+                $panel.removeClass('pup-indeterminate pup-error').show();
+                $stage.text({{ _('Uploading package...')|htmltojs }});
+                $bar.css('width', '0%');
+                $detail.text('');
+                window.addEventListener('beforeunload', warn_before_unload);
+
+                function await_server() {
+                    $panel.addClass('pup-indeterminate');
+                    $stage.text({{ _('Checking package...')|htmltojs }});
+                    $detail.text({{ _('This can take a while for large packages.')|htmltojs }});
+                }
+
+                xhr.upload.addEventListener('progress', function (ev) {
+                    if (!ev.lengthComputable) {
+                        await_server();
+                        return;
+                    }
+                    $bar.css('width', 100 * ev.loaded / ev.total + '%');
+                    $detail.text(mb(ev.loaded) + ' MB / ' + mb(ev.total) + ' MB');
+                });
+                xhr.upload.addEventListener('load', await_server);
+                xhr.upload.addEventListener('error', function () {
+                    fail({{ _('Upload failed. Please try again.')|htmltojs }});
+                });
+
+                xhr.addEventListener('load', function () {
+                    uploading = false;
+                    window.removeEventListener('beforeunload', warn_before_unload);
+
+                    if (xhr.status >= 200 && xhr.status < 300 && xhr.responseURL &&
+                            xhr.responseURL !== start_url) {
+                        // Redirected: the import task is queued and this is the
+                        // task status page.
+                        window.location.href = xhr.responseURL;
+                        return;
+                    }
+                    if (xhr.status === 413) {
+                        fail({{ _('Package is too large for the server to accept.')|htmltojs }});
+                        return;
+                    }
+                    if (!xhr.responseText) {
+                        fail({{ _('Upload failed. Please try again.')|htmltojs }});
+                        return;
+                    }
+                    // Form errors, or the import was rejected up front: show the
+                    // page the server rendered, exactly as a plain POST would.
+                    document.open();
+                    document.write(xhr.responseText);
+                    document.close();
+                });
+                xhr.addEventListener('error', function () {
+                    fail({{ _('Upload failed. Please try again.')|htmltojs }});
+                });
+
+                xhr.open('POST', start_url);
+                xhr.send(new FormData(form));
+            });
         })
     </script>
 {% endblock %}
@@ -145,4 +252,14 @@
             <td style="float: right;"><input type="submit" value="{{ _('Import') }}" class="button"></td></tr>
         </table>
     </form>
+
+    <div id="polygon-upload-progress" style="display: none">
+        <div class="pup-overlay"></div>
+        <div class="pup-dialog">
+            <img src="{{ static('icons/mstile-310x310.png') }}" alt="{{ SITE_NAME }}" class="pup-logo">
+            <p class="pup-stage"></p>
+            <div class="pup-track"><div class="pup-bar"></div></div>
+            <p class="pup-detail"></p>
+        </div>
+    </div>
 {% endblock %}
