@@ -559,8 +559,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
     manual_sort = frozenset(('name', 'group', 'solved', 'type', 'tag', 'editorial'))
     all_sorts = sql_sort | manual_sort
     default_desc = frozenset(('points', 'ac_rate', 'user_count'))
-    # Default sort by date
-    default_sort = '-date'
+    default_sort = 'group'
 
     def order_queryset(self, queryset):
         """
@@ -573,7 +572,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, Infinite
         elif sort_key == 'name':
             queryset = queryset.order_by('i18n_name', self.order, 'name', 'id')
         elif sort_key == 'group':
-            queryset = queryset.order_by(self.order + '__name', 'name', 'id')
+            queryset = queryset.order_by(self.order + '__name', 'points', 'id')
         elif sort_key == 'editorial':
             queryset = queryset.order_by(self.order.replace('editorial', 'has_public_editorial'), 'id')
         elif sort_key == 'solved':
