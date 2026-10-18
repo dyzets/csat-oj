@@ -101,6 +101,7 @@ def paged_list_view(view, name):
 
 
 urlpatterns = [
+    path('api/csat/v1/', include('judge.csat_portal.urls')),
     path('', blog.PostList.as_view(template_name='home.html', title=_('Home')), kwargs={'page': 1}, name='home'),
     path('about/', TitledTemplateView.as_view(template_name='public/about.html', title='Giới thiệu CSAT'),
          name='about'),

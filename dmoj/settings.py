@@ -57,6 +57,18 @@ VNOJ_ORG_PP_SCALE = 1
 VNOJ_ENABLE_SYNC_API = False
 GLOBAL_API_KEY = 'test-api-key-123'
 
+# CSAT Portal export is separate from the legacy contest sync API. Credentials
+# and explicit scopes belong to the deployment environment, never the browser.
+CSAT_PORTAL_API_ENABLED = os.environ.get('CSAT_PORTAL_API_ENABLED', '').lower() == 'true'
+CSAT_PORTAL_API_KEY = os.environ.get('CSAT_PORTAL_API_KEY', '')
+CSAT_PORTAL_STUDENT_IDS = tuple(filter(None, (
+    value.strip() for value in os.environ.get('CSAT_PORTAL_STUDENT_IDS', '').split(',')
+)))
+CSAT_PORTAL_CONTEST_KEYS = tuple(filter(None, (
+    value.strip() for value in os.environ.get('CSAT_PORTAL_CONTEST_KEYS', '').split(',')
+)))
+CSAT_PORTAL_RATE_LIMIT = 60
+
 VNOJ_OFFICIAL_CONTEST_MODE = False
 
 # Contribution points function
