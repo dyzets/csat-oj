@@ -31,9 +31,14 @@ def add_quota_context(org, context, total_storage=None):
     context['quota_warning_suffix'] = settings.VNOJ_QUOTA_WARNING_SUFFIX
 
 
-def add_admin_to_group(form):
+def add_admin_to_group(form, creator=None):
     org = form.save()
-    all_admins = org.admins.all()
-    g = Group.objects.get(name=settings.GROUP_PERMISSION_FOR_ORG_ADMIN)
-    for admin in all_admins:
-        admin.user.groups.add(g)
+    if creator is not None:
+        org.admins.add(creator)
+        creator.organizations.add(org)
+    # A fresh installation may not have this optional role yet. Do not invent
+    # global permissions or replace an existing role's configured permissions.
+    group, _created = Group.objects.get_or_create(name=settings.GROUP_PERMISSION_FOR_ORG_ADMIN)
+    for admin in org.admins.select_related('user'):
+        admin.user.groups.add(group)
+    return org

@@ -460,14 +460,13 @@ class CreateOrganization(PermissionRequiredMixin, TitleMixin, CreateView):
             # short_name is show in ranking
             org.short_name = org.slug[:20]
             org.free_credit = org.monthly_free_credit_limit
-            add_admin_to_group(form)
-            # don't need to org.save, the form.save() in `add_admin_to_group` will do it
+            self.object = add_admin_to_group(form, creator=self.request.profile)
             return HttpResponseRedirect(self.get_success_url())
 
     def dispatch(self, request, *args, **kwargs):
         if self.has_permission():
             if self.request.user.profile.admin_of.count() >= settings.VNOJ_ORGANIZATION_ADMIN_LIMIT and \
-               not self.request.user.has_perm('spam_organization'):
+               not self.request.user.has_perm('judge.spam_organization'):
                 return render(request, 'organization/create-limit-error.html', {
                     'admin_of': self.request.user.profile.admin_of.all(),
                     'admin_limit': settings.VNOJ_ORGANIZATION_ADMIN_LIMIT,
