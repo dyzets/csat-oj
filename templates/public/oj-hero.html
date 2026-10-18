@@ -1,0 +1,49 @@
+<section class="csat-oj-hero{% if about_hero|default(false) %} csat-oj-hero--about{% endif %}" aria-labelledby="oj-hero-title">
+    <div class="csat-oj-hero__copy">
+        <p class="csat-oj-hero__eyebrow"><span aria-hidden="true">C+SAT</span> / ONLINE JUDGE</p>
+        {% if about_hero|default(false) %}
+            <h1 id="oj-hero-title">CSAT <span>Online Judge.</span></h1>
+            <p class="csat-oj-hero__description">Nền tảng luyện lập trình thi đấu và phát triển tư duy thuật toán của CSAT.
+                Từ phân tích đề, xây dựng lời giải đến kiểm chứng bằng hệ thống chấm tự động —
+                hiểu vì sao đúng, tìm cách làm tốt hơn.</p>
+        {% else %}
+            <h1 id="oj-hero-title">Lập trình thi đấu.<span>Tư duy thuật toán.</span></h1>
+            <p class="csat-oj-hero__description">Rèn tư duy qua từng bài toán: phân tích, tìm quy luật, lựa chọn thuật toán
+                và kiểm chứng lời giải. Luyện từ nền tảng đến chuyên sâu với kho đề thi,
+                bài tập và hệ thống chấm tự động CSATOJ.</p>
+        {% endif %}
+        <div class="csat-oj-hero__actions">
+            <a class="csat-oj-hero__button csat-oj-hero__button--primary" href="{{ url('problem_list') }}">
+                Luyện bài ngay
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a class="csat-oj-hero__button" href="{{ url('roadmap') }}">
+                Khám phá Road map
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v7a4 4 0 0 0 4 4h6M8 5h6a4 4 0 0 1 4 4v8"/></svg>
+            </a>
+        </div>
+        {% if not request.user.is_authenticated %}
+            <p class="csat-oj-hero__account">Bắt đầu hành trình tự luyện? <a href="{{ url('registration_register') }}">Tạo tài khoản</a></p>
+        {% endif %}
+    </div>
+    <div class="csat-oj-hero__art" aria-hidden="true">
+        <span class="csat-oj-hero__orbit"></span>
+        <svg class="csat-oj-hero__spark" viewBox="0 0 80 80" fill="none"><path d="M40 3v74M3 40h74M14 14l52 52M14 66l52-52" stroke="currentColor" stroke-width="8"/></svg>
+        <div class="csat-oj-hero__editor">
+            <div class="csat-oj-hero__editor-bar"><span class="csat-oj-hero__editor-dots"><i></i><i></i><i></i></span><span>solution.cpp</span><span>C++</span></div>
+            <div class="csat-oj-hero__code">
+                <span><b>01</b><em>// Mỗi lời giải, một bước tiến.</em></span>
+                <span><b>02</b><strong>int</strong> main() {</span>
+                <span><b>03</b>  <strong>int</strong> a, b;</span>
+                <span><b>04</b>  cin &gt;&gt; a &gt;&gt; b;</span>
+                <span><b>05</b>  cout &lt;&lt; a + b;</span>
+                <span><b>06</b>  <strong>return</strong> 0;</span>
+                <span><b>07</b>}</span>
+            </div>
+            <div class="csat-oj-hero__editor-footer"><span>Ý tưởng → Lời giải → Kiểm chứng</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 7 5 5-5 5m8 0h6"/></svg></div>
+        </div>
+        <div class="csat-oj-hero__verdict"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg><span><small>KẾT QUẢ CHẤM</small><strong>Accepted</strong></span><span class="csat-oj-hero__verdict-code">AC</span></div>
+        <span class="csat-oj-hero__art-note">LUYỆN TẬP. THỬ LẠI. TIẾN BỘ.</span>
+    </div>
+    {% if about_hero|default(false) %}{% include "public/ecosystem.html" %}{% endif %}
+</section>

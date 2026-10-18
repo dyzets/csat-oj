@@ -187,7 +187,7 @@ span.organization {
     width: 210px;
     flex-shrink: 0;
     position: sticky;
-    top: 84px;
+    top: var(--navigation-clearance, 114px);
 }
 
 .user-id-card {

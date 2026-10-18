@@ -1,5 +1,56 @@
 @use "vars" as *;
 
+// One card header owns the title and feed navigation; no floating tab shell.
+#blog-container {
+    --feed-surface: #{$color_pageBg};
+    --feed-ink: #{$color_primary90};
+    --feed-rule: #{$color_primary25};
+    --feed-accent: #{$color_link50};
+    --feed-selected: #{if($is_light_theme, rgba($csat-cobalt, 0.1), rgba($csat-cobalt, 0.22))};
+    --feed-padding: clamp(1rem, 2vw, 1.5rem);
+    --feed-gap: 1rem;
+
+    > .blog-content { min-width: 0; }
+    .blog-feed-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--feed-gap);
+        padding: var(--feed-padding);
+        border-bottom: 1px solid var(--feed-rule);
+        background: var(--feed-surface);
+        h2 { margin: 0; color: var(--feed-ink); font-size: 1.6rem; line-height: 1.25; }
+    }
+    .blog-feed-switch {
+        ul { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; margin: 0; list-style: none; border: 1px solid var(--feed-rule); border-radius: $widget_border_radius; }
+        a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 44px;
+            padding: 0.5rem 0.85rem;
+            box-sizing: border-box;
+            border-radius: $widget_border_radius;
+            color: var(--feed-ink);
+            font-weight: 700;
+            line-height: 1.4;
+            text-decoration: none;
+            &:hover { background: var(--feed-selected); }
+            &[aria-current=page] { background: var(--feed-selected); color: var(--feed-accent); }
+            &:focus-visible { outline: 3px solid var(--feed-accent); outline-offset: 2px; }
+        }
+    }
+    .blog-feed-posts { padding: var(--feed-padding); }
+    .blog-feed-posts .post { margin-inline: 0; }
+    .blog-feed-posts .post:first-child { margin-top: 0; }
+}
+@media (max-width: 600px) {
+    #blog-container .blog-feed-header { align-items: stretch; }
+    #blog-container .blog-feed-switch { width: 100%; li { flex: 1; } }
+}
+
 .blog-content {
     padding-right: 0em;
     flex: 73.5%;

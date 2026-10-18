@@ -41,7 +41,7 @@ form#ticket-form {
 
             & > div {
                 position: sticky;
-                top: 60px;
+                top: var(--navigation-clearance, 114px);
             }
         }
     }
@@ -84,7 +84,7 @@ div.ticket-title {
 
 .ticket-info {
     position: sticky;
-    top: 60px;
+    top: var(--navigation-clearance, 114px);
 }
 
 .ticket-messages {

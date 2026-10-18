@@ -8,6 +8,7 @@ from django.utils.functional import SimpleLazyObject, new_method_proxy
 
 from judge import event_poster as event
 from judge.utils.caniuse import CanIUse, SUPPORT
+from judge.utils.public_navigation import missing_public_links
 from .models import NavigationBar, Profile
 
 
@@ -60,9 +61,13 @@ def __nav_tab(path):
 
 def general_info(request):
     path = request.get_full_path()
+    navigation = NavigationBar.objects.all()
     info = {
         'nav_tab': FixedSimpleLazyObject(partial(__nav_tab, request.path)),
-        'nav_bar': NavigationBar.objects.all(),
+        'nav_bar': navigation,
+        'public_nav_links': FixedSimpleLazyObject(lambda: missing_public_links(
+            (node.path for node in navigation), request.get_host(),
+        )),
         'LOGIN_RETURN_PATH': '' if path.startswith('/accounts/') else path,
         'REGISTRATION_OPEN': settings.REGISTRATION_OPEN,
         'perms': PermWrapper(request.user),

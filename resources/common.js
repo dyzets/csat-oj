@@ -43,13 +43,13 @@ $(function () {
         };
 
         evt = evt || window.event;
-        if (evt.type in evtMap)
-            document.body.className = evtMap[evt.type];
-        else
-            document.body.className = this[hidden] ? 'window-hidden' : 'window-visible';
+        var state = evt.type in evtMap ? evtMap[evt.type] : (this[hidden] ? h : v);
+        // Preserve page classes (problem reading surface, About and other layouts).
+        document.body.classList.remove(v, h);
+        document.body.classList.add(state);
 
         if ('$' in window)
-            $(window).trigger('dmoj:' + document.body.className);
+            $(window).trigger('dmoj:' + state);
     }
 
     // set the initial state (but only if browser supports the Page Visibility API)
@@ -92,6 +92,8 @@ function featureTest(property, value, noPrefixes) {
 }
 
 window.fix_div = function (div, height) {
+    if (!div.length) return;
+    var requested_height = height;
     var div_offset = div.offset().top - $('html').offset().top;
     var is_moving;
     var moving = function () {
@@ -102,7 +104,14 @@ window.fix_div = function (div, height) {
         div.css('position', 'fixed').css('top', height);
         is_moving = false;
     };
-    ($(window).scrollTop() - div_offset > -height) ? fix() : moving();
+    var refresh_clearance = function () {
+        var navigation = document.getElementById('nav-container');
+        var bottom = navigation && navigation.offsetHeight ? navigation.getBoundingClientRect().bottom + 12 : 0;
+        height = Math.max(requested_height, bottom);
+        ($(window).scrollTop() - div_offset > -height) ? fix() : moving();
+    };
+    refresh_clearance();
+    $(window).resize(refresh_clearance);
     $(window).scroll(function () {
         if (($(window).scrollTop() - div_offset > -height) == is_moving)
             is_moving ? fix() : moving();
@@ -110,21 +119,21 @@ window.fix_div = function (div, height) {
 };
 
 $(function () {
-    if (typeof window.orientation !== 'undefined') {
-        $(window).resize(function () {
-            var width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-            $('#viewport').attr('content', width > 480 ? 'initial-scale=1' : 'width=480');
-        });
-    }
-
     var $nav_list = $('#nav-list');
     $('#navicon').click(function (event) {
+        event.preventDefault();
         event.stopPropagation();
         $nav_list.toggleClass('show-list');
+        $(this).attr('aria-expanded', String($nav_list.hasClass('show-list')));
         if ($nav_list.is(':hidden'))
             $(this).blur().removeClass('hover');
         else {
             $(this).addClass('hover');
+        }
+    }).on('keydown', function (event) {
+        if (event.key === ' ') {
+            event.preventDefault();
+            $(this).trigger('click');
         }
     }).hover(function () {
         $(this).addClass('hover');
@@ -153,6 +162,14 @@ $(function () {
 
     $('html').click(function () {
         $nav_list.removeClass('show-list');
+        $('#navicon').attr('aria-expanded', 'false').removeClass('hover');
+    });
+
+    $nav_list.on('keydown', function (event) {
+        if (event.key === 'Escape' && $nav_list.hasClass('show-list')) {
+            $nav_list.removeClass('show-list');
+            $('#navicon').attr('aria-expanded', 'false').removeClass('hover').trigger('focus');
+        }
     });
 
     $.ajaxSetup({

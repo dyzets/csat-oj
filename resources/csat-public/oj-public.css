@@ -1,0 +1,50 @@
+/* OJ-owned adaptations. Imported Portal styles remain scoped to .csat-public. */
+body.csat-about-page #content { max-width: none; width: 100%; padding: 0; }
+body.csat-about-page #content-body { margin: 0; }
+body.csat-about-page #page-container { padding-bottom: 0; }
+.csat-public { background: transparent; isolation: auto; }
+.csat-public .values-bulb img { opacity: 1; transform: none; }
+.csat-public .values-bulb::before { opacity: 0; }
+.csat-public .public-reveal { opacity: 1; }
+/* Legacy OJ widgets force every button label white. These are plain content controls. */
+.csat-public .home-page .value-button { color: var(--ink) !important; background: var(--paper); white-space: normal; border-radius: 0; box-shadow: none; }
+.csat-public .home-page .value-button:hover,
+.csat-public .home-page .value-button:active { transform: none; box-shadow: none; }
+.csat-public .home-page .oj-tutor-team { display: block; }
+.csat-public .home-page .oj-tutor-team .team-heading { max-width: 780px; padding-top: 0; margin-bottom: 40px; }
+.csat-public .home-page .oj-tutor-team .team-heading > p:not(.eyebrow) { max-width: 650px; }
+.csat-public .home-page .oj-tutor-team .team-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
+.csat-public .home-page .oj-tutor-team .team-profile { padding: 0; transform: none; }
+.csat-public .home-page .oj-tutor-team figure { margin: 0; }
+.csat-public .home-page .oj-tutor-team .team-poster { aspect-ratio: 1; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--lime); }
+.csat-public .home-page .oj-tutor-team .team-poster img { width: 100%; height: 100%; object-fit: contain; }
+.csat-public .home-page .oj-tutor-team h3 { font-size: clamp(20px, 1.8vw, 25px); }
+.csat-public .home-page .oj-tutor-team .eyebrow { font-size: 12px; }
+.csat-public .home-page .oj-tutor-team li span { font-size: 13px; }
+.csat-public .why-parent-link { position: relative; z-index: 1; margin-top: 18px; }
+.csat-public .oj-about-footer { border-top: 2px solid var(--ink); padding: 56px 0; background: var(--paper); }
+.csat-public .oj-about-footer-grid { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap: 40px; }
+.csat-public .oj-about-footer h2 { font-size: clamp(28px, 3vw, 40px); }
+.csat-public .oj-about-footer h3 { font-size: 20px; margin-bottom: 18px; }
+.csat-public .oj-about-footer p { font-size: 15px; margin: 18px 0; }
+.csat-public .oj-about-footer address { font-style: normal; }
+.csat-public .oj-about-footer address a,
+.csat-public .oj-source-info > a { display: block; width: fit-content; min-height: 36px; overflow-wrap: anywhere; }
+.csat-public .oj-about-footer a { text-decoration: underline; text-underline-offset: 4px; }
+.csat-public .oj-about-footer a:hover { color: var(--blue); }
+@media (max-width: 1000px) {
+    .csat-public .home-page .oj-tutor-team .team-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+    .csat-public .oj-about-footer-grid { grid-template-columns: 1fr 1fr; }
+    .csat-public .oj-about-footer-grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+    .csat-public .home-page .oj-tutor-team .team-gallery { grid-template-columns: 1fr; gap: 40px; }
+    .csat-public .oj-about-footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    .csat-public .oj-about-footer { padding-bottom: 90px; }
+}
+@media print {
+    .csat-public .value-panel[hidden] { display: block !important; }
+    .csat-public .value-tabs { display: none; }
+    .csat-public .value-static-title { display: block; }
+    .csat-public .oj-about-footer { background: #fff; }
+}

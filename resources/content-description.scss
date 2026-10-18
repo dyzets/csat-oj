@@ -41,7 +41,7 @@
             float: none;
             padding: 0;
             position: sticky;
-            top: 70px;
+            top: var(--navigation-clearance, 114px);
             width: 100%;
         }
     }

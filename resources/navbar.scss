@@ -1,180 +1,115 @@
-// CSAT floating pill navbar: theme-aware card bar, per-item colored icons,
-// tinted active pills. Replaces the classic full-width DMOJ/VNOJ bar.
 @use "vars" as *;
 
-nav {
+// Portal PublicNavigation: rectangular glass bar, outlined controls and brand lockups.
+#navigation {
     position: fixed;
-    top: 10px;
-    left: 12px;
-    right: 12px;
+    inset: 18px 16px auto;
     z-index: 500;
     pointer-events: none;
+    font-family: $ui-fonts;
 }
-
-#nav-shadow {
-    display: none;
-}
-
+#nav-shadow { display: none; }
 #nav-container {
     pointer-events: auto;
-    margin: 0 auto;
-    height: 58px;
-    background: $color_pageBg;
-    border: 1px solid rgba($color_primary100, 0.06);
-    border-radius: 999px;
-    box-shadow: $shadow_card;
     display: flex;
     align-items: center;
-    padding: 0 12px;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 81px;
+    max-width: 1619px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    border: 1px solid rgba($color_primary100, 0.18);
+    border-radius: 8px;
+    background: rgba($color_pageBg, 0.94);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.035);
 }
-
+#navigation .oj-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    min-height: 48px;
+    color: $color_primary90;
+    text-decoration: none;
+    img { display: block; width: 106px; height: 41px; background: #f8f7f2; border-radius: 4px; }
+    .brand-caption { border-left: 1px solid rgba($color_primary100, 0.2); padding-left: 12px; font-size: 12px; line-height: 1.45; font-weight: 500; }
+}
+#navigation .csat-nav-icon { flex-shrink: 0; color: if($is_light_theme, #2b50e0, #a9bbff); }
+#navigation .icon-contest, #navigation .icon-contest-list { color: if($is_light_theme, #168653, #73d5a7); }
+#navigation .icon-user, #navigation .icon-users, #navigation .icon-mentors { color: if($is_light_theme, #8c36cb, #cd9bf0); }
+#navigation .icon-exams, #navigation .icon-submit { color: if($is_light_theme, #c24a33, #ffad97); }
+#navigation :is(a, button):focus-visible { outline: 3px solid if($is_light_theme, #2b50e0, #a9bbff); outline-offset: 3px; }
+#navigation button { cursor: pointer; font-family: inherit; }
 nav ul#nav-list {
     display: flex;
     align-items: center;
-    margin: 0;
+    flex: 1;
+    gap: 2px;
+    list-style: none;
     padding: 0;
-    // Never let flex squeeze this below its min-content width: the items are
-    // nowrap and nothing clips them, so a squeezed list would spill out and
-    // paint on top of #user-links. The tiers below keep it fitting instead.
-    flex-shrink: 0;
-
-    li {
-        display: block;
-        position: relative;
-        list-style: none;
-
-        a, button {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            text-decoration: none;
-            color: $color_primary75;
-            font-family: $ui-fonts;
-            font-weight: 700;
-            font-size: 13.5px;
-            padding: 0 13px;
-            height: 38px;
-            border-radius: 999px;
-            margin: 0 2px;
-            white-space: nowrap;
-            box-sizing: border-box;
-
-            &:link, &:visited {
-                color: $color_primary75;
-            }
-
-            &:hover {
-                color: $color_primary90;
-                background: rgba($color_primary100, 0.06);
-            }
-
-            .nav-expand {
-                display: none;
-            }
-        }
-
-        button {
-            background: none;
-            box-shadow: none;
-            border: none;
-            width: 100%;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        // dropdown
-        ul {
-            padding: 6px;
-            position: absolute;
-            top: 100%;
-            left: 4px;
-            display: none;
-            min-width: 12em;
-            background: $color_pageBg;
-            border: 1px solid rgba($color_primary100, 0.07);
-            border-radius: 14px;
-            box-shadow: $shadow_pop;
-            margin: 0 !important;
-
-            li {
-                display: block;
-
-                a, button {
-                    height: 36px;
-                    border-radius: $widget_border_radius;
-                    padding: 0 12px !important;
-                    font-size: 13px;
-                    margin: 1px 0;
-                    display: flex;
-                }
-            }
-        }
-
-        &:hover > ul, &:active > ul, &:focus > ul {
-            display: block !important;
-        }
-
-        &.home-nav-element a {
-            padding: 0 8px 0 2px;
-            height: 44px;
-            background: none;
-
-            img {
-                height: 30px;
-                width: auto;
-                border-radius: 8px;
-                display: block;
-            }
-        }
+    margin: 0;
+    min-width: 0;
+    > li { position: relative; list-style: none; }
+    > li > a, > li > ul a {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 8px;
+        min-height: 44px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        color: $color_primary90;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        white-space: nowrap;
+        text-decoration: none;
+        &:hover { background: rgba($color_primary100, 0.06); }
+        &.active, &[aria-current=page] { background: if($is_light_theme, #e7ecff, #303e68); color: if($is_light_theme, #2b50e0, #c5d0ff); }
     }
-
-    .nav-divider {
+    .nav-expand { margin-left: auto; }
+    .nav-account { margin-left: auto; }
+    .home-nav-element, .home-menu-item { display: none; }
+    > li > ul {
         display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin: 0;
+        padding: 8px;
+        list-style: none;
+        background: $color_pageBg;
+        border: 1px solid rgba($color_primary100, 0.2);
+        border-radius: 8px;
+        box-shadow: $shadow_pop;
     }
+    > li:hover > ul, > li:focus-within > ul, > li > ul.show-list { display: block; }
+}
+#navigation #theme-toggle, #navigation #navicon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid rgba($color_primary100, 0.2);
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    svg { width: 22px; height: 22px; color: $color_primary90; }
+    &:hover { background: rgba($color_primary100, 0.06); }
+}
+#navigation #theme-toggle .icon-#{if($is_light_theme, 'sun', 'moon')} { display: none; }
+#navigation #navicon { display: none; }
+.csat-footer-links {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 24px; padding: 16px 12px 0;
+    a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 }
 
-// --- per-item icon + accent color ---
-@mixin nav-item($key, $icon, $color, $active-text) {
-    ul#nav-list a.nav-#{$key} {
-        &::before {
-            font-family: FontAwesome;
-            content: $icon;
-            font-size: 14px;
-            color: $color;
-            font-weight: 400;
-        }
-
-        &.active {
-            background: rgba($color, if($is_light_theme, 0.12, 0.22));
-            color: $active-text;
-
-            &:hover {
-                background: rgba($color, if($is_light_theme, 0.17, 0.28));
-            }
-        }
-    }
-}
-
-@include nav-item('home', '\f015', $csat-sky, if($is_light_theme, #1272b8, #6cc4ff));
-@include nav-item('problems', '\f058', $csat-cobalt, if($is_light_theme, $csat-cobalt, $csat-cobalt-on-dark));
-@include nav-item('submit', '\f1d8', $csat-orange, if($is_light_theme, #c43a1c, #ff9a7e));
-@include nav-item('contest', '\f091', $csat-green, if($is_light_theme, #0e7a47, #5fd99a));
-// A sheet of paper, not a book: the item lists exam papers. Orange because its
-// neighbours in the bar are the purple 'user' and the sky 'about'.
-@include nav-item('exams', '\f0f6', $csat-orange, if($is_light_theme, #c43a1c, #ff9a7e));
-@include nav-item('mentors', '\f19d', $csat-green, if($is_light_theme, #0e7a47, #5fd99a));
-@include nav-item('awards', '\f0a3', $csat-yellow, if($is_light_theme, #b7791f, #f2d06b));
-@include nav-item('user', '\f0c0', $csat-purple, if($is_light_theme, #6f29ae, #c89bf5));
-@include nav-item('status', '\f233', $csat-teal, if($is_light_theme, #0b6f60, #58cfbd));
-@include nav-item('about', '\f05a', $csat-sky, if($is_light_theme, #1272b8, #6cc4ff));
-// VNOJ organization sub-navigation reuses its own keys.
-@include nav-item('problem-list', '\f058', $csat-cobalt, if($is_light_theme, $csat-cobalt, $csat-cobalt-on-dark));
-@include nav-item('submission-list', '\f233', $csat-teal, if($is_light_theme, #0b6f60, #58cfbd));
-@include nav-item('contest-list', '\f091', $csat-green, if($is_light_theme, #0e7a47, #5fd99a));
-@include nav-item('users', '\f0c0', $csat-purple, if($is_light_theme, #6f29ae, #c89bf5));
-
-// VNOJ packs several controls into #user-links: a settings gear, a report-issue
-// link, the notification bell, then the account menu. Lay them out as one row.
 #user-links {
     display: flex;
     align-items: center;
@@ -389,8 +324,7 @@ nav li > ul::before {
     height: 8px;
 }
 
-// Quick language switch (VN / EN flags), first control in #user-links; its track
-// matches the theme toggle's so the two read as one control group.
+// Keep the existing VN / EN flag switch appearance.
 #lang-switch {
     display: flex;
     align-items: center;
@@ -462,228 +396,62 @@ nav li > ul::before {
     }
 }
 
-// darkmode switch: pill track with a sliding knob — sun knob on the left in
-// light theme, moon knob on the right (cobalt "on" track) in dark theme.
-// Both positions come from $is_light_theme, so swapping the stylesheet is all
-// the JS toggle has to do: the knob slides on its own.
-#theme-toggle {
-    flex-shrink: 0;
-    position: relative;
-    box-sizing: border-box;
-    width: 48px;
-    height: 26px;
-    margin: 0 4px 0 6px;
-    padding: 0;
-    border: 1px solid rgba($color_primary100, 0.14);
-    border-radius: 999px;
-    background: if($is_light_theme, rgba($color_primary100, 0.08), rgba($csat-cobalt, 0.55));
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, if($is_light_theme, 0.06, 0.25));
-    cursor: pointer;
-    transition: background 0.15s ease;
 
-    &:hover {
-        background: if($is_light_theme, rgba($color_primary100, 0.14), rgba($csat-cobalt, 0.75));
-    }
-
-    &:focus-visible {
-        outline: 2px solid if($is_light_theme, $csat-cobalt, $csat-sky);
-        outline-offset: 2px;
-    }
-
-    .theme-knob {
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: if($is_light_theme, #fff, #f4f1e9);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        transform: translateX(if($is_light_theme, 0, 22px));
-        transition: transform 0.18s ease;
-
-        .fa-sun-o {
-            color: #b7791f;
-        }
-
-        .fa-moon-o {
-            color: $csat-cobalt-deep;
-        }
-
-        .fa-#{if($is_light_theme, "moon-o", "sun-o")} {
-            display: none;
-        }
-    }
+// Adapt Portal's drawer to the additional OJ account and language controls.
+#navigation #user-links {
+    gap: 5px;
+    .anon a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 8px; border-radius: 8px; font-size: 12px; }
+    .anon a:first-child { margin-right: 4px; }
+    .anon a:last-child { box-shadow: none; }
+    .anon a:last-child svg { color: white; }
+    > ul > li:focus-within > ul { display: block; }
+    > ul > li > a > span > span { display: none; }
 }
-
-#navicon {
-    display: none;
+@media (min-width: 1401px) and (max-width: 1550px) {
+    #nav-container { gap: 7px; padding-inline: 12px; }
+    #navigation .oj-brand { gap: 8px; .brand-caption { font-size: 11px; padding-left: 8px; } }
+    nav ul#nav-list > li > a { padding-inline: 6px; gap: 5px; }
 }
-
-// The full row — logo, six menu items, then five right-hand controls — needs
-// roughly 1150px to lay out at full size, and browser zoom shrinks the viewport
-// in CSS pixels just like a narrower window does. So it steps down twice before
-// the phone layout: tighten first, then fold the menu into the drawer.
-@media (max-width: 1200px) {
-    nav ul#nav-list > li {
-        > a, > button {
-            gap: 5px;
-            padding: 0 8px;
-            margin: 0 1px;
-        }
-    }
-
-    #user-links > ul > li > a > span {
-        padding: 4px;
-
-        // The greeting is by far the widest thing on the right; the avatar on
-        // its own still opens the same account menu.
-        > span {
-            display: none;
-        }
-
-        > img {
-            margin-right: 0;
-        }
-    }
-
-    // Logged out, these two buttons stand where the avatar does and are much
-    // wider, so the row is at its tightest for anonymous visitors.
-    #user-links .anon a {
-        padding: 8px 12px;
-
-        &:first-child {
-            margin-right: 6px;
-        }
-    }
-
-    #lang-switch .lang-opt {
-        width: 24px;
-    }
-
-    #theme-toggle {
-        width: 42px;
-        margin: 0 2px 0 4px;
-
-        .theme-knob {
-            transform: translateX(if($is_light_theme, 0, 16px));
-        }
-    }
-}
-
-// Below this the menu no longer fits next to the controls: hamburger + drawer.
-// The threshold is set by the logged-out row (the widest of the two), not the
-// logged-in one, so a visitor never sees the labels collide either.
-// The bar keeps its 58px desktop height here — only the phone tier shrinks it,
-// which is why #content's top margin still switches at 760px (base.scss).
-@media (max-width: 1100px) {
-    #navicon {
-        display: flex;
-        align-items: center;
-        color: $color_primary90;
-        font-size: 1.5em;
-        padding: 8px 12px;
-        white-space: nowrap;
-        transition-duration: 0.25s;
-
-        &.hover {
-            color: $csat-sky;
-            transition-duration: 0.25s;
-        }
-    }
-
+@media (max-width: 1400px) {
+    #navigation #navicon { display: grid; }
+    #navigation .oj-brand { margin-right: auto; }
+    #nav-container { min-height: 78px; }
     nav ul#nav-list {
         display: none;
-        padding: 8px;
-        margin: 0;
-        position: fixed;
-        top: 74px;
-        left: 12px;
-        bottom: auto;
-        width: 15em;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        width: auto;
+        padding: 12px;
+        box-sizing: border-box;
+        max-height: calc(100dvh - 126px);
+        overflow-y: auto;
         background: $color_pageBg;
-        border: 1px solid rgba($color_primary100, 0.07);
-        border-radius: 16px;
+        border: 1px solid rgba($color_primary100, 0.2);
+        border-radius: 8px;
         box-shadow: $shadow_pop;
-
-        &.show-list {
-            display: block;
-        }
-
-        li {
-            display: block;
-
-            a, button {
-                display: flex;
-                height: 40px;
-                margin: 2px 0;
-                border-radius: $widget_border_radius;
-
-                .nav-expand {
-                    display: block;
-                    margin-left: auto;
-                }
-            }
-
-            ul {
-                left: 100%;
-                top: 0;
-                border-radius: 14px;
-
-                // Submenus open sideways here, so the downward hover bridge
-                // would only cover the item above them.
-                &::before {
-                    display: none;
-                }
-            }
-
-            &.home-nav-element {
-                display: none;
-            }
-        }
+        &.show-list { display: block; }
+        > li > a { font-size: 15px; padding: 12px; }
+        .home-menu-item { display: block; }
+        .nav-account { margin: 10px 0 0; border-top: 1px solid rgba($color_primary100, 0.2); padding: 12px 0 0; }
+        > li > ul { position: static; box-shadow: none; }
     }
-
-    #user-links {
-        margin-left: auto;
+    #navigation #user-links {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+        .anon { margin-left: auto; }
+        > ul > li > ul { position: static; max-width: calc(100vw - 60px); }
     }
 }
-
-@media (max-width: 760px) {
-    nav {
-        top: 8px;
-        left: 8px;
-        right: 8px;
+@media (max-width: 600px) {
+    #navigation { top: 12px; left: 12px; right: 12px; }
+    #nav-container { min-height: 68px; padding: 8px; gap: 6px; }
+    #navigation .oj-brand {
+        img { width: 88px; height: 35px; }
+        .brand-caption { display: none; }
     }
-
-    #nav-container {
-        height: 48px;
-        border-radius: 16px;
-        padding: 0 6px;
-    }
-
-    // The bar is shorter here, so the drawer hangs higher.
-    nav ul#nav-list {
-        top: 62px;
-        left: 8px;
-    }
+    nav ul#nav-list { max-height: calc(100dvh - 106px); }
 }
-
-// Keyed to the drawer breakpoint above: once #nav-list is a click-toggled
-// drawer, its submenus open on .show-list, and this rule would fight that.
-@media not all and (max-width: 1100px) {
-    #nav-list {
-        li {
-            &.home-menu-item {
-                display: none;
-            }
-
-            &:not(:hover) > ul {
-                display: none !important;
-            }
-        }
-    }
-}
+@media print { #navigation { display: none; } }

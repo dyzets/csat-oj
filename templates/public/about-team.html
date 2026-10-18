@@ -1,0 +1,34 @@
+{# Tutor facts and assets from Portal TutorShowcase.tsx; update deliberately with source refreshes. #}
+{% set tutors = [
+    ('Trần Hải Đăng', 'haidang.webp', 1620, [
+        ('Giải Nhất HSGQG · Hạng 3 toàn quốc', '2025–2026'),
+        ('Giải Nhì & Giải Ba HSGQG', '2023–2025'),
+        ('Thủ khoa khóa 52', 'Chuyên Tin · THPT Chuyên Phan Bội Châu')]),
+    ('Ngô Tuấn Hiệp', 'tutor-tuan-hiep.webp', 1080, [
+        ('Giải Nhì HSGQG', '2025–2026'), ('Giải Nhất tỉnh Nghệ An', '2025–2026')]),
+    ('Trần Đăng Quang', 'tutor-dang-quang.webp', 1080, [
+        ('Giải Nhì HSGQG', '2024–2025 và 2025–2026')]),
+    ('Nguyễn Ngọc Bảo Toàn', 'tutor-bao-toan.webp', 1080, [
+        ('Giải Nhì HSGQG', '2025–2026'), ('Giải Ba HSGQG', '2024–2025')])
+] %}
+<section class="home-team oj-tutor-team section wrap" id="gia-su-csat" aria-labelledby="team-title">
+    <div class="team-heading">
+        <p class="eyebrow">Đội ngũ gia sư CSAT</p>
+        <h2 id="team-title">Gia sư chuyên Phan.<br><span class="muted">Cùng bạn học Tin.</span></h2>
+        <p>Cựu học sinh chuyên Tin Trường THPT Chuyên Phan Bội Châu cùng bạn phân tích bài toán, trao đổi chỗ chưa rõ và thử lại với một hướng tốt hơn.</p>
+    </div>
+    <div class="team-gallery">
+        {% for name, photo, height, awards in tutors %}
+        <article class="team-profile">
+            <figure>
+                <div class="team-poster"><img src="{{ static('csat-public/images/' + photo) }}" width="1080" height="{{ height }}" loading="lazy" alt="Gia sư {{ name }}"></div>
+                <figcaption>
+                    <span class="eyebrow">Gia sư CSAT</span>
+                    <h3>{{ name }}</h3>
+                    <ul>{% for title, year in awards %}<li><strong>{{ title }}</strong><span>{{ year }}</span></li>{% endfor %}</ul>
+                </figcaption>
+            </figure>
+        </article>
+        {% endfor %}
+    </div>
+</section>

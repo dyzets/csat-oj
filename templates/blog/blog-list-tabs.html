@@ -1,6 +1,13 @@
-{% extends "tabs-base.html" %}
-
-{% block tabs %}
-    {{ make_tab('home', 'fa-newspaper-o', newsfeed_link, _('Newsfeed')) }}
-    {{ make_tab('blog_list', 'fa-user', all_blogs_link, _('Blogs')) }}
-{% endblock %}
+<header class="blog-feed-header">
+    <h2>{{ content_title or title }}</h2>
+    <div class="blog-feed-switch" role="navigation" aria-label="{{ _('Blog') }}">
+        <ul>
+            <li><a href="{{ newsfeed_link }}"{% if not show_all_blogs %} aria-current="page"{% endif %}>
+                <i class="fa fa-newspaper-o" aria-hidden="true"></i>{{ _('Newsfeed') }}
+            </a></li>
+            <li><a href="{{ all_blogs_link }}"{% if show_all_blogs %} aria-current="page"{% endif %}>
+                <i class="fa fa-user" aria-hidden="true"></i>{{ _('Blogs') }}
+            </a></li>
+        </ul>
+    </div>
+</header>

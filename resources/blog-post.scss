@@ -421,7 +421,7 @@
 // TOC Container
 .blog-toc-sidebar-container {
     position: sticky;
-    top: 60px;
+    top: var(--navigation-clearance, 114px);
     flex-shrink: 0;
     width: 250px;
 

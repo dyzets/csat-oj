@@ -102,6 +102,9 @@ def paged_list_view(view, name):
 
 urlpatterns = [
     path('', blog.PostList.as_view(template_name='home.html', title=_('Home')), kwargs={'page': 1}, name='home'),
+    path('about/', TitledTemplateView.as_view(template_name='public/about.html', title='Giới thiệu CSAT'),
+         name='about'),
+    path('roadmap/', TitledTemplateView.as_view(template_name='roadmap.html', title='Road map'), name='roadmap'),
     path('500/', exception),
     path('admin/', admin.site.urls),
     path('i18n/', include('django.conf.urls.i18n')),

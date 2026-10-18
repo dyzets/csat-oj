@@ -464,7 +464,7 @@ a.close {
 
 .ws-closed {
     position: sticky;
-    top: 78px;
+    top: var(--navigation-clearance, 114px);
     background: $announcement_red;
     border-radius: $widget_border_radius;
     display: none;

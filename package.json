@@ -2,6 +2,7 @@
   "name": "@vnoi-admin/oj",
   "type": "module",
   "scripts": {
+    "build:styles": "node scripts/build-styles.mjs",
     "format": "prettier --write websocket",
     "format:check": "prettier --check websocket"
   },

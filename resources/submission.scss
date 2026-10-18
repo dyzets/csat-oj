@@ -2,7 +2,7 @@
 
 .info-float {
     position: sticky;
-    top: 86px;
+    top: var(--navigation-clearance, 114px);
     width: 20%;
 }
 

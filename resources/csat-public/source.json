@@ -1,0 +1,59 @@
+{
+  "repository": "CtyGiaDinhCSAT",
+  "revision": "84585bfd3aace23d91dfe81babdffc0940b798f1",
+  "files": [
+    "components/marketing/CodeIcon.tsx",
+    "components/marketing/EcosystemIcon.tsx",
+    "components/marketing/HomeExperience.tsx",
+    "components/marketing/HomeLearningWidgets.tsx",
+    "components/marketing/PublicMotion.tsx",
+    "components/marketing/TutorHeroMotion.tsx",
+    "components/marketing/TutorShowcase.tsx",
+    "components/marketing/WhyCSAT.tsx"
+  ],
+  "styles": [
+    "public-design.css",
+    "home-experience.css",
+    "why-csat.css",
+    "public-density.css"
+  ],
+  "images": [
+    "haidang.webp",
+    "light-bulb-small.webp",
+    "tutor-bao-toan.webp",
+    "tutor-dang-quang.webp",
+    "tutor-tuan-hiep.webp"
+  ],
+  "sections": [
+    "home-values",
+    "home-why",
+    "home-courses",
+    "home-parents",
+    "home-final"
+  ],
+  "checksums": {
+    "components/marketing/CodeIcon.tsx": "050b58368f8dc0d9f1c0d884bd79e2e94dd4afe335b7b02c28d219d1628831ed",
+    "components/marketing/EcosystemIcon.tsx": "a015a5cae9cdb9216de472835683b78031d870a57944501bd7652a77994d0caf",
+    "components/marketing/HomeExperience.tsx": "4ff6688ea030bb325cc781ff8dea370b93329e6832867b2a9dde8fead20bf02c",
+    "components/marketing/HomeLearningWidgets.tsx": "06b4b7b1e093604a8da579bab27594fd02d3f1dc03c14c9f32831d627c003b90",
+    "components/marketing/PublicMotion.tsx": "49eabea862421fc596371ce0f0ed3090bdb23c0bcc0cbe2b8e04ae2e78204267",
+    "components/marketing/TutorHeroMotion.tsx": "edbe68fd0ef742324f4463f49fe91727515c18ea3fdf04e6785da15c7a3302b1",
+    "components/marketing/TutorShowcase.tsx": "656468cb6acc65157c4304284ae2b3b048a26213f688ca2d0bc49469a86b2ef7",
+    "components/marketing/WhyCSAT.tsx": "7e6d8b6323135323669e1d4038a528cbb2d0a785cc890b7edef3357d878aaa99",
+    "components/marketing/public-design.css": "9be3bea9ea556ab117f939186b906521187fffa6d44424ee5338cce694b42c66",
+    "components/marketing/home-experience.css": "9bc38354ceae8e4fb553dea378ec7b50fe2098a6659af926dc7ceedeac586a7d",
+    "components/marketing/why-csat.css": "e127636746e6044aaf660abcfc0a50a82c3122f608ff8dbbad652b93bb3b4ad7",
+    "components/marketing/public-density.css": "0295924fc563a6ddf3a22b204a971cb3fc4da420dede3c4d28939cce0ed906a9",
+    "public/images/site/haidang.webp": "a505e7b26aadb3c65a8863901c62f67af49550862283fa5cc4b6f3108dc0c4b6",
+    "public/images/site/tutor-tuan-hiep.webp": "11151d350260a31b16bee56860e9e0a7978f5a24d11fba8babc6c0342a9b0221",
+    "public/images/site/tutor-dang-quang.webp": "17ceef8a42fefa7b44fb68d522f11c03c96be36300351013add1af59bf496cb6",
+    "public/images/site/tutor-bao-toan.webp": "9a99a48ddb1df6b860cd5e63fece4dd057eabf225a325290c81d33b9d9face25",
+    "public/images/site/light-bulb-small.webp": "2f2812d9b79057314fd3400e2ac2aceed1bac2eb3104df52e405b28a0bd15f78"
+  },
+  "adaptations": [
+    "Absolute Portal URLs",
+    "CSS image URLs relative to bundled styles",
+    "Parents CTA in ecosystem",
+    "OJ-owned hero, four-tutor team and footer; no lesson timeline"
+  ]
+}

@@ -232,33 +232,36 @@
     <noscript>
         <style>
             #content {
-                margin: 80px auto auto;
+                margin-top: 24px;
             }
-
-            #navigation {
-                top: 27px;
-            }
+            #navigation { position: relative; inset: auto; margin: 16px; }
+            #nav-container { flex-wrap: wrap; }
+            #navigation #navicon, #navigation #theme-toggle { display: none; }
+            #navigation #nav-list { display: flex; flex-wrap: wrap; position: static; max-height: none; width: 100%; flex-basis: 100%; }
         </style>
     </noscript>
 </head>
-<body data-theme="{{ SITE_THEME_NAME }}">
+<body data-theme="{{ SITE_THEME_NAME }}" class="{% block body_class %}{% endblock %}">
 <svg width="0" height="0" style="display: block">
     <defs>
         <clipPath id="rating-clip"><circle cx="8" cy="8" r="7"/></clipPath>
     </defs>
 </svg>
-<nav id="navigation" class="unselectable">
+{% from "public/nav-icon.html" import nav_icon %}
+<nav aria-label="Điều hướng chính" id="navigation" class="unselectable">
     <div id="nav-container">
-        <a id="navicon" href="javascript:void(0)"><i class="fa fa-bars"></i></a>
+        <a class="oj-brand" href="{{ url('home') }}" aria-label="CSATOJ — Trang chủ">
+            <img src="{{ static('icons/csatoj-logo-compact.svg') }}" alt="CSATOJ" width="106" height="41">
+            <span class="brand-caption">Kho đề thi<br>&amp; bài tập</span>
+        </a>
         <ul id="nav-list">
             {% if request.organization is not defined %}
-                <li class="home-nav-element"><a href="{{ url('home') }}">{% include "site-logo-fragment.html" %}</a></li>
-                <li class="home-nav-element"><span class="nav-divider"></span></li>
-                <li class="home-menu-item"><a href="{{ url('home') }}" class="nav-home">{{ _('Home') }}</a></li>
+                <li class="home-menu-item"><a href="{{ url('home') }}" class="nav-home">{{ nav_icon("home") }}{{ _('Home') }}</a></li>
                 {% for node in mptt_tree(nav_bar) recursive %}
+                    {% if node.path.rstrip('/') not in ('/about', 'https://' ~ site.domain ~ '/about', 'http://' ~ site.domain ~ '/about') %}
                     <li>
                         <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}">
-                            {{ _(node.label) }}
+                            {{ nav_icon(node.key) }}{{ _(node.label) }}
                             {% if not node.is_leaf_node() %}
                                 <div class="nav-expand">&gt;</div>
                             {% endif %}
@@ -267,26 +270,30 @@
                             {% if children %}<ul>{{ loop(children) }}</ul>{% endif %}
                         {% endwith %}
                     </li>
+                    {% else %}
+                        {% with children=node.get_children() %}{% if children %}{{ loop(children) }}{% endif %}{% endwith %}
+                    {% endif %}
+                {% endfor %}
+                <li><a href="{{ url('about') }}" class="nav-about{% if request.path == url('about') %} active{% endif %}"{% if request.path == url('about') %} aria-current="page"{% endif %}>{{ nav_icon('about') }}Giới thiệu</a></li>
+                {% for link in public_nav_links if link.key == 'roadmap' %}
+                    <li><a href="{{ link.path }}" class="nav-{{ link.key }}{% if request.path == link.path %} active{% endif %}"{% if request.path == link.path %} aria-current="page"{% endif %}>{{ nav_icon(link.key) }}{{ link.label }}</a></li>
                 {% endfor %}
             {% else %}
                 {% macro make_navbar_item(key, url, text) %}
                     <li>
-                        <a href="{{ url }}" class="nav-{{ key }}"><span>
+                        <a href="{{ url }}" class="nav-{{ key }}">{{ nav_icon(key) }}
                             {{ text }}
                         </a>
                     </li>
                 {% endmacro %}
                 {% set org = request.organization %}
-                <li class="home-nav-element"><a href="{{ url('organization_home', org.slug) }}">{% include "site-logo-fragment.html" %}</a></li>
-                <li class="home-nav-element"><span class="nav-divider"></span></li>
+                <li><a class="nav-home" href="{{ url('organization_home', org.slug) }}">{{ nav_icon('home') }}{{ org.name }}</a></li>
                 {{ make_navbar_item('problem-list', url('problem_list_organization', org.slug), _('PRoblems')) }}
                 {{ make_navbar_item('submission-list', url('submission_list_organization', org.slug), _('Submissions')) }}
                 {{ make_navbar_item('contest-list',  url('contest_list_organization', org.slug), _('Contests')) }}
                 {{ make_navbar_item('users',org.get_users_url(), _('Users')) }}
             {% endif %}
-        </ul>
-
-        <span id="user-links">
+            <li class="nav-account"><div id="user-links">
             {# Language and theme used to live in the settings gear popup; they are first-class nav controls now. #}
             {# One form per flag: common.js disables every submit button on submit, which would strip a
                button's own name/value from the POST — so the language goes in a hidden field. #}
@@ -322,11 +329,6 @@
                     </button>
                 </form>
             </div>
-            <button id="theme-toggle" type="button" role="switch"
-                    title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Dark mode') }}"
-                    aria-checked="{{ 'true' if SITE_THEME_NAME == 'dark' else 'false' }}">
-                <span class="theme-knob"><i class="fa fa-sun-o"></i><i class="fa fa-moon-o"></i></span>
-            </button>
             {% if request.user.is_superuser %}
                 <ul>
                     <li>
@@ -373,24 +375,24 @@
                 </ul>
                 <ul>
                     <li>
-                        <a href="{{ url('user_page') }}">
+                        <a href="{{ url('user_page') }}" aria-label="{{ _('My account') }}">
                             <span>
-                                <img src="{{ gravatar(request.user, 32) }}" height="24" width="24">{# -#}
+                                <img src="{{ gravatar(request.user, 32) }}" height="24" width="24" alt="">{# -#}
                                 <span>{{ _('Hello, %(username)s.', username=bold(request.user.first_name or request.profile.display_name)) }}</span>
                             </span>
                         </a>
                         <ul style="width: 150px; right: 0; left: auto;">
                             {% if request.user.is_staff or request.user.is_superuser %}
-                                <li><a href="{{ url('admin:index') }}">{{ _('Admin') }}</a></li>
+                                <li><a href="{{ url('admin:index') }}">{{ nav_icon('settings') }}{{ _('Admin') }}</a></li>
                             {% endif %}
-                            <li><a href="{{ url('user_edit_profile') }}">{{ _('Edit profile') }}</a></li>
+                            <li><a href="{{ url('user_edit_profile') }}">{{ nav_icon('user') }}{{ _('Edit profile') }}</a></li>
                             {% if request.user.is_impersonate %}
-                                <li><a href="{{ url('impersonate-stop') }}">{{ _('Stop impersonating') }}</a></li>
+                                <li><a href="{{ url('impersonate-stop') }}">{{ nav_icon('login') }}{{ _('Stop impersonating') }}</a></li>
                             {% else %}
                                 <li>
                                     <form action="{{ url('auth_logout') }}" method="POST">
                                         {% csrf_token %}
-                                        <button type="submit">{{ _('Log out') }}</button>
+                                        <button type="submit">{{ nav_icon('login') }}{{ _('Log out') }}</button>
                                     </form>
                                 </li>
                             {% endif %}
@@ -399,14 +401,19 @@
                 </ul>
             {% else %}
                 <span class="anon">
-                    <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}"><b>{{ _('Log in') }}</b></a>
+                    <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ nav_icon('login') }}<b>{{ _('Log in') }}</b></a>
                     {% if REGISTRATION_OPEN %}
                         &nbsp;{{ _('or') }}&nbsp;
-                        <a href="{{ url('registration_register') }}"><b>{{ _('Sign up') }}</b></a>
+                        <a href="{{ url('registration_register') }}">{{ nav_icon('register') }}<b>{{ _('Sign up') }}</b></a>
                     {% endif %}
                 </span>
             {% endif %}
-        </span>
+            </div></li>
+        </ul>
+        <button id="theme-toggle" type="button" role="switch" title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Dark mode') }}" aria-checked="{{ 'true' if SITE_THEME_NAME == 'dark' else 'false' }}">
+            {{ nav_icon('moon') }}{{ nav_icon('sun') }}
+        </button>
+        <button id="navicon" type="button" aria-label="Mở menu" aria-controls="nav-list" aria-expanded="false">{{ nav_icon('menu') }}</button>
     </div>
     <div id="nav-shadow"></div>
 </nav>
@@ -464,11 +471,10 @@
         {% endif %}
     </div>
 {% endif %}
-<div aria-hidden="true">
+<div class="csat-site-background" aria-hidden="true">
     <div class="csat-blob csat-blob--lime"></div>
     <div class="csat-blob csat-blob--mint"></div>
-    <img src="{{ static('icons/favicon-96x96.png') }}" alt="" class="csat-floater csat-floater-1">
-    <img src="{{ static('icons/favicon-96x96.png') }}" alt="" class="csat-floater csat-floater-2">
+    <img class="csat-watermark" src="{{ static('icons/csat-watermark.svg') }}" alt="" width="1103" height="344">
 </div>
 <div id="page-container">
     <noscript>
@@ -498,8 +504,15 @@
     {% endif %}
 
     {% block bodyend %}{% endblock %}
+    {% block contact_dock %}{% endblock %}
 
     <footer>
+        <div class="csat-footer-links" aria-label="Khám phá CSAT">
+            <a href="{{ url('about') }}">Giới thiệu</a>
+            <a href="{{ url('roadmap') }}">Road map</a>
+            <a href="https://portal.csatoj.vn/lo-trinh">Khóa học</a>
+            <a href="https://portal.csatoj.vn/">CSAT Portal</a>
+        </div>
         <span id="footer-content">
             <br>
             {{_('proudly powered by %(dmoj)s', dmoj=safe('<a style="color: #808080" href="https://dmoj.ca"><b>DMOJ</b></a>'))}} &amp;

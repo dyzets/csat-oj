@@ -2,7 +2,7 @@
 
 .magazine-layout {
     display: flex;
-    min-height: calc(100vh - 56px);
+    min-height: calc(100vh - var(--navigation-clearance, 114px));
     background: $color_blog_bg;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
     position: relative;
@@ -13,9 +13,9 @@
     background: $color_blog_sidebar_bg;
     border-right: 1px solid $color_blog_border;
     position: fixed;
-    top: 56px;
+    top: var(--navigation-clearance, 114px);
     left: 0;
-    height: calc(100vh - 56px);
+    height: calc(100vh - var(--navigation-clearance, 114px));
     overflow-y: auto;
     overflow-x: hidden;
     flex-shrink: 0;
@@ -190,7 +190,7 @@
     background: $color_blog_bg;
     border-bottom: 1px solid $color_blog_border;
     position: sticky;
-    top: 56px;
+    top: var(--navigation-clearance, 114px);
     z-index: 90;
     flex-wrap: wrap;
 

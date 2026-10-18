@@ -99,12 +99,12 @@ footer {
     color: $color_primary50;
     display: block;
     width: 100%;
-    position: absolute;
-    bottom: 0;
+    position: relative;
 }
 
 body {
     position: relative;
+    isolation: isolate;
     min-height: 100%;
     margin: 0 auto;
     max-width: 100%;
@@ -114,23 +114,6 @@ body {
     font-family: $ui-fonts;
     color: $color_primary100;
     height: 100%;
-}
-
-// giant outline wordmark floating behind the content, like the poster watermarks
-body::before {
-    content: 'C+SAT';
-    position: fixed;
-    top: 2vh;
-    left: -3vw;
-    font-family: $display-fonts;
-    font-weight: 900;
-    font-size: 17vw;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    color: transparent;
-    -webkit-text-stroke: 2px rgba($color_primary100, 0.05);
-    transform: rotate(-5deg);
-    pointer-events: none;
 }
 
 .unselectable {
@@ -180,8 +163,11 @@ hr {
     color: rgba(0, 0, 0, 0.2);
 }
 
+:root { --navigation-clearance: 114px; }
+@media (max-width: 760px) { :root { --navigation-clearance: 96px; } }
+
 #content {
-    margin: 92px auto auto;
+    margin: 114px auto auto;
 
     // Header
     // fluid: no cap, so zooming out keeps filling the viewport edge to edge
@@ -202,7 +188,8 @@ hr {
 
 footer {
     text-align: center;
-    height: 40px;
+    min-height: 40px;
+    padding-bottom: 16px;
     border-top: none;
     background: none;
     color: $color_primary50;
@@ -211,10 +198,7 @@ footer {
 html {
     position: relative;
     height: 100%;
-    // paper with a faint halftone speckle, like the CSAT posters
-    background-color: $color_primary5;
-    background-image: radial-gradient(rgba($color_primary100, 0.05) 1.2px, transparent 1.2px);
-    background-size: 15px 15px;
+    background-color: if($is_light_theme, #f8f7f2, #211e1b);
 
     @if $is_light_theme {
         color-scheme: light;
@@ -351,84 +335,87 @@ math {
 @media (max-width: 760px) {
     #content {
         width: auto;
-        margin-top: 68px;
+        margin-top: 96px;
         padding: 0 10px;
-    }
-
-    body::before {
-        font-size: 34vw;
     }
 }
 
-// poster-cover decoration: two discs bleeding off the top-right corner.
-// z-index -1 paints them over the paper texture of <html> but under every
-// block of content, so nothing has to reserve room for them.
-.csat-blob {
+// Shared Portal canvas. Keep decoration behind content and out of the print view.
+.csat-site-background {
     position: fixed;
+    inset: 0;
     z-index: -1;
-    border-radius: 50%;
     pointer-events: none;
+    overflow: hidden;
+    background-color: if($is_light_theme, #f8f7f2, #211e1b);
+    background-image: radial-gradient(
+        if($is_light_theme, rgba(25, 25, 23, 0.054), rgba(255, 255, 255, 0.0675)) 1.5px,
+        transparent 1.5px
+    );
+    background-size: 16.5px 16.5px;
+}
+
+.csat-blob {
+    position: absolute;
+    border-radius: 50%;
 }
 
 .csat-blob--lime {
-    top: -15vw;
+    top: -12vw;
     right: -13vw;
     width: 36vw;
     height: 36vw;
     background: $csat-lime;
-
-    @if not $is_light_theme {
-        opacity: 0.32; // full lime glares against the warm-grey surfaces
-    }
 }
 
 .csat-blob--mint {
-    top: 20vw;
+    top: 19vw;
     right: -6vw;
-    width: 15vw;
-    height: 15vw;
-    background: rgba($csat-teal, if($is_light_theme, 0.16, 0.3));
+    width: 16.5vw;
+    height: 16.5vw;
+    background: rgba($csat-teal, if($is_light_theme, 0.16, 0.25));
 }
 
-// floating brand marks at the page edges (hidden on narrow screens)
-.csat-floater {
-    position: fixed;
-    width: 52px;
-    height: 52px;
-    opacity: 0.5;
-    border-radius: 14px;
-    box-shadow: $shadow_card;
-    pointer-events: none;
+.csat-watermark {
+    position: absolute;
+    top: 2vh;
+    left: -3vw;
+    width: 66.5vw;
+    height: auto;
+    max-width: none;
+    opacity: if($is_light_theme, 0.0765, 0.162);
+    transform: rotate(-5deg);
 
-    &.csat-floater-1 {
-        left: 1.2vw;
-        top: 38vh;
-        transform: rotate(-8deg);
-    }
-
-    &.csat-floater-2 {
-        right: 1.1vw;
-        top: 64vh;
-        transform: rotate(7deg);
+    @if not $is_light_theme {
+        filter: invert(1);
     }
 }
 
-@media (max-width: 1250px) {
-    .csat-floater {
+// Reading a problem uses a plain surface while retaining the CSAT watermark.
+.csat-problem-statement .csat-site-background {
+    background-color: if($is_light_theme, #fff, #211e1b);
+    background-image: none;
+
+    .csat-blob {
         display: none;
     }
 }
 
-// On a phone the discs would sit right under the text instead of at the edge.
 @media (max-width: 760px) {
     .csat-blob--lime {
-        top: -22vw;
+        top: -19vw;
         right: -26vw;
         width: 52vw;
         height: 52vw;
     }
 
     .csat-blob--mint {
+        display: none;
+    }
+}
+
+@media print {
+    .csat-site-background {
         display: none;
     }
 }
