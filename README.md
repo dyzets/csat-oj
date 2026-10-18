@@ -4,6 +4,13 @@ As a fork of [DMOJ](https://github.com/DMOJ/online-judge), VNOJ serves as [VNOI]
 
 See it live at [oj.vnoi.info](https://oj.vnoi.info/)!
 
+CSAT-specific public UI, Portal sources and local verification are documented in
+[docs/PUBLIC_WEBSITE.md](docs/PUBLIC_WEBSITE.md). Component ownership and development
+rules: [docs/COMPONENTS.md](docs/COMPONENTS.md).
+Known issues and repair plan: [docs/REPAIR_PLAN.md](docs/REPAIR_PLAN.md).
+Git scope audit: [docs/GIT_SCOPE_AUDIT.md](docs/GIT_SCOPE_AUDIT.md).
+Read-only Portal API and production setup: [docs/PORTAL_API.md](docs/PORTAL_API.md).
+
 ## Features
 
 Check out its features [here](https://github.com/DMOJ/online-judge#features).
