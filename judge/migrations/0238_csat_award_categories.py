@@ -1,5 +1,5 @@
-from django.db import migrations, models
 import django.db.models.deletion
+from django.db import migrations, models
 
 TONE_CHOICES = [('gold', 'gold — first prize'), ('silver', 'silver — second prize'),
                 ('bronze', 'bronze — third prize'), ('cobalt', 'blue — consolation / qualifier'),

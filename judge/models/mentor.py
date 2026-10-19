@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from judge.models.award import TONE_GOLD, TONES, frame_tone_for
+from judge.models.award import TONES, TONE_GOLD, frame_tone_for
 
 __all__ = ['Mentor', 'MentorAchievement', 'MentorArticle']
 

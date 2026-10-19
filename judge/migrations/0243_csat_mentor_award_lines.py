@@ -2,8 +2,8 @@
 # like the student board's: each one points at an AwardCategory, which colours
 # it. The decorative `badges` chips under the portrait go with them.
 
-from django.db import migrations, models
 import django.db.models.deletion
+from django.db import migrations, models
 
 # What the three old icons stood for, as a category tone.
 ICON_TONES = {'trophy': 'gold', 'medal': 'bronze', 'badge': 'cobalt'}

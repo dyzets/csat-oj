@@ -92,7 +92,7 @@ class ExamsListView(TitleMixin, TemplateView):
             model.objects
             .filter(is_active=True)
             .order_by('sort_order', 'name')
-            .values_list('name', flat=True)
+            .values_list('name', flat=True),
         )
         if selected_value and selected_value not in values:
             values.append(selected_value)

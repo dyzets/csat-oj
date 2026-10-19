@@ -2,8 +2,8 @@
 # and onto each achievement, so one student can hold prizes of several kinds.
 # Order matters here — the new column is filled from the old ones BEFORE they go.
 
-from django.db import migrations, models
 import django.db.models.deletion
+from django.db import migrations, models
 
 
 def carry_categories_over(apps, schema_editor):

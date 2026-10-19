@@ -237,7 +237,7 @@ class Problem(models.Model):
     points = models.FloatField(verbose_name=_('points'),
                                help_text=_('Points awarded for problem completion, on the Codeforces difficulty '
                                            'scale: a whole number from 800 to 3500, divisible by 100. Points are '
-                                           'displayed with a \'p\' suffix if partial.'),
+                                           "displayed with a 'p' suffix if partial."),
                                validators=[problem_points_validator])
     partial = models.BooleanField(verbose_name=_('allows partial points'), default=False)
     allowed_languages = models.ManyToManyField(Language, verbose_name=_('allowed languages'),

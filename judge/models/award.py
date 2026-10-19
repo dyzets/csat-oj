@@ -45,7 +45,7 @@ class AwardCategory(models.Model):
                             help_text=_('The kind of prize, e.g. "Giải HSG quốc gia". Shown in the tally '
                                         'strip above the board with the number of achievements in it.'))
     tone = models.CharField(max_length=10, verbose_name=_('colour'), choices=TONES, default=TONE_GOLD,
-                            help_text=_('Colours this category\'s number in the tally strip above the board. '
+                            help_text=_("Colours this category's number in the tally strip above the board. "
                                         'The achievement lines are not affected — each one picks its own '
                                         'colour.'))
     order = models.PositiveIntegerField(default=0, db_index=True, verbose_name=_('order'))
@@ -100,13 +100,13 @@ class StudentAchievement(models.Model):
                                 on_delete=models.CASCADE)
     category = models.ForeignKey(AwardCategory, verbose_name=_('category'), related_name='achievements',
                                  on_delete=models.SET_NULL, null=True, blank=True,
-                                 help_text=_('Which prize this is. It adds one to that category\'s number in '
+                                 help_text=_("Which prize this is. It adds one to that category's number in "
                                              'the strip above the board; it does not set the colour.'))
     description = models.CharField(max_length=200, verbose_name=_('achievement'),
                                    help_text=_('One line, e.g. "Giải nhất HSG quốc gia môn Tin học 2025".'))
     tone = models.CharField(max_length=10, verbose_name=_('colour'), choices=TONES, default=TONE_GOLD,
                             help_text=_('The colour of this line, chosen per achievement — it does not have '
-                                        'to follow the category. The first line also colours the card\'s '
+                                        "to follow the category. The first line also colours the card's "
                                         'left edge.'))
     order = models.PositiveIntegerField(default=0, db_index=True, verbose_name=_('order'))
 

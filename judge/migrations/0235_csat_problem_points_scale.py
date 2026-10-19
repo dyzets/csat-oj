@@ -14,9 +14,9 @@ class Migration(migrations.Migration):
             model_name='problem',
             name='points',
             field=models.FloatField(
-                help_text="Points awarded for problem completion, on the Codeforces difficulty scale: a whole "
+                help_text='Points awarded for problem completion, on the Codeforces difficulty scale: a whole '
                           "number from 800 to 3500, divisible by 100. Points are displayed with a 'p' suffix "
-                          "if partial.",
+                          'if partial.',
                 validators=[judge.models.problem.problem_points_validator],
                 verbose_name='points',
             ),
