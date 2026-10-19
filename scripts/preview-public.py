@@ -44,10 +44,16 @@ class Nav(SimpleNamespace):
 URLS = {'home': '/', 'about': '/about/', 'roadmap': '/roadmap/', 'problem_list': '/problems/',
         'contest_list': '/contests/', 'exams_list': '/exams-list/', 'auth_login': '/accounts/login/',
         'registration_register': '/accounts/register/', 'set_language': '/i18n/setlang/',
-        'set_theme': '/accounts/theme/', 'blog_modern_list': '/blogs/'}
+        'set_theme': '/accounts/theme/', 'blog_modern_list': '/blogs/', 'admin:index': '/admin/',
+        'user_page': '/user', 'user_edit_profile': '/edit/profile/', 'auth_logout': '/accounts/logout/',
+        'misc_config': '/config/', 'notification_ajax': '/notifications/ajax/'}
 
 
 def url(name, *args):
+    if name == 'organization_home':
+        return '/organization/' + args[0] + '/'
+    if name.endswith('_organization'):
+        return '/organization/' + args[0] + '/' + name.removesuffix('_list_organization') + 's/'
     return URLS.get(name, '/' + name.replace('_', '-') + '/')
 
 
@@ -69,20 +75,28 @@ env.globals.update(url=url, static=lambda path: '/static/' + path, mptt_tree=lam
                    inlinei18n=lambda language: Markup(
                        'window.gettext=s=>s;window.pgettext=(c,s)=>s;window.ngettext=(s,p,n)=>n===1?s:p;'),
                    _=translate, safe=Markup, render_django=lambda value, **kwargs: Markup(value),
-                   relative_time=lambda value, **kwargs: str(value))
+                   relative_time=lambda value, **kwargs: str(value),
+                   gravatar=lambda user, size: '/static/icons/favicon-32x32.png')
 
 
-def render(path, show_all_blogs=False):
+def render(path, show_all_blogs=False, role='guest', organization=False):
     routes = {'/': ('home.html', 'Trang chủ'), '/about/': ('public/about.html', 'Giới thiệu CSAT'),
               '/roadmap/': ('roadmap.html', 'Road map'),
-              '/problem/preview': ('problem/problem.html', 'Tổng hai số — dữ liệu xem trước')}
+              '/problem/preview': ('problem/problem.html', 'Tổng hai số — dữ liệu xem trước'),
+              '/organization/preview/problems/': ('base.html', 'Bài tập tổ chức — dữ liệu xem trước')}
     if path not in routes:
         raise FileNotFoundError(path)
     template, title = routes[path]
-    request = SimpleNamespace(user=SimpleNamespace(is_authenticated=False, is_superuser=False, is_impersonate=False),
+    request = SimpleNamespace(user=SimpleNamespace(is_authenticated=role != 'guest', is_superuser=role == 'admin',
+                                                   is_staff=role in ('staff', 'admin'), is_impersonate=False,
+                                                   first_name='', username='preview', id=1, email=''),
                               path=path, in_contest=False, resolver_match=SimpleNamespace(view_name=template),
                               get_full_path=lambda: path,
                               build_absolute_uri=lambda *args: 'http://localhost:8767' + path)
+    request.profile = SimpleNamespace(display_name='Học sinh CSAT')
+    if organization:
+        request.organization = SimpleNamespace(slug='preview', name='Câu lạc bộ Lập trình thi đấu CSAT',
+                                               get_users_url=lambda: '/organization/preview/users/')
     navigation = [Nav(path='/problems/', label='Bài tập', key='problems'),
                   Nav(path='/contests/', label='Kỳ thi', key='contest'),
                   Nav(path='/exams-list/', label='Thư viện đề', key='exams'),
@@ -96,7 +110,7 @@ def render(path, show_all_blogs=False):
                    DARK_STYLE_CSS='dark/style.css', STYLE_VERSION='preview', INLINE_JQUERY=True,
                    INLINE_FONTAWESOME=True, site=SimpleNamespace(domain='localhost:8767'), DMOJ_SCHEME='http',
                    misc_config={}, nav_bar=navigation, nav_tab=[], public_nav_links=extra, REGISTRATION_OPEN=True,
-                   LOGIN_RETURN_PATH=path, posts=[], comments=[], new_problems=[],
+                   LOGIN_RETURN_PATH=path, posts=[], comments=[], new_problems=[], UNREAD_NOTIFICATION_COUNT=1,
                    page_obj=SimpleNamespace(has_other_pages=lambda: False))
     if path == '/':
         context.update(newsfeed_link='/?show_all_blogs=false', all_blogs_link='/?show_all_blogs=true',
@@ -130,8 +144,11 @@ class Handler(BaseHTTPRequestHandler):
                 if resource.suffix == '.js':
                     mime = 'text/javascript'
             else:
-                show_all = parse_qs(urlsplit(self.path).query).get('show_all_blogs') == ['true']
-                data, mime = render(path, show_all), 'text/html; charset=utf-8'
+                query = parse_qs(urlsplit(self.path).query)
+                show_all = query.get('show_all_blogs') == ['true']
+                role = query.get('role', ['guest'])[0]
+                data = render(path, show_all, role, path.startswith('/organization/'))
+                mime = 'text/html; charset=utf-8'
             self.send_response(200)
             self.send_header('Content-Type', mime)
             self.send_header('Content-Length', str(len(data)))

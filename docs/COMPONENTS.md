@@ -8,6 +8,8 @@
 | Component | Nguồn sở hữu | Hợp đồng |
 |---|---|---|
 | Shell/menu | `templates/base.html`, `resources/navbar.scss`, `resources/common.js` | Menu OJ, tài khoản, theme, cờ ngôn ngữ; không có Hệ sinh thái; giữ menu tổ chức và quyền hiện có |
+| Tài khoản/thông báo | `templates/base.html`, `resources/notification.{js,scss}` | Tài khoản dùng `details/summary`, Escape trả focus; logout POST/CSRF; thông báo giữ API cũ, panel sáng/tối và mobile |
+| Admin panel | `templates/admin/`, Django/WPAdmin | Giao diện quản trị độc lập, chưa áp dụng menu công khai; link Admin trên menu OJ vẫn theo quyền staff/superuser |
 | Icon | `templates/public/nav-icon.html` | SVG dùng chung, icon trang trí `aria-hidden`; nút chỉ có icon phải có tên truy cập |
 | Background | `resources/base.scss`, `resources/icons/csat-watermark.svg` | Giữ asset Portal; class trang đề bài điều khiển nền sạch; ẩn trang trí khi in |
 | Hero | `templates/public/oj-hero.html`, `resources/csat-home.scss` | Dùng chung Trang chủ/About; nội dung khác nhau qua `about_hero` |
@@ -32,6 +34,7 @@
 - Build: `npm ci`, `npm run build:styles` (tương đương `node scripts/build-styles.mjs`). Kiểm `git diff --check`.
 - Preview: Jinja2 + MarkupSafe; `python -B scripts/preview-public.py --port 8767`. Nếu cài vào `.review/python`, đặt `PYTHONPATH` đến thư mục đó.
 - UI: đặt `BASE_URL=http://127.0.0.1:8767`, `PLAYWRIGHT_MODULE` tới Playwright có sẵn; chạy `node scripts/test-public-ui.mjs`. Test dùng Edge và dữ liệu mẫu, gồm route `/problem/preview` chỉ có trong fixture.
+- Menu: `node scripts/test-account-menu.mjs` dùng fixture khách/user/staff/admin, trang chung/tổ chức, 375/812/1440px và sáng/tối; kiểm nhánh hiển thị, không thay cho kiểm quyền Django.
 - Road map: chạy `node scripts/test-roadmap.mjs` khi đụng shell/map. Xem ảnh trong `.review/ui` và thư mục ảnh Road map.
 - Workflow chuẩn: `.github/workflows/build.yml` — Python 3.12, flake8, MySQL 8 + Django tests; Node 20 build styles.
 - Trước phát hành: CI đạt, kiểm dữ liệu/quyền trên staging, build/collectstatic và làm mới static cache theo môi trường. Báo rõ phần chưa kiểm; không đồng nhất preview với production.

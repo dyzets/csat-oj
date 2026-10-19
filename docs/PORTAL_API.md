@@ -81,6 +81,7 @@ bàn giao, chưa thêm các biến hay adapter vào repo/deployment Portal.
    hoặc xoay key ở hai server khi cần; không migration/rollback dữ liệu.
 
 Đã chạy local: 11 test lớp HTTP/quyền với Django 4.2.30 (`scripts/test-portal-access.py`),
-flake8 và diff check. 7 test truy vấn DB trong `judge/tests/test_portal_metrics.py`
-đã viết nhưng chưa chạy; chưa có môi trường MySQL/application dependencies đầy đủ.
-Không xác nhận sẵn sàng phát hành chỉ từ 11 test này.
+flake8 và diff check. GitHub Actions của `16949816` đã chạy thành công job unit
+Python 3.12/MySQL 8 (`manage.py test judge urlshortener`), gồm tests API trong `judge/tests/`.
+Local vẫn chưa có MySQL đầy đủ. Mapping/quyền phía Portal, cấu hình production
+và số liệu đối chứng vẫn chưa nghiệm thu; API chưa được bật.

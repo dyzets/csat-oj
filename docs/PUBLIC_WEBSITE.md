@@ -31,13 +31,13 @@ Quy ước triển khai: [COMPONENTS.md](COMPONENTS.md).
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Giao diện | Đã triển khai local: menu, hero, About, nền, contact, Road map; lượt này chuyển Hệ sinh thái vào About và sửa header bảng tin |
+| Giao diện | Menu công khai/tài khoản/tổ chức dùng chung shell; bổ sung icon cài đặt/báo lỗi/thông báo, dropdown tài khoản và active tổ chức. `/admin/` vẫn là Django/WPAdmin riêng |
 | Kiểm tra frontend | Build sáng/tối và kiểm thử bằng fixture Jinja; phạm vi gồm responsive, theme, bàn phím, liên kết, blog và Road map |
-| Django/DB/auth | Chưa chạy đầy đủ với MySQL và dữ liệu thật; fixture không xác nhận quyền truy cập, lưu session hoặc truy vấn production |
-| Triển khai | Chưa push/deploy trong đợt giao diện này; cần CI và kiểm staging trước phát hành |
-| Lỗi tổ chức | Có thay đổi/test local từ lượt trước; chưa xác nhận bằng DB; giữ cổng quyền `judge.add_organization` |
+| Django/DB/auth | GitHub Actions của `16949816`: job unit Python 3.12/MySQL 8 đạt; chưa nghiệm thu dữ liệu/quyền production |
+| Triển khai | `16949816` đã có trên origin/master; bản sửa tiếp xử lý 16 lỗi lint và đồng bộ menu. Push không tự chứng minh website đã deploy |
+| Lỗi tổ chức | Bản sửa nằm trong `e9d402b0`; CI unit đạt; giữ cổng quyền `judge.add_organization`, cần kiểm tài khoản thật sau deploy |
 | Lỗi ngày tháng | Người dùng xác nhận đã sửa; đóng điều tra, chưa kiểm độc lập production. Xem [DATE_DEBUG_BACKLOG.md](DATE_DEBUG_BACKLOG.md) |
-| API Portal | Đã chuẩn bị local, 11 test HTTP/quyền đạt; test DB và mapping/quyền phía Portal chưa nghiệm thu, chưa bật production. Xem [PORTAL_API.md](PORTAL_API.md) |
+| API Portal | 11 test HTTP/quyền local đạt, CI unit đạt; mapping/quyền phía Portal và số liệu thật chưa nghiệm thu, chưa bật production. Xem [PORTAL_API.md](PORTAL_API.md) |
 
 Không coi build/ảnh preview là bằng chứng lỗi nghiệp vụ đã được sửa.
 Thứ tự sửa, nghiệm thu và phát hành: [REPAIR_PLAN.md](REPAIR_PLAN.md).

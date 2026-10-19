@@ -4,7 +4,8 @@
     // Override the global nav hover-dropdown — panel is click-toggled instead
     & > li:hover > ul,
     & > li:active > ul,
-    & > li:focus > ul {
+    & > li:focus > ul,
+    & > li > ul {
         display: none !important;
     }
 
@@ -41,6 +42,9 @@
     }
 
     .notification-panel {
+        width: 340px;
+        max-width: calc(100vw - 60px);
+        box-sizing: border-box;
         max-height: 70vh;
         overflow-y: auto;
 
@@ -49,11 +53,11 @@
             align-items: center;
             justify-content: space-between;
             padding: 8px 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 1px solid rgba($color_primary100, 0.15);
             white-space: nowrap;
 
             .notification-panel-title {
-                color: #fff;
+                color: $color_primary90;
                 font-weight: bold;
             }
 
@@ -61,7 +65,7 @@
                 padding: 0 !important;
                 border: none !important;
                 font-size: 0.75em;
-                color: #4db7fe;
+                color: $color_link75;
 
                 &:hover {
                     background: none;
@@ -77,7 +81,7 @@
                 padding: 8px 12px !important;
                 border-left: 4px solid transparent !important;
                 white-space: normal !important;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                border-bottom: 1px solid rgba($color_primary100, 0.08);
 
                 &.unread {
                     border-left-color: $highlight_blue !important;
@@ -90,7 +94,7 @@
                 }
 
                 .notification-item-body {
-                    color: #ccc;
+                    color: $color_primary75;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     display: -webkit-box;
@@ -99,7 +103,7 @@
                 }
 
                 .notification-item-time {
-                    color: #999;
+                    color: $color_primary75;
                     font-size: 0.75em;
                     margin-top: 2px;
                 }
@@ -107,7 +111,7 @@
 
             .notification-empty {
                 padding: 16px 12px;
-                color: #999;
+                color: $color_primary75;
                 text-align: center;
 
                 &.hidden {

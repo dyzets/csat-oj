@@ -92,20 +92,32 @@ $(function () {
     }
 
     var $li = $nav.children('li');
+    var $bell = $nav.find('.notification-bell');
 
-    $nav.find('.notification-bell').on('click', function (e) {
+    function closePanel() {
+        $li.removeClass('open');
+        $bell.attr('aria-expanded', 'false');
+    }
+
+    $bell.on('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
         if ($li.hasClass('open')) {
-            $li.removeClass('open');
+            closePanel();
         } else {
             $li.addClass('open');
+            $bell.attr('aria-expanded', 'true');
             loadPanel();
         }
     });
 
-    $(document).on('click.notificationPanel', function () {
-        $li.removeClass('open');
+    $(document).on('click.notificationPanel', closePanel);
+    $nav.on('keydown', function (e) {
+        if (e.key === 'Escape' && $li.hasClass('open')) {
+            e.stopPropagation();
+            closePanel();
+            $bell.trigger('focus');
+        }
     });
 
     $nav.find('.notification-panel').on('click', function (e) {

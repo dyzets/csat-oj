@@ -163,9 +163,15 @@ $(function () {
     $('html').click(function () {
         $nav_list.removeClass('show-list');
         $('#navicon').attr('aria-expanded', 'false').removeClass('hover');
+        $('.nav-account-menu').prop('open', false);
     });
 
     $nav_list.on('keydown', function (event) {
+        if (event.key === 'Escape' && $('.nav-account-menu[open]').length) {
+            $('.nav-account-menu').prop('open', false).children('summary').trigger('focus');
+            event.stopPropagation();
+            return;
+        }
         if (event.key === 'Escape' && $nav_list.hasClass('show-list')) {
             $nav_list.removeClass('show-list');
             $('#navicon').attr('aria-expanded', 'false').removeClass('hover').trigger('focus');
