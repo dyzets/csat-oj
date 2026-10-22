@@ -54,11 +54,60 @@
 }
 @media (max-width: 600px) { .csat-ecosystem__links li { flex-basis: 100%; } }
 
+.csat-feed-art {
+    --art-lime: #{$csat-lime};
+    --art-ink: #{$csat-ink};
+    --art-paper: #{$color_pageBg};
+    position: absolute;
+    inset: 0 0 -3rem;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+    color: var(--oj-accent);
+    opacity: 0.28;
+    --art-size: clamp(7rem, 14vw, 14rem);
+
+    &__orbit {
+        position: absolute;
+        top: 20%;
+        left: 4%;
+        width: 48%;
+        height: clamp(16rem, 36vw, 32rem);
+        border: 2px dashed currentColor;
+        border-radius: 50%;
+        opacity: 0.4;
+        transform: rotate(-14deg);
+    }
+    &__icon { position: absolute; width: var(--art-size); height: var(--art-size); }
+    &__icon--spark { top: 3%; left: 24%; color: var(--oj-orange); transform: rotate(12deg); }
+    &__icon--code { top: 26%; left: -2%; transform: rotate(-14deg); }
+    &__icon--trophy { top: 48%; left: -3%; transform: rotate(-18deg); }
+    &__icon--graph { top: 37%; left: 30%; }
+    &__icon--bolt { top: 70%; left: 28%; color: var(--oj-orange); transform: rotate(10deg); }
+    &__icon--terminal { top: 64%; right: -3%; transform: rotate(12deg); }
+    &__icon--check { bottom: 0; left: 5%; transform: rotate(-12deg); }
+    &__icon--arrow { bottom: 0; right: 22%; color: var(--oj-orange); transform: rotate(-12deg); }
+}
+@media (max-width: 900px) {
+    .csat-feed-art {
+        --art-size: clamp(5.5rem, 20vw, 10rem);
+        &__orbit { width: 85%; height: 18rem; left: 5%; transform: none; }
+        &__icon--spark { top: 3rem; left: auto; right: 0; }
+        &__icon--code { top: 25%; }
+        &__icon--graph { top: 40%; left: auto; right: -3%; }
+        &__icon--trophy { top: 76%; }
+        &__icon--bolt { top: 86%; left: auto; right: 0; }
+        &__icon--check { bottom: 1%; }
+    }
+}
+@media print { .csat-feed-art { display: none; } }
+
 // ===== CSAT landing (homepage) =====
 // Poster language from CSAT brand media: bordered paper boxes, hard offset
 // shadows, lime tag chips, solid color stat tiles, chunky uppercase display.
 
 // Shared OJ hero, also used by the public About page.
+:is(.csat-home-page, .csat-about-page) #content-body { padding-top: 0; }
 .csat-oj-hero {
     --oj-ink: #{$color_primary100};
     --oj-paper: #{if($is_light_theme, #f8f7f2, #211e1b)};
@@ -66,19 +115,31 @@
     --oj-accent: #{if($is_light_theme, $csat-cobalt, #a9bbff)};
     --oj-orange: #ee683e;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 4vw, 4.5rem);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
     width: 100%;
     max-width: 1408px;
     box-sizing: border-box;
-    margin: 0 auto 2.8rem;
-    padding: clamp(2.5rem, 5vw, 5rem) 0 3rem;
+    margin: 0 auto 1.5rem;
+    padding: 0.5rem 0 0;
+    align-items: start;
     font-family: $ui-fonts;
     color: var(--oj-ink);
 
     // About's full-width shell has no content gutter; match the Portal sections.
-    &--about { width: calc(100% - 32px); }
+    &--about {
+        width: calc(100% - 32px);
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 1.5rem;
+        .csat-oj-hero__copy h1 { font-size: clamp(2.25rem, 4.1vw, 4.5rem); }
+        .csat-oj-hero__art { padding-top: 1rem; padding-bottom: 2.5rem; }
+    }
+    h1.csat-oj-hero__headline {
+        font-size: clamp(2.5rem, 4vw, 4rem);
+        line-height: 1.08;
+        span { display: block; color: inherit; }
+        span:nth-child(n+3) { color: var(--oj-accent); }
+    }
 
     &__copy { min-width: 0; }
 
@@ -87,7 +148,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 0.7rem;
-        margin: 0 0 1.5rem;
+        margin: 0 0 1rem;
         font-size: 0.8rem;
         font-weight: 800;
         letter-spacing: 0.09em;
@@ -120,13 +181,19 @@
 
     &__description {
         max-width: 39rem;
-        margin: 0 0 1.8rem;
-        font-size: 1.15rem;
-        line-height: 1.7;
+        margin: 0 0 1.25rem;
+        font-size: 1.05rem;
+        line-height: 1.6;
         color: $color_primary75;
     }
 
     &__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+    &__actions--home {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        .csat-oj-hero__button--learn { grid-column: 1 / -1; }
+    }
 
     a.csat-oj-hero__button {
         display: inline-flex;
@@ -148,6 +215,7 @@
         transition: transform 150ms ease, box-shadow 150ms ease;
 
         &--primary { background: $csat-cobalt; color: #fff; border-color: $csat-ink; }
+        &--learn { background: $csat-lime; color: $csat-ink; border-color: $csat-ink; }
         &:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 $shadow_hard; }
         &:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 $shadow_hard; }
         &:focus-visible { outline: 3px solid var(--oj-accent); outline-offset: 5px; }
@@ -272,11 +340,15 @@
     .csat-oj-hero {
         grid-template-columns: 1fr;
         gap: 2rem;
-        padding-top: 2rem;
+        padding-top: 0.5rem;
         &__copy { max-width: 48rem; }
         h1 { font-size: clamp(2.7rem, 7.3vw, 4.75rem); }
         &__code { font-size: clamp(0.7rem, 2.3vw, 0.95rem); }
     }
+}
+
+@media (max-width: 520px), (min-width: 901px) and (max-width: 1200px) {
+    .csat-oj-hero__actions--home { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 420px) {

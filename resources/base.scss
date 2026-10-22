@@ -391,14 +391,11 @@ math {
     }
 }
 
-// Reading a problem uses a plain surface while retaining the CSAT watermark.
-.csat-problem-statement .csat-site-background {
+// Problem pages retain the white canvas, watermark and right-hand Portal orbs.
+:is(.csat-problem-statement, .csat-problem-list) .csat-site-background {
     background-color: if($is_light_theme, #fff, #211e1b);
     background-image: none;
 
-    .csat-blob {
-        display: none;
-    }
 }
 
 @media (max-width: 760px) {

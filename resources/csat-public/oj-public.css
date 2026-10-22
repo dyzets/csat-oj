@@ -3,6 +3,8 @@ body.csat-about-page #content { max-width: none; width: 100%; padding: 0; }
 body.csat-about-page #content-body { margin: 0; }
 body.csat-about-page #page-container { padding-bottom: 0; }
 .csat-public { background: transparent; isolation: auto; }
+.csat-public .home-overview { --section-space-scale: .5; }
+.csat-public .home-overview > .home-values { padding-top: 24px; }
 .csat-public .values-bulb img { opacity: 1; transform: none; }
 .csat-public .values-bulb::before { opacity: 0; }
 .csat-public .public-reveal { opacity: 1; }

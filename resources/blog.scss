@@ -51,6 +51,79 @@
     #blog-container .blog-feed-switch { width: 100%; li { flex: 1; } }
 }
 
+// Homepage: long feed on the right, community widgets immediately below the copy.
+.csat-home-page {
+    .csat-oj-hero {
+        position: relative;
+        isolation: isolate;
+        max-width: 1408px;
+        grid-template-areas: "copy feed" "updates feed";
+        grid-template-rows: auto 1fr;
+        row-gap: 1.5rem;
+    }
+    .csat-oj-hero__copy { grid-area: copy; }
+    .csat-oj-hero__feed-stage {
+        grid-area: feed;
+        position: relative;
+        isolation: isolate;
+        min-width: 0;
+        align-self: stretch;
+        padding: 1.5rem 1.5rem 2rem;
+        box-sizing: border-box;
+    }
+    #blog-container.csat-oj-hero__feed {
+        position: relative;
+        display: block;
+        min-width: 0;
+        min-height: 64rem;
+        height: 100%;
+        box-sizing: border-box;
+        border: 3px solid $color_primary100;
+        border-radius: 5px;
+        background: $color_pageBg;
+        box-shadow: 6px 6px 0 $shadow_hard;
+        overflow-wrap: anywhere;
+        > .blog-content {
+            display: block !important;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .blog-feed-header { gap: 0.5rem; }
+        .blog-feed-header h2 { font-size: 1.3rem; }
+        .blog-content .post .title { font-size: 1.35rem; line-height: 1.4; }
+        .blog-content .post > div:first-child > div:last-child { min-width: 0; }
+        .blog-content .meta { margin-bottom: 0; }
+        .post + .post { padding-top: 1.5rem; }
+        .blog-body img { max-width: 100%; height: auto; }
+        #blog-search-form {
+            flex-wrap: wrap;
+            height: auto !important;
+            input { min-width: 0; flex: 1 1 10rem !important; }
+        }
+    }
+    .csat-home-updates {
+        grid-area: updates;
+        min-width: 0;
+        margin: 0;
+        .blog-sidebar {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1rem;
+            align-items: start;
+        }
+        .blog-sidebox { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    }
+}
+@media (max-width: 900px) {
+    .csat-home-page {
+        .csat-oj-hero { grid-template-areas: "copy" "feed" "updates"; grid-template-rows: auto; }
+        #blog-container.csat-oj-hero__feed { min-height: 0; height: auto; }
+        .csat-oj-hero__feed-stage { padding: 1.25rem 0.75rem 1.5rem; }
+    }
+}
+
 .blog-content {
     padding-right: 0em;
     flex: 73.5%;

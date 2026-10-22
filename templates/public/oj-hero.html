@@ -1,18 +1,21 @@
 <section class="csat-oj-hero{% if about_hero|default(false) %} csat-oj-hero--about{% endif %}" aria-labelledby="oj-hero-title">
+    {% if not about_hero|default(false) %}{% include "public/feed-art.html" %}{% endif %}
     <div class="csat-oj-hero__copy">
         <p class="csat-oj-hero__eyebrow"><span aria-hidden="true">C+SAT</span> / ONLINE JUDGE</p>
         {% if about_hero|default(false) %}
-            <h1 id="oj-hero-title">CSAT <span>Online Judge.</span></h1>
-            <p class="csat-oj-hero__description">Nền tảng luyện lập trình thi đấu và phát triển tư duy thuật toán của CSAT.
-                Từ phân tích đề, xây dựng lời giải đến kiểm chứng bằng hệ thống chấm tự động —
-                hiểu vì sao đúng, tìm cách làm tốt hơn.</p>
+            <h1 id="oj-hero-title">CSAT<span>Online Judge.</span></h1>
+            <p class="csat-oj-hero__description">Không gian luyện lập trình thi đấu và tư duy thuật toán của CSAT.
+                Từ ý tưởng đến lời giải được kiểm chứng — luyện đều, hiểu sâu, tiến bộ qua từng bài toán.</p>
         {% else %}
-            <h1 id="oj-hero-title">Lập trình thi đấu.<span>Tư duy thuật toán.</span></h1>
-            <p class="csat-oj-hero__description">Rèn tư duy qua từng bài toán: phân tích, tìm quy luật, lựa chọn thuật toán
-                và kiểm chứng lời giải. Luyện từ nền tảng đến chuyên sâu với kho đề thi,
-                bài tập và hệ thống chấm tự động CSATOJ.</p>
+            <h1 id="oj-hero-title" class="csat-oj-hero__headline"><span>Lập trình</span> <span>thi đấu.</span> <span>Tư duy</span> <span>thuật toán.</span></h1>
         {% endif %}
-        <div class="csat-oj-hero__actions">
+        <div class="csat-oj-hero__actions{% if not about_hero|default(false) %} csat-oj-hero__actions--home{% endif %}">
+            {% if not about_hero|default(false) %}
+                <a class="csat-oj-hero__button csat-oj-hero__button--learn" href="{{ url('about') }}">
+                    Tìm hiểu về CSATOJ
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg>
+                </a>
+            {% endif %}
             <a class="csat-oj-hero__button csat-oj-hero__button--primary" href="{{ url('problem_list') }}">
                 Luyện bài ngay
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
@@ -26,6 +29,15 @@
             <p class="csat-oj-hero__account">Bắt đầu hành trình tự luyện? <a href="{{ url('registration_register') }}">Tạo tài khoản</a></p>
         {% endif %}
     </div>
+    {% if not about_hero|default(false) %}
+    <div class="csat-home-updates">{% include "blog/sidebar.html" %}</div>
+    <div class="csat-oj-hero__feed-stage">
+    <div id="blog-container" class="csat-oj-hero__feed">
+        <div class="csat-oj-hero__editor-bar"><span class="csat-oj-hero__editor-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>BLOG &amp; THÔNG BÁO</span><span>CSATOJ</span></div>
+        {% include "blog/feed.html" %}
+    </div>
+    </div>
+    {% else %}
     <div class="csat-oj-hero__art" aria-hidden="true">
         <span class="csat-oj-hero__orbit"></span>
         <svg class="csat-oj-hero__spark" viewBox="0 0 80 80" fill="none"><path d="M40 3v74M3 40h74M14 14l52 52M14 66l52-52" stroke="currentColor" stroke-width="8"/></svg>
@@ -45,5 +57,6 @@
         <div class="csat-oj-hero__verdict"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg><span><small>KẾT QUẢ CHẤM</small><strong>Accepted</strong></span><span class="csat-oj-hero__verdict-code">AC</span></div>
         <span class="csat-oj-hero__art-note">LUYỆN TẬP. THỬ LẠI. TIẾN BỘ.</span>
     </div>
+    {% endif %}
     {% if about_hero|default(false) %}{% include "public/ecosystem.html" %}{% endif %}
 </section>

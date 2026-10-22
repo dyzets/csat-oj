@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE
     ? pathToFileURL(path.resolve(process.env.PLAYWRIGHT_MODULE)).href : 'playwright');
 const origin = process.env.BASE_URL || 'http://127.0.0.1:8767';
-const browser = await chromium.launch({ channel: 'msedge' });
+const channel = process.env.BROWSER_CHANNEL || 'msedge';
+const browser = await chromium.launch(channel === 'chromium' ? {} : { channel });
 await mkdir('.review/ui', { recursive: true });
 try {
     for (const role of ['guest', 'user', 'staff', 'admin']) {

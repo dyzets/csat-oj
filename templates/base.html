@@ -258,7 +258,7 @@
             {% if request.organization is not defined %}
                 <li class="home-menu-item"><a href="{{ url('home') }}" class="nav-home">{{ nav_icon("home") }}{{ _('Home') }}</a></li>
                 {% for node in mptt_tree(nav_bar) recursive %}
-                    {% if node.path.rstrip('/') not in ('/about', 'https://' ~ site.domain ~ '/about', 'http://' ~ site.domain ~ '/about') %}
+                    {% if node.path.rstrip('/') not in ('/about', '/status', 'https://' ~ site.domain ~ '/about', 'http://' ~ site.domain ~ '/about', 'https://' ~ site.domain ~ '/status', 'http://' ~ site.domain ~ '/status') %}
                     <li>
                         <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}">
                             {{ nav_icon(node.key) }}{{ _(node.label) }}
@@ -274,7 +274,15 @@
                         {% with children=node.get_children() %}{% if children %}{{ loop(children) }}{% endif %}{% endwith %}
                     {% endif %}
                 {% endfor %}
-                <li><a href="{{ url('about') }}" class="nav-about{% if request.path == url('about') %} active{% endif %}"{% if request.path == url('about') %} aria-current="page"{% endif %}>{{ nav_icon('about') }}Giới thiệu</a></li>
+                <li class="nav-about-item">
+                    <details class="nav-about-menu">
+                        <summary{% if request.path in (url('about'), url('status_all')) %} class="active"{% endif %}>{{ nav_icon('about') }}Giới thiệu {{ nav_icon('chevron') }}</summary>
+                        <ul>
+                            <li><a href="{{ url('about') }}" class="nav-about"{% if request.path == url('about') %} aria-current="page"{% endif %}>{{ nav_icon('about') }}Về CSATOJ</a></li>
+                            <li><a href="{{ url('status_all') }}" class="nav-status"{% if request.path == url('status_all') %} aria-current="page"{% endif %}>{{ nav_icon('status') }}Máy chấm</a></li>
+                        </ul>
+                    </details>
+                </li>
                 {% for link in public_nav_links if link.key == 'roadmap' %}
                     <li><a href="{{ link.path }}" class="nav-{{ link.key }}{% if request.path == link.path %} active{% endif %}"{% if request.path == link.path %} aria-current="page"{% endif %}>{{ nav_icon(link.key) }}{{ link.label }}</a></li>
                 {% endfor %}

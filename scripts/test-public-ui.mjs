@@ -9,7 +9,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE
 const origin = process.env.BASE_URL || 'http://127.0.0.1:8767';
 const output = process.env.SCREENSHOT_DIR || '.review/ui';
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge' });
+const channel = process.env.BROWSER_CHANNEL || 'msedge';
+const browser = await chromium.launch(channel === 'chromium' ? {} : { channel });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -70,7 +71,9 @@ try {
         await page.waitForLoadState('networkidle');
         assert.equal(await page.locator('.oj-brand img[alt="CSATOJ"]').count(), 1);
         assert.match(await page.locator('.brand-caption').innerText(), /Kho đề thi\s*& bài tập/);
-        assert.equal(await page.locator('#nav-list > li > a.nav-about').count(), 1);
+        assert.equal(await page.locator('.nav-about-menu a.nav-about').count(), 1);
+        assert.equal(await page.locator('#nav-list > li > a.nav-status').count(), 0);
+        assert.equal(await page.locator('.nav-about-menu a.nav-status[href="/status/"]').count(), 1);
         assert.equal(await page.locator('#csat-nav-toggle, #csat-nav-links').count(), 0, 'No ecosystem dropdown in navigation');
         assert.equal(await page.locator('.csat-ecosystem').count(), pathname === '/about/' ? 1 : 0);
         if (pathname === '/about/') {
@@ -85,7 +88,7 @@ try {
         if (pathname !== '/problem/preview') assert.equal(await page.locator('h1').count(), 1, 'One primary heading');
         if (pathname === '/') {
             assert.equal(await page.locator('#blog-container').count(), 1);
-            assert.ok(await page.locator('#blog-container .post').count(), 'Existing blog posts render below hero');
+            assert.ok(await page.locator('.csat-oj-hero #blog-container .post').count(), 'Existing feed renders inside hero');
         } else if (pathname === '/about/') {
             assert.equal(await page.locator('.team-profile').count(), 4, 'Four tutors together');
             assert.equal(await page.locator('.home-lesson').count(), 0, 'No lesson timeline');
@@ -123,6 +126,28 @@ try {
                     `${label} has no horizontal overflow at ${width} (${theme})`);
                 await assertHeaderLayout(page, width);
                 if (label === 'home') {
+                    const composition = await page.evaluate(() => {
+                        const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+                        return {hero: rect('.csat-oj-hero'), copy: rect('.csat-oj-hero__copy'),
+                            feed: rect('#blog-container'), updates: rect('.csat-home-updates'),
+                            lines: [...document.querySelectorAll('.csat-oj-hero__headline > span')].map(span => {
+                                const range = document.createRange(); range.selectNodeContents(span);
+                                return [...range.getClientRects()].map(box => box.toJSON());
+                            }), cards: [...document.querySelectorAll('.csat-home-updates .blog-sidebox')].map(card => card.getBoundingClientRect().toJSON())};
+                    });
+                    if (width >= 1024) {
+                        assert.equal(composition.lines.length, 4);
+                        assert.ok(composition.lines.every(line => line.length === 1), 'Four unbroken two-word title lines on laptop');
+                        assert.ok(composition.feed.width > composition.copy.width, 'Feed is wider than hero copy');
+                        assert.equal(composition.cards.length, 4, 'Preview includes all four community widgets');
+                        assert.equal(composition.updates.x, composition.copy.x, 'Community widgets align with left hero copy');
+                        assert.ok(composition.updates.y - composition.copy.bottom <= 25, 'Widgets immediately follow hero copy');
+                        assert.ok(composition.updates.right < composition.feed.x, 'Widgets stay left of the feed');
+                        assert.ok(composition.feed.height >= 1024, 'Feed extends down the desktop layout');
+                        assert.ok(composition.cards.every((card, i, cards) => !i || card.y >= cards[i - 1].bottom),
+                            'Community widgets stack without overlapping');
+                    }
+                    assert.equal(await page.locator('.csat-feed-art[aria-hidden="true"] svg').count(), 8);
                     const layout = await page.locator('.blog-feed-header').evaluate(header => {
                         const h = header.getBoundingClientRect();
                         const title = header.querySelector('h2').getBoundingClientRect();
@@ -142,7 +167,7 @@ try {
                     }));
                     assert.equal(background.image, 'none', 'Statement has no dots');
                     if (theme === 'light') assert.equal(background.color, 'rgb(255, 255, 255)');
-                    assert.equal(await page.locator('.csat-blob').first().isVisible(), false);
+                    assert.equal(await page.locator('.csat-blob').first().isVisible(), true, 'Right orb visible');
                     assert.equal(await page.locator('.csat-watermark').isVisible(), true);
                 }
                 await page.screenshot({ path: path.join(output, `${label}-${width}-${theme}.png`), fullPage: true });
@@ -175,7 +200,12 @@ try {
     await mobile.locator('#navicon').click();
     assert.equal(await mobile.locator('#navicon').getAttribute('aria-expanded'), 'true');
     assert.equal(await mobile.locator('#lang-switch').isVisible(), true, 'Language flags are available in the drawer');
-    await mobile.locator('#nav-list a.nav-about').focus();
+    await mobile.locator('.nav-about-menu summary').focus();
+    await mobile.keyboard.press('Enter');
+    assert.equal(await mobile.locator('.nav-about-menu a.nav-status').isVisible(), true);
+    await mobile.keyboard.press('Escape');
+    assert.equal(await mobile.locator('.nav-about-menu').getAttribute('open'), null);
+    assert.equal(await mobile.locator('.nav-about-menu summary').evaluate(element => element === document.activeElement), true);
     await mobile.keyboard.press('Escape');
     assert.equal(await mobile.locator('#nav-list').isVisible(), false);
     assert.equal(await mobile.evaluate(() => document.activeElement.id), 'navicon');

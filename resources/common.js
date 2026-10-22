@@ -163,12 +163,12 @@ $(function () {
     $('html').click(function () {
         $nav_list.removeClass('show-list');
         $('#navicon').attr('aria-expanded', 'false').removeClass('hover');
-        $('.nav-account-menu').prop('open', false);
+        $('.nav-account-menu, .nav-about-menu').prop('open', false);
     });
 
     $nav_list.on('keydown', function (event) {
-        if (event.key === 'Escape' && $('.nav-account-menu[open]').length) {
-            $('.nav-account-menu').prop('open', false).children('summary').trigger('focus');
+        if (event.key === 'Escape' && $('.nav-account-menu[open], .nav-about-menu[open]').length) {
+            $('.nav-account-menu[open], .nav-about-menu[open]').prop('open', false).children('summary').trigger('focus');
             event.stopPropagation();
             return;
         }
