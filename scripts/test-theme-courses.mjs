@@ -44,7 +44,7 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch(process.env.BROWSER_CHANNEL === 'chromium' ? {} : {channel: process.env.BROWSER_CHANNEL || 'msedge'});
 const context = await browser.newContext({reducedMotion: 'reduce'});
 const page = await context.newPage();
-const errors = []; page.on('pageerror', error => errors.push(error.message));
+const errors = []; page.on('pageerror', error => errors.push(error.stack || error.message));
 try {
     await page.goto(origin);
     await page.locator('#theme-toggle').click();
@@ -65,6 +65,12 @@ try {
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.goto(origin + '/?account=42');
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'light', 'New account does not inherit guest theme');
+    // During a theme stylesheet swap, cards can briefly lose their horizontal layout.
+    await page.locator('link.theme-css').evaluate(link => { link.disabled = true; });
+    await page.locator('.csat-course-track').dispatchEvent('scroll');
+    await page.waitForTimeout(220);
+    await page.locator('link.theme-css').evaluate(link => { link.disabled = false; });
+    await page.waitForTimeout(220);
     for (const width of [375, 768, 1024, 1280, 1440]) {
         await page.setViewportSize({width, height: 900}); await page.waitForTimeout(220);
         const boxes = await page.evaluate(() => {

@@ -8,6 +8,6 @@ Quyết định 25/10/2026: gỡ chat Hỗ trợ, menu/badge, API chat, polling 
 - Nội dung mời liên hệ Admin qua Facebook/Zalo để nhận hướng dẫn, duyệt tổ chức và tài liệu miễn phí. Không tự khoá tài khoản.
 - Khi được phép phát hành: backup → xem migration plan → migrate `csat_onboarding` → bật `CSAT_WELCOME_ENABLED=True`. Mặc định tắt trước khi có bảng. **Chưa migrate/upload/restart production.**
 
-Kiểm local: `python scripts/test-welcome.py`, thêm `--check-migrations` để kiểm model; `node scripts/test-contact-welcome.mjs` kiểm giao diện. SQLite đạt 4 test, bỏ qua 1 test khoá đồng thời; test đó cần MySQL CI. Luồng đăng ký thực qua admin/social và cấu hình Cloudflare vẫn cần nghiệm thu trước phát hành.
+Kiểm local: `python scripts/test-welcome.py`, thêm `--check-migrations` để kiểm model; `node scripts/test-contact-welcome.mjs` kiểm giao diện. SQLite đạt 4 test, bỏ qua test khoá đồng thời; MySQL CI của `ce6a13d9` đã đạt toàn bộ 265 test, gồm test đồng thời này. Luồng đăng ký thực qua admin/social và cấu hình Cloudflare vẫn cần nghiệm thu trên môi trường chạy.
 
 Preview không có database: `/?role=user&welcome_preview=1` chỉ mở giao diện mẫu; tham số này không bật popup trên production.

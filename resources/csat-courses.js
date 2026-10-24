@@ -50,7 +50,11 @@
         root.querySelector('.csat-course-controls').hidden = false;
         function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
         function padding() { return parseFloat(getComputedStyle(track).paddingLeft); }
-        function logicalIndex() { return Math.round((track.scrollLeft - cards[0].offsetLeft + padding()) / step()); }
+        function logicalIndex() {
+            var distance = step();
+            // Theme stylesheet swaps can temporarily stack the cards (distance = 0).
+            return distance > 0 ? Math.round((track.scrollLeft - cards[0].offsetLeft + padding()) / distance) : null;
+        }
         function moveFocus(from, to, preserveDetails) {
             if (!from || !to || !from.contains(document.activeElement)) return;
             var selector = 'a, button, summary, input, select, textarea';
@@ -86,7 +90,9 @@
             });
         }
         function normalize() {
-            var index = logicalIndex(), normalized = ((index % count) + count) % count;
+            var index = logicalIndex();
+            if (index === null) { width = 0; moving = false; return; }
+            var normalized = ((index % count) + count) % count;
             if (index !== normalized) {
                 var focusedCard = document.activeElement.closest('.csat-course');
                 if (focusedCard && track.contains(focusedCard)) {
@@ -104,8 +110,10 @@
         }
         function shift(direction) {
             if (moving) return;
+            var index = logicalIndex();
+            if (index === null) return;
             moving = true;
-            track.scrollTo({left: cards[0].offsetLeft - padding() + (logicalIndex() + direction) * step(),
+            track.scrollTo({left: cards[0].offsetLeft - padding() + (index + direction) * step(),
                 behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
             clearTimeout(timer); timer = setTimeout(normalize, 500);
         }
@@ -127,6 +135,7 @@
             }
         });
         function align() {
+            if (!track.clientWidth || step() <= 0) { width = 0; return; }
             if (width === track.clientWidth) return;
             width = track.clientWidth;
             track.scrollTo({left: cards[0].offsetLeft - padding(), behavior: 'instant'}); normalize();

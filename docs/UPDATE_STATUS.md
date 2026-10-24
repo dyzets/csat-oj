@@ -5,7 +5,7 @@
 | Nhóm | Đã làm | Còn lại |
 |---|---|---|
 | Giao diện | Trang chủ rộng tối đa 1549px (+10%), hero art ảnh `2.PNG` thay tiêu đề lớn, bỏ dòng tạo tài khoản; Learning System cao riêng theo nội dung/wordmark/mạch; About/phụ huynh/orb; bỏ mô tả dưới “Mỗi người có một điểm khởi đầu”; Khóa học dạng lưới theo ảnh, About giữ carousel/nút lớn | Người dùng duyệt local |
-| Chào mừng/liên hệ | Gỡ toàn bộ chat Hỗ trợ; module popup riêng, tối đa 3 phiên đăng nhập/tài khoản mới. Liên hệ toàn site, tên gợi ý ở bài tập; 4 kênh có màu riêng | 4 test SQLite đạt, 1 test đồng thời cần MySQL; đăng ký thường/admin/social và cấu hình thực tế chưa nghiệm thu. Xem [WELCOME.md](WELCOME.md) |
+| Chào mừng/liên hệ | Gỡ toàn bộ chat Hỗ trợ; module popup riêng, tối đa 3 phiên đăng nhập/tài khoản mới. Liên hệ toàn site, chỉ màu chữ; hai email | MySQL CI `ce6a13d9`: 265 test đạt, gồm đồng thời; đăng ký thường/admin/social và cấu hình thực tế chưa nghiệm thu. Xem [WELCOME.md](WELCOME.md) |
 | Portal V2 | Mapping học sinh/lớp/buổi, API, migration `judge/0247_portal_links.py`, tests/docs | Nghiệm thu liên kết và số liệu thật; cấu hình production chưa bật |
 | Theme | Lưu lựa chọn trước chuyển trang, thứ tự ghi, đồng bộ nhiều tab | Nghiệm thu cấu hình/cache thực tế |
 | SEO | Canonical CSAT, metadata, logo/icon, robots và sitemap phụ, link nguồn DMOJ | Nginx robots 403, override canonical VPS, Search Console chưa xác minh. Xem [SEO.md](SEO.md) |

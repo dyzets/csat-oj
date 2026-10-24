@@ -39,7 +39,7 @@ SEO: [kiểm tra 16 mục và phạm vi sửa](SEO.md). Canonical production sai
 |---|---|
 | Giao diện | Menu công khai/tài khoản/tổ chức dùng chung shell; bổ sung icon cài đặt/báo lỗi/thông báo, dropdown tài khoản và active tổ chức. `/admin/` vẫn là Django/WPAdmin riêng |
 | Kiểm tra frontend | Build sáng/tối và lint đạt; fixture Jinja kiểm 5 kích thước, menu, blog, theme, khóa học và phụ huynh. Carousel đạt vòng lướt bàn phím hai chiều, cuộn ngang, không JS; nhập lại dữ liệu không đổi phần OJ tùy chỉnh |
-| Django/DB/auth | Local: 4 test chào mừng và 6 test thứ tự lưu theme đạt. Một test chào mừng đồng thời cần MySQL CI; chưa nghiệm thu đầy đủ đăng ký/admin/social hoặc dữ liệu production |
+| Django/DB/auth | MySQL CI của `ce6a13d9`: 265 test đạt, gồm chào mừng đồng thời và Portal V2. Local có 6 test thứ tự lưu theme; chưa nghiệm thu đầy đủ đăng ký/admin/social hoặc dữ liệu production |
 | Triển khai | Log người dùng: `DEPLOY_OK 86e7e948`; đợt UI/chào mừng này chưa upload/migrate/restart. HEAD công khai `/about/` ngày 24/10 trả `cf-cache-status: DYNAMIC`, `Vary: Cookie, Accept-Language`; chưa kiểm origin hoặc endpoint chào mừng production, không kết luận Cloudflare gây lỗi theme |
 | Lỗi tổ chức | Bản sửa nằm trong `e9d402b0`; CI unit đạt; giữ cổng quyền `judge.add_organization`, cần kiểm tài khoản thật sau deploy |
 | Lỗi ngày tháng | Người dùng xác nhận đã sửa; đóng điều tra, chưa kiểm độc lập production. Xem [DATE_DEBUG_BACKLOG.md](DATE_DEBUG_BACKLOG.md) |
