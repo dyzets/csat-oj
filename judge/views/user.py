@@ -45,6 +45,7 @@ from judge.utils.problems import contest_completed_ids, user_completed_ids
 from judge.utils.pwned import PwnedPasswordsValidator
 from judge.utils.ranker import ranker
 from judge.utils.subscription import Subscription
+from judge.utils.theme import ordered_theme
 from judge.utils.unicode import utf8text
 from judge.utils.views import DiggPaginatorMixin, QueryStringSortMixin, SingleObjectFormView, TitleMixin, \
     add_file_response, generic_message
@@ -541,6 +542,7 @@ def generate_api_token(request):
 
 
 @require_POST
+@ordered_theme
 def set_theme(request):
     theme = request.POST.get('theme', 'light')
     if theme not in ('light', 'dark', 'auto'):

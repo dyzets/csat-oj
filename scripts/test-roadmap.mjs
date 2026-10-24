@@ -86,7 +86,10 @@ try {
   await theme('light');
   await controlColors('light');
   if (process.env.BASE_URL) {
-    assert.equal(await page.locator('.csat-contact').isVisible(), false, 'Contact popup does not cover roadmap controls');
+    assert.equal(await page.locator('.csat-contact').isVisible(), true, 'Contact available on Road map');
+    const contact = await page.locator('#csat-contact-toggle').boundingBox();
+    const toolbar = await page.locator('.study-toolbar').boundingBox();
+    assert.ok(contact.y + contact.height <= toolbar.y - 8, 'Contact stays above roadmap controls');
     assert.equal(await page.locator('.csat-site-background').isVisible(), false, 'Roadmap has its own notebook background');
     assert.equal(await page.locator('footer').evaluate(element => getComputedStyle(element).position), 'relative', 'Footer remains in document flow');
   }

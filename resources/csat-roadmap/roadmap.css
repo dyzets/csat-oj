@@ -175,7 +175,7 @@ body[data-theme="dark"] .csat-public .self-study-roadmap :focus-visible{outline-
 /* Django OJ shell integration. These rules only apply on /roadmap/. */
 body:has(.csat-roadmap-shell){height:auto;min-height:100vh;overflow-x:auto}
 body:has(.csat-roadmap-shell)::before,
-body:has(.csat-roadmap-shell) :is(.csat-site-background,.csat-blob,.csat-floater,.contact-dock,.csat-contact-dock,.csat-contact){display:none}
+body:has(.csat-roadmap-shell) :is(.csat-site-background,.csat-blob,.csat-floater,.contact-dock,.csat-contact-dock){display:none}
 body:has(.csat-roadmap-shell) #page-container{padding:0;width:max-content;min-width:100%;max-width:none}
 body:has(.csat-roadmap-shell) #page-container>br{display:none}
 body:has(.csat-roadmap-shell) #content{margin:0;padding:0;width:100%;height:auto;min-height:100vh}

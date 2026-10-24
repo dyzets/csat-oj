@@ -1,0 +1,28 @@
+@use "vars" as *;
+
+dialog.csat-welcome {
+    box-sizing: border-box;
+    width: min(540px, calc(100vw - 40px));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    padding: clamp(24px, 4vw, 36px);
+    border: 2px solid $color_primary100;
+    border-radius: 4px;
+    background: $color_pageBg;
+    color: $color_primary100;
+    box-shadow: 7px 7px 0 $shadow_hard;
+    font-family: $ui-fonts;
+    &::backdrop { background: rgba(10, 15, 30, .48); }
+    form { margin: 0; }
+    button { appearance: none; color: $color_primary100 !important; background: transparent; border-radius: 2px; box-shadow: none; text-shadow: none; }
+    .csat-welcome-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 26px; }
+    .csat-welcome-eyebrow { display: block; margin: 8px 32px 18px 0; font: 700 12px/1.5 monospace; letter-spacing: .08em; }
+    h2 { margin: 0 0 18px; font-family: 'Archivo', $ui-fonts; font-size: clamp(26px, 4vw, 34px); font-weight: 900; line-height: 1.15; }
+    p { margin: 0 0 24px; font-size: 16px; line-height: 1.75; }
+    .csat-welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .csat-welcome-actions a { flex: 1 1 170px; box-sizing: border-box; padding: 14px 12px; border: 2px solid #202332; border-radius: 2px; font-weight: 800; text-align: center; color: #173799 !important; background: #e6ecff; }
+    .csat-welcome-actions a + a { color: #075d55 !important; background: #d9f2ec; }
+    .csat-welcome-done { width: 100%; min-height: 44px; margin-top: 16px; padding: 8px; border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+    :focus-visible { outline: 3px solid $csat-cobalt; outline-offset: 3px; }
+}
+@media print { dialog.csat-welcome { display: none !important; } }

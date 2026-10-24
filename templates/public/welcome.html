@@ -1,0 +1,12 @@
+<dialog class="csat-welcome" aria-labelledby="csat-welcome-title" aria-describedby="csat-welcome-text"
+        data-welcome-endpoint="{{ url('csat_onboarding:claim') }}"{% if welcome_preview %} data-welcome-preview{% endif %}>
+    <form method="dialog"><button class="csat-welcome-close" aria-label="Đóng thông báo">×</button></form>
+    <span class="csat-welcome-eyebrow">C+SAT / WELCOME</span>
+    <h2 id="csat-welcome-title">Cùng bắt đầu nhé!</h2>
+    <p id="csat-welcome-text">Nhằm hỗ trợ các bạn có đam mê Tin học và tránh bot/spam, vui lòng liên hệ Admin CSAT qua Zalo hoặc INBOX FANPAGE để được hướng dẫn, duyệt vào tổ chức và cung cấp tài liệu hoàn toàn miễn phí &lt;3</p>
+    <div class="csat-welcome-actions">
+        <a href="https://www.facebook.com/csat.tutor" target="_blank" rel="noopener noreferrer">INBOX FANPAGE ↗</a>
+        <a href="https://zalo.me/0917791599" target="_blank" rel="noopener noreferrer">LIÊN HỆ ZALO ↗</a>
+    </div>
+    <form method="dialog"><button class="csat-welcome-done">Đã hiểu, bắt đầu luyện tập</button></form>
+</dialog>

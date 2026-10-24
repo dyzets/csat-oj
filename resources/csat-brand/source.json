@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "source": "D:\\CSAT\\4.png",
+      "file": "og-logo.png",
+      "sha256": "cc061197e4b1c0c218cbc3dc077a6ccc1ddc54b33e0bbcd37f8341561e3be96f"
+    },
+    {
+      "source": "D:\\Cty_gia_đình_CSAT\\favicon_io\\favicon.ico",
+      "file": "favicon.ico",
+      "sha256": "1659030d8ec5b1d043d8a4f471490822f97c6998b8967c6a51503fcb00d71e26"
+    },
+    {
+      "source": "D:\\Cty_gia_đình_CSAT\\favicon_io\\apple-touch-icon.png",
+      "file": "apple-touch-icon.png",
+      "sha256": "ad64ef819719b31bb0cb7540063c05f9d9ca09c9c275120db9125df870a6947d"
+    },
+    {
+      "source": "D:\\Cty_gia_đình_CSAT\\favicon_io\\android-chrome-512x512.png",
+      "file": "android-chrome-512x512.png",
+      "sha256": "c3e7a8e0226b8f8dc7526c8798093725af22edff21860b121af32c0e1e7358ef"
+    },
+    {
+      "source": "D:/CSAT/2.PNG",
+      "file": "home-hero.png",
+      "sha256": "23cdbb34f0d05029929dbadb473173da9c63e905932cbbe32bfd65d6681d5778"
+    },
+    {
+      "source": "D:/CSAT/2.PNG",
+      "file": "home-hero.webp",
+      "sha256": "7eda0c0def5745da0b3e715c3a79b2ae40a4fd21cc2ee83b486a583eb5ae1a6f",
+      "crop": {
+        "left": 205,
+        "top": 541,
+        "width": 1650,
+        "height": 858
+      },
+      "resizeWidth": 1200,
+      "encoding": "lossless WebP"
+    }
+  ],
+  "favicon_svg": "Original supplied PNG embedded in an SVG rounded clip; source pixels unchanged."
+}

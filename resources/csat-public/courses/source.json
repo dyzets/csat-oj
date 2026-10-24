@@ -1,0 +1,16 @@
+{
+  "source": "CSAT Portal/lib/public-courses.ts",
+  "sha256": "2c32b2364846bd44eafc30a1483c0d25b9eab61bc81c1fb413af23e2cf504320",
+  "designSources": {
+    "EnrollmentExperience.tsx": "bd2d89271763dbfd1cd3b64b26bc2a6f2caa044bad5812c73780842474de1b24",
+    "enrollment.css": "c2ebff272a4823da42b5b20e57f2805966f6e44a4c56b553f4bf38bcda124e98",
+    "course-e-theme.css": "13c83d1d1c344ed50df353a9cc52b536b5605aaefdf9a7246cbdd7ee17fb4d88",
+    "CoursePosterPreview.tsx": "2aa0ecaf127e7178c25c4cd529e003b756e4b36984a0163cce35cd650bbfcf41"
+  },
+  "images": {
+    "course-a.webp": "9498695a39e07b8a9b90e2ab167d53faee15965f7dd087f6337c4b53218a7245",
+    "course-b.webp": "fbb133625274a7b384ea971dce5c377cada978aea755181560787ec9b4298a0b",
+    "course-c.webp": "1cd71cf672d9c459785694c871a04dc16e6ae88a53778f114ba66bac36c00ba1",
+    "course-ek.webp": "44e9f111711d685a060150e294ed2ca8131d7db92c9472e2372d4294744cf3bf"
+  }
+}

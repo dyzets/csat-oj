@@ -25,10 +25,14 @@ ssh -p 22 root@163.61.73.77
 5. Chỉ khi dấu nhắc đã là `root@...`, chạy trên **VPS Ubuntu**:
 
 ```bash
-/home/csat/dmojsite-vnoj/bin/python -B /root/deploy-csatoj-VERSION.py --apply
+/home/csat/dmojsite-vnoj/bin/python -B /root/deploy-csatoj-VERSION.py --apply --migrate-csat
 ```
 
-Script kiểm cấu hình và migration còn thiếu, build trước trong thư mục tạm, sao lưu nguồn/static/database vào `/home/csat/.csatoj-backups/`, rồi cập nhật và khởi động lại riêng dịch vụ web. Có gián đoạn ngắn trong bước cập nhật. Không chạy migration, không đổi cấu hình hay khởi động lại judge/Celery. Script phục hồi nguồn/static nếu cập nhật hoặc kiểm origin thất bại; database không được nhập lại vì script không sửa database.
+Gói mới có hai migration bổ sung: `judge/0247_portal_links` và `csat_onboarding/0001_initial`. Không dùng script UI cũ. Runner mới kiểm kế hoạch và chỉ cho phép hai migration này (hoặc không còn migration); `--migrate-csat` là lựa chọn áp dụng rõ ràng. Build trước trong thư mục tạm, backup nguồn/static/database vào `/home/csat/.csatoj-backups/`, dừng riêng web rồi migrate/cập nhật. Không restart judge/Celery, không sửa cấu hình database/media/test bài.
+
+Nếu cập nhật thất bại, runner phục hồi nguồn/static; giữ các bảng bổ sung để tránh mất dữ liệu. Không tự nhập lại database hoặc đảo migration. Khi có `ROLLBACK_NEEDS_ATTENTION`, giữ backup và kiểm log trước khi tiếp tục.
+
+Sau `DEPLOY_OK`, bật popup cho tài khoản tạo từ thời điểm đó bằng cách thêm/cập nhật `CSAT_WELCOME_ENABLED = True` trong `/home/csat/site-vnoj/dmoj/local_settings.py`, rồi restart riêng `dmoj-site-vnoj.service`. Canonical trong cấu hình cuối cùng phải là `csatoj.vn`. API Portal v2 giữ tắt cho đến khi cấu hình/kiểm chứng riêng theo [PORTAL_API_V2.md](PORTAL_API_V2.md).
 
 ## Xác nhận sau triển khai
 

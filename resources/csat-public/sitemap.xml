@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Supplements the existing DMOJ sitemap; public CSAT pages only. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://csatoj.vn/khoa-hoc/</loc></url>
+  <url><loc>https://csatoj.vn/roadmap/</loc></url>
+</urlset>

@@ -68,6 +68,14 @@ CSAT_PORTAL_CONTEST_KEYS = tuple(filter(None, (
     value.strip() for value in os.environ.get('CSAT_PORTAL_CONTEST_KEYS', '').split(',')
 )))
 CSAT_PORTAL_RATE_LIMIT = 60
+CSAT_PORTAL_V2_ENABLED = os.environ.get('CSAT_PORTAL_V2_ENABLED', '').lower() == 'true'
+CSAT_PORTAL_INSTANCE_ID = os.environ.get('CSAT_PORTAL_INSTANCE_ID', '')
+CSAT_PORTAL_READ_KEY = os.environ.get('CSAT_PORTAL_READ_KEY', '')
+CSAT_PORTAL_MANAGE_KEY = os.environ.get('CSAT_PORTAL_MANAGE_KEY', '')
+CSAT_PORTAL_ORGANIZATION_IDS = tuple(filter(None, (
+    value.strip() for value in os.environ.get('CSAT_PORTAL_ORGANIZATION_IDS', '').split(',')
+)))
+CSAT_PORTAL_V2_RATE_LIMIT = 120
 
 VNOJ_OFFICIAL_CONTEST_MODE = False
 
@@ -395,9 +403,11 @@ INLINE_JQUERY = True
 INLINE_FONTAWESOME = True
 JQUERY_JS = '/static/vnoj/jquery/3.4.1/jquery.min.js'
 FONTAWESOME_CSS = '/static/vnoj/font-awesome/4.3.0/css/font-awesome.min.css'
-DMOJ_CANONICAL = 'oj.vnoi.info'
+DMOJ_CANONICAL = 'csatoj.vn'
 
 # Application definition
+
+CSAT_WELCOME_ENABLED = os.environ.get('CSAT_WELCOME_ENABLED', '').lower() in ('1', 'true', 'yes')
 
 INSTALLED_APPS = ()
 
@@ -516,6 +526,7 @@ else:
     }
 
 INSTALLED_APPS += (
+    'csat_onboarding.apps.OnboardingConfig',
     'django.contrib.admin',
     'judge',
     'urlshortener',

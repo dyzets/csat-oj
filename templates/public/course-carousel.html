@@ -1,0 +1,55 @@
+{% from "public/nav-icon.html" import nav_icon %}
+<section class="csat-courses{% if course_grid %} csat-courses--grid{% endif %}" aria-label="Các khóa học CSAT" {{ 'data-course-gallery' if course_grid else 'data-course-carousel' }}>
+    {% if not course_grid %}
+    <div class="csat-courses-heading">
+        <div><p class="csat-kicker">CHỌN HƯỚNG HỌC TIẾP</p><h2>Từ bước đầu đến mục tiêu xa hơn</h2></div>
+        <div class="csat-course-controls" hidden>
+            <button type="button" data-course-prev aria-label="Khóa học trước">{{ nav_icon('arrow') }}</button>
+            <button type="button" data-course-next aria-label="Khóa học tiếp theo">{{ nav_icon('arrow') }}</button>
+        </div>
+    </div>
+    {% endif %}
+    <div class="csat-course-stage">
+        {% if not course_grid %}
+        <div class="csat-course-art" aria-hidden="true"><span>{ }</span><span>++</span><span>→</span></div>
+        {% endif %}
+        <div class="csat-course-track" role="region" aria-label="{{ 'Danh sách các khóa học' if course_grid else 'Lướt các khóa học' }}">
+        {% for course in csat_courses() %}
+            <article class="csat-course" data-course="{{ course.code }}">
+                <div class="csat-course-top">
+                    <div><strong class="csat-course-rank">{{ course.code }}</strong><p class="csat-course-label">{{ course.label }}</p></div>
+                    <a class="csat-course-poster" href="{{ static('csat-public/courses/' ~ course.image ~ '.webp') }}" aria-label="Xem poster lớp {{ course.code }}" aria-haspopup="dialog"><img src="{{ static('csat-public/courses/' ~ course.image ~ '.webp') }}" width="1000" height="1000" alt="Poster lớp {{ course.code }}" loading="lazy"><span>{{ nav_icon('expand') }}</span></a>
+                </div>
+                <div class="csat-course-body">
+                    <h3 class="csat-course-name">{{ course.name }}</h3>
+                    <div class="csat-course-facts"><span>{{ nav_icon('clock') }}{{ course.duration }}</span><span>{{ nav_icon('users') }}{{ course.size }}</span></div>
+                    <div class="csat-course-audience"><h4>Đối tượng</h4><p>{{ course.audience }}</p></div>
+                    <div class="csat-course-learning"><p class="csat-course-scope">{{ course.scope }}</p><h4>{{ 'Các bước trao đổi' if course.code in ('E', 'K') else 'Hướng phát triển' }}</h4>
+                        <ol>{% for step in course.steps %}<li><span aria-hidden="true">0{{ loop.index }}</span><div><h4>{{ step.title }}</h4><p>{{ step.description }}</p></div></li>{% endfor %}</ol>
+                    </div>
+                    <div class="csat-course-knowledge"><h4>{{ 'Định hướng & hình thức' if course.code in ('E', 'K') else 'Nội dung học' }}</h4><ul class="csat-course-tags">{% for tag in course.tags %}<li>{{ tag }}</li>{% endfor %}</ul></div>
+                    <div class="csat-course-bottom"><p class="csat-course-price"><strong>{{ course.price or 'Trao đổi học phí' }}</strong><span>{{ '/ buổi' if course.price else 'Cùng đội ngũ CSAT' }}</span></p>
+                        <a class="csat-course-cta" href="https://portal.csatoj.vn/dang-ky-hoc?course={{ course.code }}#thong-tin">Đăng ký lớp {{ course.code }} {{ nav_icon('arrow-up-right') }}</a>
+                        <a class="csat-course-detail" href="https://portal.csatoj.vn/lo-trinh/{{ course.code|lower }}">Xem chi tiết lớp {{ course.code }} {{ nav_icon('arrow') }}</a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+        {% if course_grid %}
+            <aside class="csat-course-help">
+                <span class="csat-course-help-mark" aria-hidden="true">{?}</span>
+                <p class="csat-kicker">CÙNG CHỌN HƯỚNG ĐI</p>
+                <h2>Chưa rõ nên<br>bắt đầu ở đâu?</h2>
+                <p>Nhìn lại nền tảng, những bài đã làm và mục tiêu của bạn. Gia sư sẽ cùng bạn trao đổi trước khi chọn lớp.</p>
+                <a href="https://portal.csatoj.vn/lo-trinh#chon-lo-trinh">Tìm điểm bắt đầu {{ nav_icon('arrow-up-right') }}</a>
+            </aside>
+        {% endif %}
+        </div>
+    </div>
+    {% if not course_grid %}
+    <p class="csat-course-position" aria-live="polite"></p>
+    <p class="csat-course-note">Lịch mở lớp được trao đổi theo đợt tuyển sinh. <a href="https://portal.csatoj.vn/lo-trinh#chon-lo-trinh">Chưa rõ bắt đầu ở đâu?</a></p>
+    {% endif %}
+    <dialog class="csat-course-lightbox" aria-label="Ảnh giới thiệu lớp học"><form method="dialog"><button type="submit" aria-label="Đóng ảnh">Đóng ×</button></form><img alt=""></dialog>
+</section>
+<script src="{{ static('csat-courses.js') }}" defer></script>

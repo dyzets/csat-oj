@@ -1,46 +1,29 @@
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
-    <title>{% block title %}{{ title }} - {{ SITE_LONG_NAME }}{% endblock %}</title>
+    {% from "public/seo.html" import csat_metadata, csat_icons with context %}
+    <title>{% block title %}{{ csat_metadata.title if csat_metadata else title ~ " - " ~ SITE_LONG_NAME }}{% endblock %}</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     {% if misc_config.meta_keywords %}
         <meta name="keywords" content="{{ misc_config.meta_keywords }}">
     {% endif %}
-    {% if meta_description %}
-        <meta name="description" property="og:description" content="{{ meta_description }}">
+    {% set page_description = meta_description or (misc_config.meta_description if request.path == "/" else none) or (csat_metadata.description if csat_metadata else none) %}
+    {% if page_description %}
+        <meta name="description" property="og:description" content="{{ page_description }}">
     {% endif %}
     <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Favicons-->
-    {% if misc_config.site_favicon %}
-    <link rel="icon" href="{{ misc_config.site_favicon }}">
-    <link rel="apple-touch-icon" href="{{ misc_config.site_favicon }}">
-    {% else %}
-    <link rel="apple-touch-icon" sizes="57x57" href="{{ static('icons/apple-touch-icon-57x57.png') }}">
-    <link rel="apple-touch-icon" sizes="60x60" href="{{ static('icons/apple-touch-icon-60x60.png') }}">
-    <link rel="apple-touch-icon" sizes="72x72" href="{{ static('icons/apple-touch-icon-72x72.png') }}">
-    <link rel="apple-touch-icon" sizes="76x76" href="{{ static('icons/apple-touch-icon-76x76.png') }}">
-    <link rel="apple-touch-icon" sizes="114x114" href="{{ static('icons/apple-touch-icon-114x114.png') }}">
-    <link rel="apple-touch-icon" sizes="120x120" href="{{ static('icons/apple-touch-icon-120x120.png') }}">
-    <link rel="apple-touch-icon" sizes="144x144" href="{{ static('icons/apple-touch-icon-144x144.png') }}">
-    <link rel="apple-touch-icon" sizes="152x152" href="{{ static('icons/apple-touch-icon-152x152.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ static('icons/apple-touch-icon-180x180.png') }}">
-    <link rel="icon" type="image/png" href="{{ static('icons/favicon-32x32.png') }}" sizes="32x32">
-    <link rel="icon" type="image/png" href="{{ static('icons/android-chrome-192x192.png') }}" sizes="192x192">
-    <link rel="icon" type="image/png" href="{{ static('icons/favicon-96x96.png') }}" sizes="96x96">
-    <link rel="icon" type="image/png" href="{{ static('icons/favicon-16x16.png') }}" sizes="16x16">
-    {% endif %}
-    <meta name="msapplication-TileColor" content="#38a9f0">
-    <meta name="msapplication-TileImage" content="{{ static('icons/mstile-144x144.png') }}">
+    {{ csat_icons() }}
     {# Chrome 39 for Android colour #}
     <meta name="theme-color" content="#38a9f0">
     {% if og_image %}
         <meta property="og:image" content="{{ request.build_absolute_uri(og_image) }}">
     {% else %}
-        {% with logo_url=misc_config.site_logo|default(static('icons/og_logo.png'), true) %}
-        <meta property="og:image" content="{{ logo_url }}">
-        {% endwith %}
+        <meta property="og:image" content="{{ request.build_absolute_uri(static('csat-brand/og-logo.png')) }}">
+        <meta property="og:image:width" content="2000">
+        <meta property="og:image:height" content="2000">
+        <meta property="og:image:alt" content="Logo CSAT Online Judge">
     {% endif %}
-    {% block og_title %}{% endblock %}
+    {% block og_title %}{% if csat_metadata %}<meta property="og:title" content="{{ csat_metadata.title }}">{% endif %}{% endblock %}
     <meta property="og:site_name" content="{{ SITE_LONG_NAME }}">
     <meta property="og:url"
           content="{{ DMOJ_SCHEME }}://{{ DMOJ_CANONICAL|default(site.domain) }}{{ request.get_full_path() }}">
@@ -200,35 +183,9 @@
     {% endif %}
 
     {# Don't run userscript since it may be malicious #}
-    {# Theme switching without a reload: every stylesheet that has a light/dark pair carries
-       data-light/data-dark (see select_css_theme), so flipping the theme is just a swap of hrefs.
-       This runs at the end of <head>, after {% block media %}, so late links are covered too — and
-       before the first paint, so 'auto' never flashes the light theme on a dark-mode machine. #}
-    <script>
-        window.siteTheme = (function () {
-            var theme = '{{ SITE_THEME_NAME }}';
-            if (theme !== 'dark' && theme !== 'light')
-                theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-
-            function apply(next) {
-                theme = next === 'dark' ? 'dark' : 'light';
-                var links = document.querySelectorAll('link.theme-css');
-                for (var i = 0; i < links.length; i++) {
-                    var href = links[i].getAttribute(theme === 'dark' ? 'data-dark' : 'data-light');
-                    if (href && links[i].getAttribute('href') !== href)
-                        links[i].setAttribute('href', href);
-                }
-                if (document.body)
-                    document.body.setAttribute('data-theme', theme);
-            }
-
-            apply(theme);
-            return {
-                get: function () { return theme; },
-                apply: apply
-            };
-        })();
-    </script>
+    <script id="csat-theme-bootstrap" src="{{ static('csat-theme.js') }}?v={{ STYLE_VERSION }}"
+            data-account="{{ request.user.id if request.user.is_authenticated else 'guest' }}"
+            data-preference="{{ SITE_THEME_NAME }}"></script>
     <noscript>
         <style>
             #content {
@@ -238,6 +195,7 @@
             #nav-container { flex-wrap: wrap; }
             #navigation #navicon, #navigation #theme-toggle { display: none; }
             #navigation #nav-list { display: flex; flex-wrap: wrap; position: static; max-height: none; width: 100%; flex-basis: 100%; }
+            #navigation .nav-dropdown:hover > ul, #navigation .nav-dropdown:focus-within > ul { display: block; }
         </style>
     </noscript>
 </head>
@@ -259,29 +217,25 @@
                 <li class="home-menu-item"><a href="{{ url('home') }}" class="nav-home">{{ nav_icon("home") }}{{ _('Home') }}</a></li>
                 {% for node in mptt_tree(nav_bar) recursive %}
                     {% if node.path.rstrip('/') not in ('/about', '/status', 'https://' ~ site.domain ~ '/about', 'http://' ~ site.domain ~ '/about', 'https://' ~ site.domain ~ '/status', 'http://' ~ site.domain ~ '/status') %}
-                    <li>
-                        <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}">
+                    {% set children = node.get_children() %}
+                    <li{% if children %} class="nav-dropdown"{% endif %}>
+                        <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}"{% if children %} aria-expanded="false" aria-controls="nav-children-{{ node.id }}"{% endif %}>
                             {{ nav_icon(node.key) }}{{ _(node.label) }}
-                            {% if not node.is_leaf_node() %}
-                                <div class="nav-expand">&gt;</div>
-                            {% endif %}
                         </a>
-                        {% with children=node.get_children() %}
-                            {% if children %}<ul>{{ loop(children) }}</ul>{% endif %}
-                        {% endwith %}
+                        {% if children %}
+                            <ul id="nav-children-{{ node.id }}">{{ loop(children) }}</ul>
+                        {% endif %}
                     </li>
                     {% else %}
                         {% with children=node.get_children() %}{% if children %}{{ loop(children) }}{% endif %}{% endwith %}
                     {% endif %}
                 {% endfor %}
-                <li class="nav-about-item">
-                    <details class="nav-about-menu">
-                        <summary{% if request.path in (url('about'), url('status_all')) %} class="active"{% endif %}>{{ nav_icon('about') }}Giới thiệu {{ nav_icon('chevron') }}</summary>
-                        <ul>
-                            <li><a href="{{ url('about') }}" class="nav-about"{% if request.path == url('about') %} aria-current="page"{% endif %}>{{ nav_icon('about') }}Về CSATOJ</a></li>
-                            <li><a href="{{ url('status_all') }}" class="nav-status"{% if request.path == url('status_all') %} aria-current="page"{% endif %}>{{ nav_icon('status') }}Máy chấm</a></li>
-                        </ul>
-                    </details>
+                <li class="nav-about-item nav-about-menu nav-dropdown">
+                    <a href="{{ url('about') }}" class="nav-about{% if request.path in (url('about'), url('status_all'), url('csat_courses')) %} active{% endif %}" aria-expanded="false" aria-controls="nav-about-options"{% if request.path == url('about') %} aria-current="page"{% endif %}>{{ nav_icon('about') }}Giới thiệu</a>
+                    <ul id="nav-about-options">
+                        <li><a href="{{ url('csat_courses') }}"{% if request.path == url('csat_courses') %} aria-current="page"{% endif %}>{{ nav_icon('courses') }}Khóa học</a></li>
+                        <li><a href="{{ url('status_all') }}" class="nav-status"{% if request.path == url('status_all') %} aria-current="page"{% endif %}>{{ nav_icon('status') }}Máy chấm</a></li>
+                    </ul>
                 </li>
                 {% for link in public_nav_links if link.key == 'roadmap' %}
                     <li><a href="{{ link.path }}" class="nav-{{ link.key }}{% if request.path == link.path %} active{% endif %}"{% if request.path == link.path %} aria-current="page"{% endif %}>{{ nav_icon(link.key) }}{{ link.label }}</a></li>
@@ -413,38 +367,7 @@
     </div>
     <div id="nav-shadow"></div>
 </nav>
-<script>
-    // The switch flips the stylesheets on the spot and only tells the server afterwards:
-    // the POST persists the choice (profile for logged-in users, cookie otherwise) but
-    // nothing on screen waits for it.
-    (function () {
-        var toggle = document.getElementById('theme-toggle');
 
-        // #set_theme lives in the footer, which this script runs before: look it up at click time.
-        function themeForm() {
-            return document.getElementById('set_theme');
-        }
-
-        function sync() {
-            var dark = window.siteTheme.get() === 'dark';
-            toggle.setAttribute('aria-checked', dark ? 'true' : 'false');
-            document.body.setAttribute('data-theme', dark ? 'dark' : 'light');
-        }
-
-        sync();
-        toggle.addEventListener('click', function () {
-            var next = window.siteTheme.get() === 'dark' ? 'light' : 'dark';
-            window.siteTheme.apply(next);
-            sync();
-            var form = themeForm();
-            if (form)
-                $.post(form.getAttribute('action'), {
-                    csrfmiddlewaretoken: $(form).find('input[name=csrfmiddlewaretoken]').val(),
-                    theme: next
-                });
-        });
-    })();
-</script>
 {% if request.in_contest %}
     {% set current_contest = request.participation.contest %}
     <div id="contest-info">
@@ -500,13 +423,13 @@
     {% endif %}
 
     {% block bodyend %}{% endblock %}
-    {% block contact_dock %}{% endblock %}
+    {% block contact_dock %}{% include 'public/contact.html' %}{% endblock %}
 
     <footer>
         <div class="csat-footer-links" aria-label="Khám phá CSAT">
             <a href="{{ url('about') }}">Giới thiệu</a>
             <a href="{{ url('roadmap') }}">Road map</a>
-            <a href="https://portal.csatoj.vn/lo-trinh">Khóa học</a>
+            <a href="{{ url('csat_courses') }}">Khóa học</a>
             <a href="https://portal.csatoj.vn/">CSAT Portal</a>
         </div>
         <span id="footer-content">
@@ -524,5 +447,9 @@
         </span>
     </footer>
 </div>
+{% if csat_welcome_enabled() and request.user.is_authenticated %}
+    {% include 'public/welcome.html' %}
+    <script defer src="{{ static('csat-welcome.js') }}?v={{ STYLE_VERSION }}"></script>
+{% endif %}
 </body>
 </html>

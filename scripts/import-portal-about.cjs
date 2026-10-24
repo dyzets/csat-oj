@@ -59,6 +59,11 @@ function prepare(section) {
 // Validate all transformations before writing any output.
 const generated = selected.map(name => {
     let section = prepare(sections.get(name));
+    if (name === 'home-final') {
+        const description = '<p>Bạn đang học đến đâu, muốn hiểu thêm điều gì?<br/>Cùng CSAT tìm một hướng đi phù hợp.</p>';
+        if (!section.includes(description)) throw new Error('Portal final description changed; review OJ adaptation.');
+        section = section.replace(description, '');
+    }
     if (name === 'home-why') {
         const marker = '<div class="why-branch-code" aria-hidden="true"><span>↳</span>connect.parent(tutor);</div>';
         if (!section.includes(marker)) throw new Error('Portal parent branch changed; review CTA placement.');
@@ -92,6 +97,6 @@ const checksums = Object.fromEntries([...sourceFiles, ...styles.map(name => 'com
 fs.writeFileSync(path.join(root, 'resources/csat-public/source.json'), JSON.stringify({
     repository: 'CtyGiaDinhCSAT', revision, files: sourceFiles, styles, images: [...assets].sort(),
     sections: selected, checksums,
-    adaptations: ['Absolute Portal URLs', 'CSS image URLs relative to bundled styles', 'Parents CTA in ecosystem', 'OJ-owned hero, four-tutor team and footer; no lesson timeline'],
+    adaptations: ['Absolute Portal URLs', 'CSS image URLs relative to bundled styles', 'Parents CTA in ecosystem', 'OJ-owned hero, four-tutor team and footer; no lesson timeline', 'OJ final CTA omits the introductory question/description'],
 }, null, 2) + '\n');
 console.log(`Imported ${selected.length} Portal sections, ${assets.size} images, revision ${revision}`);

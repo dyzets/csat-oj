@@ -48,3 +48,7 @@ Disallow: /user/$
 Disallow: /users/find/$
 Disallow: /user/*/submissions
 Disallow: /widgets
+Disallow: /csat/welcome/
+
+Sitemap: https://csatoj.vn/sitemap.xml
+Sitemap: https://csatoj.vn/sitemap-csat.xml

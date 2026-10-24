@@ -14,8 +14,8 @@ cache navigation. There is no React, Next.js, API credential or student state.
 `runtime.js` and `roadmap.css` adapt Portal's `lib/self-study-runtime.js` and
 `components/marketing/self-study-roadmap.css`. The adaptations use the OJ header
 for viewport offsets, `body[data-theme]` for theme, and a non-`nav` class picker
-to avoid the OJ's global navbar rules. The contact dock is hidden on this page
-because the map toolbar occupies the lower viewport. The enrollment link opens
+to avoid the OJ's global navbar rules. The shared contact dock sits above the map
+toolbar; its offset follows toolbar resizing. The enrollment link opens
 the existing consultation section at `https://portal.csatoj.vn/lo-trinh#tu-van`.
 
 Desktop diagrams use native document scrolling. At widths up to 680px, the body

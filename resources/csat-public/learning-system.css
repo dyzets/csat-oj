@@ -1,0 +1,148 @@
+/* OJ adaptations stay outside imported Portal styles and markup. */
+.csat-oj-hero__eyebrow > span {
+    font-size: 0;
+}
+.csat-oj-hero__eyebrow > span::after {
+    content: '';
+    display: block;
+    width: 62px;
+    height: 20px;
+    background: currentColor;
+    mask: url('../icons/csat-wordmark-solid.svg') center / contain no-repeat;
+}
+.csat-public .home-why { background: transparent; }
+.csat-public .why-background { display: none; }
+@media (min-width: 901px) {
+    .csat-public .why-root { margin-block: 40px; }
+    .csat-public .why-wires { height: 100%; min-height: 260px; }
+}
+.csat-public .why-root-body {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px 46px;
+    text-align: center;
+}
+.csat-public .why-root-body > div { min-width: 0; width: 100%; }
+.csat-public .why-root-body strong {
+    display: block;
+    font-size: 0;
+    width: min(100%, 296px);
+    margin-inline: auto;
+    aspect-ratio: 2406 / 338;
+    background: currentColor;
+    mask: url('../icons/csat-tutor-wordmark.svg') center / contain no-repeat;
+}
+.csat-public .why-root-code { line-height: 1.7; text-wrap: balance; }
+.csat-public .why-terminal-bar small { flex: 1; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.csat-public .why-branch :is(h3, li, .why-branch-code) { overflow-wrap: anywhere; }
+.csat-public .why-branch .btn {
+    align-self: flex-start;
+    max-width: calc(100% - 48px);
+    margin: 0 24px 24px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.csat-public .why-branch-heading { align-items: flex-start; }
+.csat-public .why-branch-heading > div { min-width: 0; }
+.csat-public .home-page .why-branch h3 {
+    font: 900 clamp(26px, 2.4vw, 34px)/1.12 var(--font);
+    text-transform: uppercase;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+.csat-public .why-branch li strong { display: inline; }
+.csat-public .why-binary {
+    position: absolute;
+    inset-block: 0;
+    width: 30px;
+    overflow: hidden;
+    color: var(--lime);
+    opacity: .18;
+    pointer-events: none;
+    user-select: none;
+    z-index: -1;
+}
+.csat-public .why-binary--left { left: 8px; }
+.csat-public .why-binary--right { right: 8px; }
+.csat-public .why-binary-track {
+    display: block;
+    font: 11px/20px monospace;
+    letter-spacing: 3px;
+    animation: csat-binary-flow 16s linear infinite;
+    animation-play-state: paused;
+}
+.csat-public .why-binary-track > span { display: block; white-space: pre; }
+.csat-public .why-binary--right .why-binary-track { animation-direction: reverse; }
+.csat-public .why-root[data-binary-running] .why-binary-track { animation-play-state: running; }
+@keyframes csat-binary-flow { to { transform: translateY(-50%); } }
+@media (max-width: 600px) {
+    .csat-public .why-root-body { padding: 22px 42px; }
+    .csat-public .why-branch .btn { max-width: calc(100% - 40px); margin-inline: 20px; }
+}
+.csat-public .why-branch {
+    align-self: start;
+    height: auto;
+    min-height: 0;
+    transition: translate 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+@media (min-width: 901px) {
+    /* Upper cards meet their circuit ports without stretching their content. */
+    .csat-public .why-practice, .csat-public .why-community { align-self: end; }
+}
+.csat-public .why-branch:is(:hover, :focus-within) {
+    translate: 0 -5px;
+    box-shadow: 4px 5px 0 color-mix(in srgb, var(--branch-color) 24%, transparent);
+}
+.csat-public .why-wires path {
+    transition: stroke-width 180ms var(--ease), filter 180ms var(--ease);
+}
+.csat-public .why-wires .why-circuit-pulse {
+    opacity: 0;
+    stroke-width: 4;
+    stroke-dasharray: 10 90;
+    stroke-dashoffset: 100;
+    pointer-events: none;
+}
+.csat-public .why-tree:has(.why-practice:is(:hover, :focus-within)) .why-wire-practice,
+.csat-public .why-tree:has(.why-community:is(:hover, :focus-within)) .why-wire-community,
+.csat-public .why-tree:has(.why-mentors:is(:hover, :focus-within)) .why-wire-mentors,
+.csat-public .why-tree:has(.why-parents:is(:hover, :focus-within)) .why-wire-parents {
+    stroke-width: 3;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--blue) 45%, transparent));
+}
+.csat-public .why-tree:has(.why-practice:is(:hover, :focus-within)) .why-wire-practice.why-circuit-pulse,
+.csat-public .why-tree:has(.why-community:is(:hover, :focus-within)) .why-wire-community.why-circuit-pulse,
+.csat-public .why-tree:has(.why-mentors:is(:hover, :focus-within)) .why-wire-mentors.why-circuit-pulse,
+.csat-public .why-tree:has(.why-parents:is(:hover, :focus-within)) .why-wire-parents.why-circuit-pulse {
+    stroke: var(--lime);
+    stroke-width: 4;
+    animation: csat-circuit-signal 850ms linear both;
+}
+@keyframes csat-circuit-signal {
+    0% { opacity: 0; stroke-dashoffset: 100; }
+    12%, 80% { opacity: 1; }
+    100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@media (max-width: 900px) {
+    .csat-public .why-branch:is(:hover, :focus-within)::before {
+        background: var(--branch-color);
+        box-shadow: 0 0 4px var(--branch-color);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .csat-public .why-binary-track { animation: none; }
+    .csat-public .why-branch, .csat-public .why-wires path { transition: none; }
+    .csat-public .why-branch:is(:hover, :focus-within) { translate: none; }
+    .csat-public .why-wires .why-circuit-pulse { animation: none !important; }
+}
+@media print {
+    .csat-public .why-binary { display: none; }
+    .csat-public .why-wires, .csat-public .why-background { display: none; }
+    .csat-public .why-branch { translate: none !important; box-shadow: none !important; }
+}

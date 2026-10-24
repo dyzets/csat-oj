@@ -15,4 +15,6 @@ settings.configure(
     USE_TZ=True,
 )
 django.setup()
-sys.exit(bool(DiscoverRunner(verbosity=2).run_tests(['judge.tests.test_portal_api'])))
+sys.exit(bool(DiscoverRunner(verbosity=2).run_tests([
+    'judge.tests.test_portal_api', 'judge.tests.test_portal_v2_access',
+])))

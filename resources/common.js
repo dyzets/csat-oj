@@ -120,6 +120,38 @@ window.fix_div = function (div, height) {
 
 $(function () {
     var $nav_list = $('#nav-list');
+    var $dropdowns = $nav_list.find('.nav-dropdown');
+    var inlineNavigation = window.matchMedia('(max-width: 1400px)');
+    function setNavDropdown(element, open) {
+        $(element).toggleClass('is-open', open).children('a').attr('aria-expanded', String(open || inlineNavigation.matches));
+    }
+    function closeNavDropdowns() {
+        $dropdowns.each(function () { setNavDropdown(this, false); });
+    }
+    closeNavDropdowns();
+    inlineNavigation.addEventListener('change', closeNavDropdowns);
+    $dropdowns.on('mouseenter', function () {
+        if (window.matchMedia('(min-width: 1401px) and (hover: hover) and (pointer: fine)').matches) {
+            $dropdowns.not(this).not($(this).parents('.nav-dropdown')).each(function () { setNavDropdown(this, false); });
+            setNavDropdown(this, true);
+        }
+    }).on('mouseleave', function () {
+        if (!this.contains(document.activeElement)) setNavDropdown(this, false);
+    }).on('focusout', function () {
+        var element = this;
+        setTimeout(function () {
+            if (!element.contains(document.activeElement) && !element.matches(':hover')) setNavDropdown(element, false);
+        }, 0);
+    });
+    $dropdowns.children('a').on('keydown', function (event) {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== ' ') return;
+        event.preventDefault();
+        event.stopPropagation();
+        var element = this.parentElement;
+        setNavDropdown(element, !inlineNavigation.matches);
+        var $links = $(element).children('ul').children('li').children('a');
+        (event.key === 'ArrowUp' ? $links.last() : $links.first()).trigger('focus');
+    });
     $('#navicon').click(function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -147,6 +179,7 @@ $(function () {
     });
 
     $nav_list.find('li a').each(function () {
+        if ($(this).parent().hasClass('nav-dropdown')) return;
         if (!$(this).siblings('ul').length)
             return;
         $(this).on('contextmenu', function (event) {
@@ -163,12 +196,20 @@ $(function () {
     $('html').click(function () {
         $nav_list.removeClass('show-list');
         $('#navicon').attr('aria-expanded', 'false').removeClass('hover');
-        $('.nav-account-menu, .nav-about-menu').prop('open', false);
+        $('.nav-account-menu').prop('open', false);
+        closeNavDropdowns();
     });
 
     $nav_list.on('keydown', function (event) {
-        if (event.key === 'Escape' && $('.nav-account-menu[open], .nav-about-menu[open]').length) {
-            $('.nav-account-menu[open], .nav-about-menu[open]').prop('open', false).children('summary').trigger('focus');
+        if (event.key === 'Escape' && $dropdowns.filter('.is-open').length) {
+            var dropdown = $(event.target).closest('.nav-dropdown.is-open')[0] || $dropdowns.filter('.is-open').last()[0];
+            setNavDropdown(dropdown, false);
+            $(dropdown).children('a').trigger('focus');
+            event.stopPropagation();
+            return;
+        }
+        if (event.key === 'Escape' && $('.nav-account-menu[open]').length) {
+            $('.nav-account-menu[open]').prop('open', false).children('summary').trigger('focus');
             event.stopPropagation();
             return;
         }

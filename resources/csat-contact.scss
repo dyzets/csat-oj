@@ -1,10 +1,11 @@
 @use "vars" as *;
 
 .csat-contact {
+    --contact-offset: 24px;
     position: fixed;
     z-index: 999;
     right: 20px;
-    bottom: 24px;
+    bottom: var(--contact-offset);
     font-family: $ui-fonts;
     [hidden] { display: none !important; }
 }
@@ -28,7 +29,7 @@
     bottom: calc(100% + 12px);
     right: 0;
     width: min(300px, calc(100vw - 32px));
-    max-height: calc(100dvh - 180px);
+    max-height: calc(100dvh - var(--contact-offset) - 84px);
     overflow: auto;
     padding: 14px;
     border: 2px solid $color_primary100;
@@ -36,15 +37,25 @@
     background: $color_pageBg;
     color: $color_primary100;
     box-shadow: 4px 4px 0 $shadow_hard;
-    strong { display: block; padding: 4px 10px 10px; }
-    a { display: flex; flex-direction: column; padding: 10px; min-height: 44px; color: inherit; border-radius: 6px; }
-    a:hover { background: rgba($color_primary100, .07); }
-    a span { font-size: .85em; opacity: .8; }
+    display: grid;
+    gap: 8px;
+    > a, .csat-contact-email { display: flex; flex-direction: column; padding: 10px; min-height: 44px; color: var(--contact-ink) !important; }
+    a { background: transparent; border: 0; border-radius: 0; color: var(--contact-ink) !important; }
+    a:hover { text-decoration: underline; }
+    .csat-contact-advice { --contact-ink: #{if($is_light_theme, #59630c, #dbe77a)}; }
+    .csat-contact-zalo { --contact-ink: #{if($is_light_theme, #087f73, #73d9c7)}; }
+    .csat-contact-facebook { --contact-ink: #{if($is_light_theme, #2445b6, #a6b8ff)}; }
+    .csat-contact-email {
+        --contact-ink: #{if($is_light_theme, #874308, #f4bc79)};
+        a { display: flex; align-items: center; min-height: 44px; font-size: .85em; overflow-wrap: anywhere; }
+    }
+    a span { font-size: .85em; }
+    strong { font-weight: 800; }
 }
 .csat-contact :focus-visible { outline: 3px solid $csat-cobalt; outline-offset: 4px; }
 @media (max-width: 760px) {
-    .csat-contact { right: 12px; bottom: 16px; }
-    #csat-contact-toggle span { display: none; }
-    #csat-contact-toggle { padding: 12px; }
+    .csat-contact { right: 12px; --contact-offset: 16px; }
+    #csat-contact-toggle { padding: 10px 12px; font-size: 12px; }
 }
+body:has(.csat-roadmap-shell) .csat-contact { --contact-offset: 176px; }
 @media print { .csat-contact { display: none; } }

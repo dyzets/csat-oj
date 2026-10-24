@@ -56,7 +56,8 @@
     .csat-oj-hero {
         position: relative;
         isolation: isolate;
-        max-width: 1408px;
+        // 10% wider on laptop/desktop, still bounded by the fluid page gutter.
+        max-width: 1549px;
         grid-template-areas: "copy feed" "updates feed";
         grid-template-rows: auto 1fr;
         row-gap: 1.5rem;
@@ -114,6 +115,34 @@
             align-items: start;
         }
         .blog-sidebox { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+        .csat-home-widget {
+            border: 2px solid $color_primary90;
+            border-radius: 2px;
+            box-shadow: 3px 3px 0 $shadow_hard;
+            > h3 {
+                display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+                gap: 8px 12px;
+                border-radius: 0;
+                border-bottom: 2px solid $color_primary90;
+                background: rgba($csat-cobalt, if($is_light_theme, .045, .12));
+                padding: 12px 14px;
+                font: 800 1.05rem/1.4 $display-fonts;
+                white-space: normal !important; // Comment stream has a legacy inline nowrap.
+                > span { min-width: 0; max-width: 100%; }
+                .fa { float: none; flex-shrink: 0; margin: 0; }
+                img { max-width: 100% !important; height: auto; }
+            }
+            .table { border: 0; border-radius: 0; box-shadow: none; }
+            .users-table {
+                table-layout: fixed;
+                th { white-space: normal; overflow-wrap: anywhere; letter-spacing: .035em; }
+                th:first-child { width: 36px; }
+                th:last-child { width: 76px; }
+                td { overflow-wrap: anywhere; }
+                .user-name { padding-left: 10px; > div { max-width: 100%; } }
+            }
+            a:focus-visible { outline: 2px solid $color_link50; outline-offset: 2px; }
+        }
     }
 }
 @media (max-width: 900px) {

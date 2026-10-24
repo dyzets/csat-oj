@@ -1,18 +1,18 @@
-<aside class="csat-contact" aria-label="Liên hệ CSAT">
+{% set contact_label = 'Nhận gợi ý ngay!' if request.path.startswith(('/problem/', '/problems/')) or '/problems/' in request.path else 'Liên hệ CSAT' %}
+<aside class="csat-contact" aria-label="{{ contact_label }}">
     <div id="csat-contact-panel" class="csat-contact-panel" role="region" aria-label="Các kênh liên hệ" hidden>
-        <strong>Liên hệ CSAT</strong>
-        <a href="https://portal.csatoj.vn/login">Trang liên lạc <span>Dành cho phụ huynh và gia sư</span></a>
-        <a href="https://portal.csatoj.vn/lo-trinh#tu-van">Tư vấn học tập <span>Chia sẻ mục tiêu với CSAT</span></a>
-        <a href="https://portal.csatoj.vn/hoc-lieu-mien-phi">Học liệu miễn phí <span>Trao đổi cùng gia sư CSAT</span></a>
-        <a href="https://zalo.me/0917791599" target="_blank" rel="noopener noreferrer">Zalo <span>0917 791 599</span></a>
-        <a href="https://www.facebook.com/csat.tutor" target="_blank" rel="noopener noreferrer">Facebook <span>CSAT Tutor</span></a>
-        <a href="https://www.tiktok.com/@csat.tutor" target="_blank" rel="noopener noreferrer">TikTok <span>@csat.tutor</span></a>
-        <a href="mailto:contact@csatoj.vn">Email <span>contact@csatoj.vn</span></a>
+        <a class="csat-contact-advice" href="https://portal.csatoj.vn/lo-trinh#tu-van">Tư vấn học tập <span>Chia sẻ mục tiêu với CSAT</span></a>
+        <a class="csat-contact-zalo" href="https://zalo.me/0917791599" target="_blank" rel="noopener noreferrer">Zalo <span><strong>0917 791 599</strong></span></a>
+        <a class="csat-contact-facebook" href="https://www.facebook.com/csat.tutor" target="_blank" rel="noopener noreferrer">Facebook <span><strong>CSAT Tutor</strong></span></a>
+        <div class="csat-contact-email">Email
+            <a href="mailto:contact@csatoj.vn"><strong>contact@csatoj.vn</strong></a>
+            <a href="mailto:csattutor@gmail.com"><strong>csattutor@gmail.com</strong></a>
+        </div>
     </div>
-    <button id="csat-contact-toggle" type="button" aria-label="Liên hệ CSAT" aria-controls="csat-contact-panel" aria-expanded="false" hidden>
+    <button id="csat-contact-toggle" type="button" aria-label="{{ contact_label }}" aria-controls="csat-contact-panel" aria-expanded="false" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.5-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg>
-        <span>Liên hệ CSAT</span>
+        <span>{{ contact_label }}</span>
     </button>
-    <noscript><a class="csat-contact-fallback" href="mailto:contact@csatoj.vn">Liên hệ CSAT</a></noscript>
+    <noscript><a class="csat-contact-fallback" href="mailto:contact@csatoj.vn">{{ contact_label }}</a></noscript>
 </aside>
 <script src="{{ static('csat-public/contact.js') }}" defer></script>

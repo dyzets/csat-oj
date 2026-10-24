@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body_class %}csat-courses-page{% endblock %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block body %}
+<header class="csat-course-intro">
+    <p class="csat-kicker">KHÓA HỌC / CSAT TUTOR</p>
+    <h1>Từ nền tảng.<br>Đến hướng học tiếp.</h1>
+    <p>Chọn lớp bạn quan tâm. Cùng gia sư nhìn lại nền tảng, xác định mục tiêu và tìm nhịp học phù hợp.</p>
+</header>
+{% with course_grid=true %}{% include "public/course-carousel.html" %}{% endwith %}
+{% endblock %}

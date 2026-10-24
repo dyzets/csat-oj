@@ -2,6 +2,7 @@ import itertools
 import json
 from urllib.parse import quote
 
+from django.conf import settings
 from django.template.defaultfilters import filesizeformat
 from django.templatetags.static import static as django_static
 from jinja2 import pass_context
@@ -12,6 +13,7 @@ from statici18n.templatetags.statici18n import inlinei18n
 
 from judge.highlight_code import highlight_code
 from judge.user_translations import gettext
+from judge.utils.public_courses import public_courses
 from . import (camo, datetime, filesize, format, gravatar, language, markdown, rating, reference, render, social,
                spaceless, submission, timedelta)
 from . import registry
@@ -26,6 +28,8 @@ registry.function('ordinal', lambda n: '%d%s' % (n, 'tsnrhtdd'[(n // 10 % 10 != 
 registry.function('inlinei18n', inlinei18n)
 registry.function('mptt_tree', get_cached_trees)
 registry.function('user_trans', gettext)
+registry.function('csat_courses', public_courses)
+registry.function('csat_welcome_enabled', lambda: settings.CSAT_WELCOME_ENABLED)
 
 
 @registry.function

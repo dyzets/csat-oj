@@ -9,7 +9,7 @@ import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from jinja2 import ChainableUndefined, Environment, FileSystemLoader, nodes
 from jinja2.ext import Extension
@@ -35,13 +35,14 @@ class PreviewExtension(Extension):
 
 class Nav(SimpleNamespace):
     def is_leaf_node(self):
-        return True
+        return not self.get_children()
 
     def get_children(self):
-        return []
+        return getattr(self, 'children', [])
 
 
 URLS = {'home': '/', 'about': '/about/', 'roadmap': '/roadmap/', 'problem_list': '/problems/',
+        'csat_courses': '/khoa-hoc/', 'csat_onboarding:claim': '/csat/welcome/claim/',
         'contest_list': '/contests/', 'exams_list': '/exams-list/', 'auth_login': '/accounts/login/',
         'registration_register': '/accounts/register/', 'set_language': '/i18n/setlang/',
         'set_theme': '/accounts/theme/', 'blog_modern_list': '/blogs/', 'admin:index': '/admin/',
@@ -74,6 +75,9 @@ for name in ('escapejs', 'seconds', 'timedelta', 'item_title', 'truncatechars_ht
     env.filters.setdefault(name, lambda value, *args, **kwargs: value)
 env.filters['htmltojs'] = lambda value: Markup(json.dumps(str(value)))
 env.globals.update(url=url, static=lambda path: '/static/' + path, mptt_tree=lambda items: items,
+                   csat_courses=lambda: json.loads(
+                       (ROOT / 'resources/csat-public/courses/catalog.json').read_text(encoding='utf-8')),
+                   csat_welcome_enabled=lambda: True,
                    inlinei18n=lambda language: Markup(
                        'window.gettext=s=>s;window.pgettext=(c,s)=>s;window.ngettext=(s,p,n)=>n===1?s:p;'),
                    _=translate, safe=Markup, render_django=lambda value, **kwargs: Markup(value),
@@ -83,8 +87,9 @@ env.globals.update(url=url, static=lambda path: '/static/' + path, mptt_tree=lam
                    gravatar=lambda user, size: '/static/icons/favicon-32x32.png')
 
 
-def render(path, show_all_blogs=False, role='guest', organization=False):
+def render(path, show_all_blogs=False, role='guest', organization=False, welcome_preview=False):
     routes = {'/': ('home.html', 'Trang chủ'), '/about/': ('public/about.html', 'Giới thiệu CSAT'),
+              '/khoa-hoc/': ('public/courses.html', 'Khóa học'),
               '/problems/': ('problem/list.html', 'Bài tập'),
               '/status/': ('base.html', 'Máy chấm — dữ liệu xem trước'),
               '/roadmap/': ('roadmap.html', 'Road map'),
@@ -99,7 +104,8 @@ def render(path, show_all_blogs=False, role='guest', organization=False):
                                                    has_perm=lambda permission: role == 'admin'),
                               path=path, in_contest=False, resolver_match=SimpleNamespace(view_name=template),
                               get_full_path=lambda: path,
-                              build_absolute_uri=lambda *args: 'http://localhost:8767' + path)
+                              build_absolute_uri=lambda location=None: urljoin('http://localhost:8767' + path,
+                                                                               location or path))
     request.profile = SimpleNamespace(display_name='Học sinh CSAT')
     if organization:
         request.organization = SimpleNamespace(slug='preview', name='Câu lạc bộ Lập trình thi đấu CSAT',
@@ -107,16 +113,19 @@ def render(path, show_all_blogs=False, role='guest', organization=False):
     navigation = [Nav(path='/problems/', label='Bài tập', key='problems'),
                   Nav(path='/contests/', label='Kỳ thi', key='contest'),
                   Nav(path='/exams-list/', label='Thư viện đề', key='exams'),
-                  Nav(path='/users/', label='Thành viên', key='user'),
+                  Nav(id=4, path='/users/', label='Thành viên', key='user',
+                      children=[Nav(id=5, path='/organizations/', label='Tổ chức', key='organizations')]),
                   Nav(path='/status/', label='Máy chấm', key='status')]
     extra = [dict(key='about', label='Giới thiệu', path='/about/'),
              dict(key='roadmap', label='Road map', path='/roadmap/'),
              dict(key='courses', label='Khóa học', path='https://portal.csatoj.vn/lo-trinh'),
              dict(key='portal', label='CSAT Portal', path='https://portal.csatoj.vn/')]
-    context = dict(request=request, title=title, LANGUAGE_CODE='vi', SITE_NAME='CSATOJ',
+    context = dict(request=request, title=title, welcome_preview=welcome_preview,
+                   LANGUAGE_CODE='vi', SITE_NAME='CSATOJ',
                    SITE_LONG_NAME='CSAT Online Judge', SITE_THEME_NAME='light', LIGHT_STYLE_CSS='style.css',
                    DARK_STYLE_CSS='dark/style.css', STYLE_VERSION='preview', INLINE_JQUERY=True,
                    INLINE_FONTAWESOME=True, site=SimpleNamespace(domain='localhost:8767'), DMOJ_SCHEME='http',
+                   DMOJ_CANONICAL='csatoj.vn',
                    misc_config={}, nav_bar=navigation, nav_tab=[], public_nav_links=extra, REGISTRATION_OPEN=True,
                    LOGIN_RETURN_PATH=path, posts=[], comments=[], new_problems=[], UNREAD_NOTIFICATION_COUNT=1,
                    page_obj=SimpleNamespace(has_other_pages=lambda: False))
@@ -176,7 +185,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         try:
-            if path.startswith('/static/'):
+            documents = {'/robots.txt': (ROOT / 'robots.txt', 'text/plain; charset=utf-8'),
+                         '/sitemap-csat.xml': (ROOT / 'resources/csat-public/sitemap.xml', 'application/xml')}
+            if path in documents:
+                resource, mime = documents[path]
+                data = resource.read_bytes()
+            elif path.startswith('/static/'):
                 resource = (ROOT / 'resources' / path.removeprefix('/static/')).resolve()
                 if not resource.is_relative_to((ROOT / 'resources').resolve()):
                     raise FileNotFoundError(path)
@@ -188,7 +202,8 @@ class Handler(BaseHTTPRequestHandler):
                 query = parse_qs(urlsplit(self.path).query)
                 show_all = query.get('show_all_blogs') == ['true']
                 role = query.get('role', ['guest'])[0]
-                data = render(path, show_all, role, path.startswith('/organization/'))
+                data = render(path, show_all, role, path.startswith('/organization/'),
+                              query.get('welcome_preview') == ['1'])
                 mime = 'text/html; charset=utf-8'
             self.send_response(200)
             self.send_header('Content-Type', mime)

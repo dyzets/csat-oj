@@ -9,6 +9,7 @@ from judge.models.exam import ExamCategory, ExamTag, ExamTagProblemPoint, ExamUs
 from judge.models.interface import BlogPost, BlogPostTag, BlogVote, MiscConfig, NavigationBar, validate_regex
 from judge.models.mentor import Mentor, MentorAchievement, MentorArticle
 from judge.models.notification import Notification, make_notification
+from judge.models.portal import PortalLink, PortalLinkEvent
 from judge.models.problem import LanguageLimit, License, Problem, ProblemClarification, ProblemGroup, ProblemTag, \
     ProblemTranslation, ProblemType, Solution, SubmissionSourceAccess, TranslatedProblemQuerySet
 from judge.models.problem_data import CHECKERS, ProblemData, ProblemTestCase, problem_data_storage, \

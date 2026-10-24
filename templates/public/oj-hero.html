@@ -7,7 +7,8 @@
             <p class="csat-oj-hero__description">Không gian luyện lập trình thi đấu và tư duy thuật toán của CSAT.
                 Từ ý tưởng đến lời giải được kiểm chứng — luyện đều, hiểu sâu, tiến bộ qua từng bài toán.</p>
         {% else %}
-            <h1 id="oj-hero-title" class="csat-oj-hero__headline"><span>Lập trình</span> <span>thi đấu.</span> <span>Tư duy</span> <span>thuật toán.</span></h1>
+            <h1 id="oj-hero-title" class="sr-only">CSAT Online Judge</h1>
+            {% include "public/home-hero-art.html" %}
         {% endif %}
         <div class="csat-oj-hero__actions{% if not about_hero|default(false) %} csat-oj-hero__actions--home{% endif %}">
             {% if not about_hero|default(false) %}
@@ -25,7 +26,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v7a4 4 0 0 0 4 4h6M8 5h6a4 4 0 0 1 4 4v8"/></svg>
             </a>
         </div>
-        {% if not request.user.is_authenticated %}
+        {% if about_hero|default(false) and not request.user.is_authenticated %}
             <p class="csat-oj-hero__account">Bắt đầu hành trình tự luyện? <a href="{{ url('registration_register') }}">Tạo tài khoản</a></p>
         {% endif %}
     </div>

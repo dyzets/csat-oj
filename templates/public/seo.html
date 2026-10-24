@@ -1,0 +1,21 @@
+{# CSAT-owned metadata. Problem/contest/blog metadata remains owned by DMOJ. #}
+{% set csat_metadata = {
+    '/': {
+        'title': 'CSATOJ — Lập trình thi đấu và tư duy thuật toán',
+        'description': 'Luyện lập trình thi đấu và tư duy thuật toán cùng CSATOJ: kho bài tập, đề thi, chấm bài tự động, kỳ thi và lộ trình học cùng CSAT.'
+    },
+    '/about/': {
+        'title': 'Về CSATOJ — CSAT Online Judge',
+        'description': 'Tìm hiểu CSAT Online Judge: hệ thống luyện lập trình thi đấu, gia sư hướng dẫn và kết nối phụ huynh đồng hành cùng con trên CSAT Portal.'
+    },
+    '/khoa-hoc/': {
+        'title': 'Khóa học lập trình CSAT — Các lớp A, B, C, E, K',
+        'description': 'Khám phá các lớp A, B, C, E, K của CSAT: đối tượng, nội dung, lộ trình và học phí. Xem chi tiết và đăng ký học trên CSAT Portal.'
+    }
+}.get(request.path) %}
+
+{% macro csat_icons() %}
+    <link rel="icon" href="{{ static('csat-brand/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{{ static('csat-brand/favicon.svg') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ static('csat-brand/apple-touch-icon.png') }}">
+{% endmacro %}

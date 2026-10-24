@@ -101,11 +101,16 @@ def paged_list_view(view, name):
 
 
 urlpatterns = [
+    path('', include('csat_public.urls')),
     path('api/csat/v1/', include('judge.csat_portal.urls')),
+    path('api/csat/v2/', include('judge.csat_portal.urls_v2')),
+    path('csat/welcome/', include('csat_onboarding.urls')),
     path('', blog.PostList.as_view(template_name='home.html', title=_('Home')), kwargs={'page': 1}, name='home'),
     path('about/', TitledTemplateView.as_view(template_name='public/about.html', title='Giới thiệu CSAT'),
          name='about'),
     path('roadmap/', TitledTemplateView.as_view(template_name='roadmap.html', title='Road map'), name='roadmap'),
+    path('khoa-hoc/', TitledTemplateView.as_view(template_name='public/courses.html', title='Khóa học'),
+         name='csat_courses'),
     path('500/', exception),
     path('admin/', admin.site.urls),
     path('i18n/', include('django.conf.urls.i18n')),

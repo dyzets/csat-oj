@@ -54,6 +54,7 @@
     "Absolute Portal URLs",
     "CSS image URLs relative to bundled styles",
     "Parents CTA in ecosystem",
-    "OJ-owned hero, four-tutor team and footer; no lesson timeline"
+    "OJ-owned hero, four-tutor team and footer; no lesson timeline",
+    "OJ final CTA omits the introductory question/description"
   ]
 }

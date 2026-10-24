@@ -1,5 +1,28 @@
 @use "vars" as *;
 
+// Framed brand image with labels along its lower edge.
+.csat-code-art {
+    position: relative;
+    min-width: 0;
+    margin: 0 0 1.5rem;
+    color: var(--oj-ink);
+    &__chip { position: relative; min-width: 0; }
+    &__logo {
+        overflow: hidden;
+        border: 2px solid $csat-ink;
+        background: #fffefa;
+        img { display: block; width: 100%; height: auto; }
+    }
+    &__chip-label {
+        position: absolute; left: 12px; right: 12px; bottom: 0;
+        transform: translateY(50%);
+        display: flex; justify-content: space-between; gap: 8px;
+        font: 400 11px/1.4 $monospace-fonts;
+        color: #252357;
+        > span { padding: 1px 4px; background: #fffefa; }
+    }
+}
+
 // Component aliases use the existing theme's semantic palette.
 .csat-ecosystem {
     --ecosystem-surface: #{$color_pageBg};
@@ -59,44 +82,43 @@
     --art-ink: #{$csat-ink};
     --art-paper: #{$color_pageBg};
     position: absolute;
-    inset: 0 0 -3rem;
+    // Decorations begin below the hero image/actions and stay behind content.
+    inset: max(40rem, 42%) 0 -3rem;
     z-index: -1;
     overflow: clip;
     pointer-events: none;
     color: var(--oj-accent);
     opacity: 0.28;
-    --art-size: clamp(7rem, 14vw, 14rem);
+    --art-size: clamp(7rem, 12vw, 13rem);
 
     &__orbit {
-        position: absolute;
-        top: 20%;
-        left: 4%;
-        width: 48%;
-        height: clamp(16rem, 36vw, 32rem);
-        border: 2px dashed currentColor;
-        border-radius: 50%;
-        opacity: 0.4;
-        transform: rotate(-14deg);
+        display: none;
     }
     &__icon { position: absolute; width: var(--art-size); height: var(--art-size); }
-    &__icon--spark { top: 3%; left: 24%; color: var(--oj-orange); transform: rotate(12deg); }
-    &__icon--code { top: 26%; left: -2%; transform: rotate(-14deg); }
-    &__icon--trophy { top: 48%; left: -3%; transform: rotate(-18deg); }
-    &__icon--graph { top: 37%; left: 30%; }
-    &__icon--bolt { top: 70%; left: 28%; color: var(--oj-orange); transform: rotate(10deg); }
-    &__icon--terminal { top: 64%; right: -3%; transform: rotate(12deg); }
-    &__icon--check { bottom: 0; left: 5%; transform: rotate(-12deg); }
-    &__icon--arrow { bottom: 0; right: 22%; color: var(--oj-orange); transform: rotate(-12deg); }
+    &__icon--spark { top: 0; right: -2%; color: var(--oj-orange); transform: rotate(12deg); }
+    &__icon--code { top: 5%; left: -3%; transform: rotate(-14deg); }
+    &__icon--trophy { top: 34%; left: -3%; transform: rotate(-18deg); }
+    &__icon--graph { bottom: 20%; left: 24%; }
+    &__icon--bolt { bottom: 12%; left: 5%; color: var(--oj-orange); transform: rotate(10deg); }
+    &__icon--terminal { top: 38%; right: -3%; transform: rotate(12deg); }
+    &__icon--check { bottom: 0; left: 3%; transform: rotate(-12deg); }
+    &__icon--arrow { bottom: -1%; left: 35%; color: var(--oj-orange); transform: rotate(-12deg); }
+}
+@media (min-width: 1600px) {
+    .csat-feed-art {
+        // Use the free page gutters on wide screens without extending the page.
+        inset-inline: calc(-1 * min(128px, (100vw - 1600px) / 2));
+    }
 }
 @media (max-width: 900px) {
     .csat-feed-art {
         --art-size: clamp(5.5rem, 20vw, 10rem);
-        &__orbit { width: 85%; height: 18rem; left: 5%; transform: none; }
-        &__icon--spark { top: 3rem; left: auto; right: 0; }
-        &__icon--code { top: 25%; }
-        &__icon--graph { top: 40%; left: auto; right: -3%; }
-        &__icon--trophy { top: 76%; }
-        &__icon--bolt { top: 86%; left: auto; right: 0; }
+        inset-block-start: max(42rem, 35%);
+        &__icon--spark { top: 2%; right: 0; }
+        &__icon--code { top: 8%; }
+        &__icon--graph { bottom: 30%; left: auto; right: -3%; }
+        &__icon--trophy { top: 64%; }
+        &__icon--bolt { bottom: 14%; left: auto; right: 0; }
         &__icon--check { bottom: 1%; }
     }
 }
@@ -134,13 +156,6 @@
         .csat-oj-hero__copy h1 { font-size: clamp(2.25rem, 4.1vw, 4.5rem); }
         .csat-oj-hero__art { padding-top: 1rem; padding-bottom: 2.5rem; }
     }
-    h1.csat-oj-hero__headline {
-        font-size: clamp(2.5rem, 4vw, 4rem);
-        line-height: 1.08;
-        span { display: block; color: inherit; }
-        span:nth-child(n+3) { color: var(--oj-accent); }
-    }
-
     &__copy { min-width: 0; }
 
     &__eyebrow {
@@ -207,7 +222,7 @@
         padding: 0.8rem 1rem;
         background: var(--oj-paper);
         color: var(--oj-ink);
-        box-shadow: 4px 4px 0 $shadow_hard;
+        box-shadow: none;
         font-weight: 750;
         font-size: 0.95rem;
         line-height: 1.35;
@@ -216,8 +231,10 @@
 
         &--primary { background: $csat-cobalt; color: #fff; border-color: $csat-ink; }
         &--learn { background: $csat-lime; color: $csat-ink; border-color: $csat-ink; }
-        &:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 $shadow_hard; }
-        &:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 $shadow_hard; }
+        @media (hover: hover) and (pointer: fine) {
+            &:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 $shadow_hard; }
+            &:hover:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 $shadow_hard; }
+        }
         &:focus-visible { outline: 3px solid var(--oj-accent); outline-offset: 5px; }
         svg { flex-shrink: 0; }
     }

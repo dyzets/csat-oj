@@ -1,5 +1,10 @@
 # API CSATOJ → Portal phụ huynh
 
+Kế hoạch mở rộng học sinh–tài khoản, lớp–tổ chức và buổi–nhiều contest ngày
+23/10/2026: [PORTAL_OJ_LINKING_PLAN.md](PORTAL_OJ_LINKING_PLAN.md).
+API v2 đã có mã local, chưa bật production; xem [hợp đồng và triển khai v2](PORTAL_API_V2.md).
+Hợp đồng v1 bên dưới được giữ nguyên. Phần hiện trạng 19/10 là mốc trước tích hợp v2.
+
 Trạng thái 19/10/2026: đã chuẩn bị mã local, chưa bật production. Người dùng yêu
 cầu bật production và sẽ cung cấp nơi cấu hình. Portal hiện chưa gọi API, chưa có
 mapping học sinh–tài khoản OJ. API này là phần mở rộng riêng, không đổi API sync VNOJ.

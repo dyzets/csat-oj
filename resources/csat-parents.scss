@@ -1,0 +1,24 @@
+@use "vars" as *;
+.csat-parent-section {
+    --parent-surface: #{$color_pageBg}; --parent-ink: #{$color_primary90};
+    --parent-rule: #{$color_primary50}; --parent-accent: #{$color_link50};
+    text-align: center; margin: $space-48 auto; padding: $space-24; max-width: 1200px;
+    color: var(--parent-ink);
+    position: relative; isolation: isolate;
+    &::before {
+        content: ''; position: absolute; inset: 0 -2%; z-index: -1; pointer-events: none;
+        background: radial-gradient(ellipse at 22% 38%, rgba($csat-cobalt, .11), transparent 58%),
+                    radial-gradient(ellipse at 80% 65%, rgba($csat-lime, .18), transparent 56%);
+    }
+    > h2 { font: 900 clamp(28px, 4vw, 44px)/1.1 $display-fonts; }
+    .csat-parent-caption { font: 700 13px $monospace-fonts; margin: $space-24 0; }
+    .csat-parent-map { display: grid; grid-template-columns: 1fr 1.25fr 1fr; grid-template-rows: repeat(2, auto); gap: $space-32; align-items: center; position: relative; padding: $space-24 0; }
+    .csat-parent-map::before { content: ''; position: absolute; inset: 25% 12%; border: 2px solid var(--parent-rule); z-index: -1; }
+    .csat-parent-node { background: var(--parent-surface); border: 2px solid var(--parent-rule); padding: $space-20; box-shadow: 5px 5px 0 var(--parent-rule); h3 { font-size: 20px; margin: $space-12 0; } p, span { font-size: 14px; margin: $space-8 0; } span { display: block; } }
+    .csat-parent-core { grid-column: 2; grid-row: 1 / 3; background: var(--parent-surface); border: 3px solid var(--parent-accent); padding: $space-32 $space-20; display: flex; flex-direction: column; align-items: center; gap: $space-20; box-shadow: 8px 8px 0 $csat-lime; strong { font: 900 clamp(24px, 3vw, 36px)/1.12 $display-fonts; } a { background: $csat-lime; color: $csat-ink; padding: $space-12; border: 2px solid $csat-ink; font-weight: 700; } }
+    .csat-nav-icon { width: 36px; height: 36px; color: var(--parent-accent); }
+    .csat-parent-consult { color: var(--parent-accent); display: inline-flex; align-items: center; min-height: 44px; margin-top: $space-24; }
+    @media(max-width: 760px) { .csat-parent-map { grid-template-columns: 1fr 1fr; gap: $space-16; } .csat-parent-core { grid-column: 1 / -1; grid-row: 1; } .csat-parent-node { padding: $space-12; } }
+    @media(max-width: 420px) { .csat-parent-map { grid-template-columns: 1fr; } }
+}
+@media print { .csat-parent-section::before { display: none; } }

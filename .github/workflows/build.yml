@@ -51,9 +51,13 @@ jobs:
     - name: Collect jsi18n
       run: python manage.py compilejsi18n
     - name: Run unit tests
-      run: coverage run --source=. manage.py test judge urlshortener
+      run: coverage run --source=. manage.py test judge urlshortener csat_onboarding
     - name: Generate coverage report
       run: coverage xml
+    - name: Check portable checksum sidecars
+      run: python scripts/test-release-checksum.py
+    - name: Check CSAT public metadata and crawler documents
+      run: python scripts/test-public-seo.py
   styles:
     runs-on: ubuntu-latest
     steps:
@@ -105,6 +109,8 @@ jobs:
           curl --fail --silent "$BASE_URL/" > /dev/null
           node scripts/test-public-ui.mjs
           node scripts/test-account-menu.mjs
+          node scripts/test-theme-courses.mjs
+          node scripts/test-contact-welcome.mjs
       - name: Save preview screenshots and log
         if: always()
         uses: actions/upload-artifact@v4

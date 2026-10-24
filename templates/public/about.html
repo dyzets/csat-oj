@@ -3,11 +3,7 @@
 {% block title_row %}{% endblock %}
 {% block title_ruler %}{% endblock %}
 {% block media %}
-    <link rel="stylesheet" href="{{ static('csat-public/public-design.css') }}">
-    <link rel="stylesheet" href="{{ static('csat-public/home-experience.css') }}">
-    <link rel="stylesheet" href="{{ static('csat-public/why-csat.css') }}">
-    <link rel="stylesheet" href="{{ static('csat-public/public-density.css') }}">
-    <link rel="stylesheet" href="{{ static('csat-public/oj-public.css') }}">
+    {% include "public/learning-system-media.html" %}
 {% endblock %}
 {% block body %}
     {% with about_hero=true %}{% include "public/oj-hero.html" %}{% endwith %}
@@ -17,5 +13,3 @@
     </div>
 {% endblock %}
 {% block js_media %}<script src="{{ static('csat-public/about.js') }}" defer></script>{% endblock %}
-
-{% block contact_dock %}{% include "public/contact.html" %}{% endblock %}

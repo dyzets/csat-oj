@@ -42,7 +42,7 @@
         </div>
     {% endif %}
     {% if current_contests %}
-        <div class="blog-sidebox sidebox">
+        <div class="blog-sidebox sidebox csat-home-widget">
             <h3>{{ _('Ongoing contests') }} <i class="fa fa-trophy"></i></h3>
             <div class="sidebox-content sidebox-ongoing-contest">
                 {% for contest in current_contests %}
@@ -82,7 +82,7 @@
     {% if top_contrib %}
         {% include "blog/top-contrib.html" %}
     {% endif %}
-    <div class="blog-sidebox sidebox">
+    <div class="blog-sidebox sidebox csat-home-widget">
         <h3 style="display: flex; justify-content: space-between; white-space: nowrap;">
             <span style="margin-right: 10px;">
                 {{ _('Comment stream') }}
@@ -113,7 +113,7 @@
             </span>
         </div>
     </div>
-    <div class="blog-sidebox sidebox">
+    <div class="blog-sidebox sidebox csat-home-widget">
         <h3>{{ _('New problems') }} <i class="fa fa-puzzle-piece"></i>
         </h3>
         <div class="sidebox-content">

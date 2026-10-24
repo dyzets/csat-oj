@@ -391,10 +391,9 @@ math {
     }
 }
 
-// Problem pages retain the white canvas, watermark and right-hand Portal orbs.
+// Problem pages retain the white canvas, subtle dots, watermark and right-hand Portal orbs.
 :is(.csat-problem-statement, .csat-problem-list) .csat-site-background {
     background-color: if($is_light_theme, #fff, #211e1b);
-    background-image: none;
 
 }
 

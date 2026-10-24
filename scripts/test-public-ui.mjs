@@ -86,6 +86,12 @@ try {
         assert.deepEqual(await page.locator('#lang-switch input[name="language"]').evaluateAll(inputs =>
             inputs.map(input => input.value)), ['vi', 'en'], 'Existing language choices retained');
         if (pathname !== '/problem/preview') assert.equal(await page.locator('h1').count(), 1, 'One primary heading');
+        if (pathname !== '/problem/preview') {
+            assert.equal(await page.locator('.home-why').count(), 1, 'One shared Learning System');
+            assert.equal(await page.locator('.why-branch').count(), 4, 'Keep all four original branches');
+            assert.equal(await page.locator('.why-branch li').count(), 12, 'Keep the original detailed content');
+            assert.equal(await page.locator('.why-circuit-pulse').count(), 4, 'One decorative pulse per existing circuit');
+        }
         if (pathname === '/') {
             assert.equal(await page.locator('#blog-container').count(), 1);
             assert.ok(await page.locator('.csat-oj-hero #blog-container .post').count(), 'Existing feed renders inside hero');
@@ -107,7 +113,7 @@ try {
             assert.ok(await page.locator('body').evaluate((body, name) => body.classList.contains(name), bodyClass),
                 'Page class survives visibility changes');
         }
-        for (const width of [375, 768, 1024, 1440]) {
+        for (const width of [375, 768, 1024, 1280, 1440]) {
             await page.setViewportSize({ width, height: 1000 });
             for (const theme of ['light', 'dark']) {
                 await page.evaluate(async theme => {
@@ -125,19 +131,24 @@ try {
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
                     `${label} has no horizontal overflow at ${width} (${theme})`);
                 await assertHeaderLayout(page, width);
+                if (label === 'about') {
+                    assert.equal(await page.locator('.csat-course:not([data-clone])').count(), 5);
+                    assert.ok(await page.locator('.csat-courses-heading h2').evaluate(element =>
+                        parseFloat(getComputedStyle(element).fontSize) <= 36), 'Imported About CSS must not enlarge course heading');
+                    assert.equal(await page.locator('.csat-parent-core a[href="https://portal.csatoj.vn/parents"]').count(), 1);
+                }
                 if (label === 'home') {
                     const composition = await page.evaluate(() => {
                         const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
                         return {hero: rect('.csat-oj-hero'), copy: rect('.csat-oj-hero__copy'),
                             feed: rect('#blog-container'), updates: rect('.csat-home-updates'),
-                            lines: [...document.querySelectorAll('.csat-oj-hero__headline > span')].map(span => {
-                                const range = document.createRange(); range.selectNodeContents(span);
-                                return [...range.getClientRects()].map(box => box.toJSON());
-                            }), cards: [...document.querySelectorAll('.csat-home-updates .blog-sidebox')].map(card => card.getBoundingClientRect().toJSON())};
+                            art: rect('.csat-oj-hero__brand-art'),
+                            cards: [...document.querySelectorAll('.csat-home-updates .blog-sidebox')].map(card => card.getBoundingClientRect().toJSON())};
                     });
+                    assert.equal(await page.locator('.csat-oj-hero__account').count(), 0);
+                    assert.ok(await page.locator('.csat-oj-hero__brand-art img').evaluate(image => image.complete && image.naturalWidth > 0));
+                    assert.ok(composition.art.width <= composition.copy.width, 'Hero artwork fits the copy column');
                     if (width >= 1024) {
-                        assert.equal(composition.lines.length, 4);
-                        assert.ok(composition.lines.every(line => line.length === 1), 'Four unbroken two-word title lines on laptop');
                         assert.ok(composition.feed.width > composition.copy.width, 'Feed is wider than hero copy');
                         assert.equal(composition.cards.length, 4, 'Preview includes all four community widgets');
                         assert.equal(composition.updates.x, composition.copy.x, 'Community widgets align with left hero copy');
@@ -165,7 +176,7 @@ try {
                         image: getComputedStyle(element).backgroundImage,
                         color: getComputedStyle(element).backgroundColor,
                     }));
-                    assert.equal(background.image, 'none', 'Statement has no dots');
+                    assert.ok(background.image.includes('radial-gradient'), 'Statement has subtle dots');
                     if (theme === 'light') assert.equal(background.color, 'rgb(255, 255, 255)');
                     assert.equal(await page.locator('.csat-blob').first().isVisible(), true, 'Right orb visible');
                     assert.equal(await page.locator('.csat-watermark').isVisible(), true);
@@ -174,13 +185,11 @@ try {
             }
         }
         await testThemeSwitch(page);
-        if (label === 'problem') {
-            assert.equal(await page.locator('.csat-contact').count(), 0, 'No contact widget on a problem');
-            assert.equal(await page.locator('script[src*="/contact.js"]').count(), 0);
-        } else {
+        {
+            assert.equal(await page.locator('#csat-contact-toggle span').innerText(), label === 'problem' ? 'Nhận gợi ý ngay!' : 'Liên hệ CSAT');
             await page.locator('#csat-contact-toggle').click();
             assert.equal(await page.locator('#csat-contact-panel').isVisible(), true);
-            assert.ok(await page.locator('#csat-contact-panel a[href="https://portal.csatoj.vn/login"]').count());
+            assert.equal(await page.locator('#csat-contact-panel a').count(), 5);
             await page.keyboard.press('Escape');
             assert.equal(await page.locator('#csat-contact-panel').isVisible(), false);
             assert.equal(await page.evaluate(() => document.activeElement.id), 'csat-contact-toggle');
@@ -200,12 +209,14 @@ try {
     await mobile.locator('#navicon').click();
     assert.equal(await mobile.locator('#navicon').getAttribute('aria-expanded'), 'true');
     assert.equal(await mobile.locator('#lang-switch').isVisible(), true, 'Language flags are available in the drawer');
-    await mobile.locator('.nav-about-menu summary').focus();
-    await mobile.keyboard.press('Enter');
-    assert.equal(await mobile.locator('.nav-about-menu a.nav-status').isVisible(), true);
-    await mobile.keyboard.press('Escape');
-    assert.equal(await mobile.locator('.nav-about-menu').getAttribute('open'), null);
-    assert.equal(await mobile.locator('.nav-about-menu summary').evaluate(element => element === document.activeElement), true);
+    for (const menu of await mobile.locator('#nav-list > .nav-dropdown').all()) {
+        const link = menu.locator('> a');
+        assert.equal(await menu.locator('> ul').isVisible(), true);
+        assert.equal(await link.getAttribute('aria-expanded'), 'true');
+        await link.focus();
+        await mobile.keyboard.press('ArrowDown');
+        assert.equal(await menu.locator('> ul > li > a').first().evaluate(element => element === document.activeElement), true);
+    }
     await mobile.keyboard.press('Escape');
     assert.equal(await mobile.locator('#nav-list').isVisible(), false);
     assert.equal(await mobile.evaluate(() => document.activeElement.id), 'navicon');
@@ -233,16 +244,83 @@ try {
     await page.waitForURL('**/?show_all_blogs=false');
     assert.equal(await page.locator('.blog-feed-switch [aria-current=page]').innerText(), 'Newsfeed');
     await page.goto(new URL('/roadmap/', origin).href);
-    assert.equal(await page.locator('.csat-contact').count(), 0, 'No contact widget on Road map');
+    assert.equal(await page.locator('.csat-contact').count(), 1, 'Contact widget on Road map');
     const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
     await noJs.goto(new URL('/about/', origin).href);
     assert.equal(await noJs.locator('.value-panel:visible').count(), 4, 'All four reasons readable without JavaScript');
     assert.equal(await noJs.locator('.value-tabs').isVisible(), false);
     assert.equal(await noJs.locator('.csat-ecosystem__links a:visible').count(), 5, 'Ecosystem needs no script');
+    for (const pathname of ['/about/', '/khoa-hoc/']) {
+        await noJs.goto(new URL(pathname, origin).href);
+        assert.equal(await noJs.locator('.csat-course').count(), 5, 'All five courses available without JavaScript');
+        assert.ok(await noJs.locator('.csat-course-cta').evaluateAll(links => links.length === 5 && links.every(link => {
+            const url = new URL(link.href);
+            return url.origin === 'https://portal.csatoj.vn' && url.pathname === '/dang-ky-hoc' &&
+                ['A', 'B', 'C', 'E', 'K'].includes(url.searchParams.get('course')) && url.hash === '#thong-tin';
+        })), 'Registration stays on Portal with course selection');
+    }
     await noJs.close();
+    for (const width of [375, 768, 1024, 1280, 1440]) {
+        await page.setViewportSize({width, height: 1000});
+        await page.goto(new URL('/khoa-hoc/', origin).href);
+        assert.equal(await page.locator('.csat-course').count(), 5, 'Course directory has five original cards');
+        assert.equal(await page.locator('[data-clone]').count(), 0, 'Grid has no carousel copies');
+        const columns = await page.locator('.csat-course-track > *').evaluateAll(items =>
+            items.filter(item => item.offsetTop === items[0].offsetTop).length);
+        assert.equal(columns, width > 1100 ? 3 : width > 700 ? 2 : 1, `${width}px course grid`);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Course grid fits screen');
+        await page.locator('.csat-course-poster').first().click();
+        assert.ok(await page.locator('.csat-course-lightbox').isVisible());
+        await page.keyboard.press('Escape');
+        assert.ok(await page.locator('.csat-course-poster').first().evaluate(node => node === document.activeElement));
+    }
+    await page.goto(new URL('/about/', origin).href);
+    await page.setViewportSize({width: 1440, height: 1000});
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    await page.mouse.move(0, 0);
+    const layout = () => page.locator('.why-root, .why-branch').evaluateAll(items => items.map(item => {
+        return [item.offsetLeft, item.offsetTop, item.offsetWidth, item.offsetHeight];
+    }));
+    const originalLayout = await layout();
+    await page.locator('.why-practice').hover();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.why-practice')).translate === '0px -5px');
+    assert.deepEqual(await layout(), originalLayout, 'Hover does not reflow the circuit layout');
+    assert.equal(await page.locator('.why-wire-practice:not(.why-circuit-pulse)').evaluate(item =>
+        getComputedStyle(item).strokeWidth), '3px', 'Hover lights the corresponding existing circuit');
+    assert.equal(await page.locator('.why-wire-community:not(.why-circuit-pulse)').evaluate(item =>
+        getComputedStyle(item).strokeWidth), '2px', 'Other branches remain unchanged');
+    await page.locator('.why-root').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.why-root').hasAttribute('data-binary-running'));
+    assert.deepEqual(await page.locator('.why-binary-track').evaluateAll(items => items.map(item =>
+        getComputedStyle(item).animationDirection)), ['normal', 'reverse']);
+    const binaryTransform = await page.locator('.why-binary-track').first().evaluate(item => getComputedStyle(item).transform);
+    await page.waitForTimeout(100);
+    assert.notEqual(await page.locator('.why-binary-track').first().evaluate(item => getComputedStyle(item).transform), binaryTransform);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !document.querySelector('.why-root').hasAttribute('data-binary-running'));
+    assert.equal(await page.locator('.why-binary-track').first().evaluate(item => getComputedStyle(item).animationPlayState), 'paused');
+    await page.locator('.why-root').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.why-root').hasAttribute('data-binary-running'));
+    await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert.equal(await page.locator('.why-binary-track').first().evaluate(item => getComputedStyle(item).animationPlayState), 'paused');
+    await page.evaluate(() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.mouse.move(0, 0);
+    await page.locator('.why-parent-link').focus();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.why-parents')).translate === '0px -5px');
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    assert.equal(await page.locator('.why-binary-track').first().evaluate(item => getComputedStyle(item).animationName), 'none');
+    assert.equal(await page.locator('.why-parents').evaluate(item => getComputedStyle(item).translate), 'none');
+    assert.equal(await page.locator('.why-wire-parents.why-circuit-pulse').evaluate(item =>
+        getComputedStyle(item).animationName), 'none', 'Reduced motion disables pulses');
     assert.deepEqual(errors, [], 'No browser runtime errors');
     assert.deepEqual(failedAssets, [], 'All static assets load');
-    console.log('PASS: home/blog, about, clean statement, 4 widths × 2 themes, logo/icon menu, real theme switch, preserved flags, mobile drawer, About ecosystem and aligned feed, contact scope, keyboard and static assets.');
+    console.log('PASS: home/blog, about, statement dots, 5 widths × 2 themes, menus, theme switch, flags, mobile drawer, ecosystem, course links and heading, parents CTA, feed, contact, keyboard and static assets.');
 } finally {
     await browser.close();
 }

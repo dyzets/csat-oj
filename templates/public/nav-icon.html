@@ -1,7 +1,11 @@
 {# Inline outline icons keep navigation independent of database keys and icon fonts. #}
 {% macro nav_icon(key) %}
 <svg class="csat-nav-icon icon-{{ key }}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-{% if key in ('problems', 'problem-list', 'courses', 'study') %}<path d="M12 7v14M3 3h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v17h-5a4 4 0 0 0-4 1 4 4 0 0 0-4-1H3Z"/>
+{% if key == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif key == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>
+{% elif key == 'expand' %}<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6"/>
+{% elif key == 'arrow-up-right' %}<path d="M7 7h10v10M7 17 17 7"/>
+{% elif key in ('problems', 'problem-list', 'courses', 'study') %}<path d="M12 7v14M3 3h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v17h-5a4 4 0 0 0-4 1 4 4 0 0 0-4-1H3Z"/>
 {% elif key in ('contest', 'contest-list', 'awards') %}<path d="M8 3h8v5a4 4 0 0 1-8 0ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 12v6m-4 3h8m-7-3h6v3"/>
 {% elif key in ('user', 'users', 'mentors', 'team') %}<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"/>
 {% elif key in ('exams', 'blog', 'posts') %}<path d="M5 3h11l3 3v15H5ZM9 8h6m-6 4h6m-6 4h4"/>
@@ -14,6 +18,10 @@
 {% elif key in ('login', 'register') %}<path d="M14 3h6v18h-6M3 12h12m-4-4 4 4-4 4"/>
 {% elif key == 'moon' %}<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
 {% elif key == 'sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+{% elif key == 'support' %}<path d="M21 11a8 8 0 0 1-8 8H3l2-4a8 8 0 1 1 16-4Z"/><path d="M8 9h8M8 13h5"/>
+{% elif key == 'courses' %}<path d="m2 8 10-5 10 5-10 5Zm4 3v7c4 3 8 3 12 0v-7M22 8v9"/>
+{% elif key == 'arrow' %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+{% elif key == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M7 3v4M17 3v4M3 11h18"/>
 {% elif key == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
 {% elif key == 'chevron' %}<path d="m6 9 6 6 6-6"/>
 {% elif key == 'settings' %}<path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/>
