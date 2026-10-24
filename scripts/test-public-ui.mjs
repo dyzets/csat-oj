@@ -128,6 +128,8 @@ try {
                 }, theme);
                 await page.waitForFunction(theme => getComputedStyle(document.documentElement).colorScheme === theme, theme);
                 await page.waitForLoadState('networkidle');
+                await page.waitForFunction(theme => [...document.querySelectorAll('link.theme-css')].every(link =>
+                    link.getAttribute('href') === link.dataset[theme] && link.sheet && link.sheet.href === link.href), theme);
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
                     `${label} has no horizontal overflow at ${width} (${theme})`);
                 await assertHeaderLayout(page, width);
@@ -172,6 +174,8 @@ try {
                     assert.ok(layout.tabs.bottom <= layout.post.y, 'Posts start below header controls');
                 }
                 if (label === 'problem') {
+                    await page.waitForFunction(theme => getComputedStyle(document.querySelector('.csat-site-background')).backgroundColor ===
+                        (theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(33, 30, 27)'), theme);
                     const background = await page.locator('.csat-site-background').evaluate(element => ({
                         image: getComputedStyle(element).backgroundImage,
                         color: getComputedStyle(element).backgroundColor,
