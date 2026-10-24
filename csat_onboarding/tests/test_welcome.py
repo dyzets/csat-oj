@@ -59,7 +59,9 @@ class WelcomeTests(TestCase):
         self.assertEqual(self.client.get(ENDPOINT).status_code, 405)
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.user)
-        self.assertEqual(client.post(ENDPOINT).status_code, 403)
+        # VNOJ's CSRF failure page redirects; Django's default returns 403.
+        self.assertIn(client.post(ENDPOINT).status_code, (302, 403))
+        self.assertEqual(Welcome.objects.get(user=self.user).sessions, [])
         token = client.get('/test-csrf/').json()['token']
         response = client.post(ENDPOINT, HTTP_X_CSRFTOKEN=token)
         self.assertTrue(response.json()['show'])
