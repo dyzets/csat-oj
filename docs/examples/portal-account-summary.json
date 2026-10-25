@@ -1,0 +1,33 @@
+{
+  "api_version": "csat-portal-v2",
+  "instance_id": "20000000-0000-4000-8000-000000000001",
+  "as_of": "2026-10-25T12:00:00+00:00",
+  "data": {
+    "account": {"profile_id": 12, "username": "student_example", "url": "/user/student_example"},
+    "learning": {
+      "scope": "currently_accessible_learning",
+      "public_practice": {
+        "submission_count": 12, "attempted_count": 5, "solved_count": 3,
+        "last_submission_at": "2026-10-25T10:00:00Z"
+      },
+      "practice": {
+        "submission_count": 17, "attempted_count": 7, "solved_count": 4,
+        "last_submission_at": "2026-10-25T10:00:00Z"
+      },
+      "learning_total": {
+        "submission_count": 28, "attempted_count": 10, "solved_count": 6,
+        "last_submission_at": "2026-10-25T11:00:00Z", "status": "available"
+      }
+    },
+    "site": {
+      "scope": "oj_profile", "points": 300.0, "performance_points": 290.0,
+      "problem_count": 3, "rating": 1350, "performance_rank": 120,
+      "rating_rank": 95, "rank_status": "listed"
+    },
+    "counts": {"organizations": 2, "live_contests": 2, "virtual_participations": 1, "registered_contests": 0},
+    "links": {
+      "organizations": "/api/csat/v2/accounts/12/organizations/",
+      "contests": "/api/csat/v2/accounts/12/contests/"
+    }
+  }
+}

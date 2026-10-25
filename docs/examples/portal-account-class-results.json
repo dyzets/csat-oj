@@ -1,0 +1,33 @@
+{
+  "api_version": "csat-portal-v2",
+  "instance_id": "20000000-0000-4000-8000-000000000001",
+  "as_of": "2026-10-25T12:00:00+00:00",
+  "data": {
+    "account": {"profile_id": 12, "username": "student_example", "url": "/user/student_example"},
+    "roster_complete": true,
+    "class_rank_basis": "portal_roster",
+    "contests": [{
+      "contest": {
+        "contest_id": 101, "key": "example_session_1", "name": "Contest minh họa",
+        "url": "/contest/example_session_1", "start_time": "2026-10-25T09:00:00Z",
+        "end_time": "2026-10-25T10:30:00Z", "format": "icpc",
+        "organization": {"organization_id": 4, "slug": "example-class", "name": "Lớp minh họa", "url": "/organization/example-class"}
+      },
+      "status": "available",
+      "participation": {
+        "participation_id": 501, "mode": "live", "virtual_index": null, "state": "completed",
+        "start_time": "2026-10-25T09:00:00Z", "end_time": "2026-10-25T10:30:00Z"
+      },
+      "metrics": {
+        "score": 1.0, "cumtime": 20, "contest_rank": 5, "contest_participants": 16,
+        "rank_scope": "live", "class_rank": 2, "class_participants": 3,
+        "submission_count": 3, "attempted_count": 2, "solved_count": 1, "assigned_count": 4
+      },
+      "rating": null
+    }],
+    "totals": {
+      "submission_count": 3, "attempted_count": 2, "solved_count": 1,
+      "last_submission_at": "2026-10-25T10:00:00Z", "assigned_count": 4, "status": "available"
+    }
+  }
+}

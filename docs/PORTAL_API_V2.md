@@ -1,5 +1,10 @@
 # API Portal v2 và triển khai
 
+Định hướng mới 25/10/2026: Portal sở hữu liên kết, OJ bổ sung API tài khoản chỉ đọc
+theo profile ID; xem [kế hoạch API tài khoản](PORTAL_ACCOUNT_API_PLAN.md).
+Route accounts đã có mã local, mặc định tắt; xem [API tài khoản](PORTAL_ACCOUNT_API.md).
+Hợp đồng dưới đây mô tả các route liên kết v2 cũ.
+
 Mã local, mặc định tắt; chưa chạy migration hoặc kết nối production. Quyết định và giới hạn: [PORTAL_OJ_LINKING_PLAN.md](PORTAL_OJ_LINKING_PLAN.md).
 
 ## Cấu hình

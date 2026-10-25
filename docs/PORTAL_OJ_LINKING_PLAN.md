@@ -1,5 +1,9 @@
 # Liên kết Portal ↔ CSATOJ
 
+Quyết định mới 25/10/2026: chuyển trách nhiệm liên kết hoàn toàn về Portal;
+xem [kế hoạch API tài khoản chỉ đọc](PORTAL_ACCOUNT_API_PLAN.md). Phần dưới là
+thiết kế liên kết v2 trước đó, giữ làm tham chiếu cho mã đang có.
+
 ## Quyết định đã chốt
 
 - Admin đối chiếu và xác nhận tài khoản học sinh; không cần học sinh đăng nhập xác nhận thêm.

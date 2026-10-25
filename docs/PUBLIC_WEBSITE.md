@@ -43,7 +43,7 @@ SEO: [kiểm tra 16 mục và phạm vi sửa](SEO.md). Canonical production sai
 | Triển khai | Log người dùng: `DEPLOY_OK 86e7e948`; đợt UI/chào mừng này chưa upload/migrate/restart. HEAD công khai `/about/` ngày 24/10 trả `cf-cache-status: DYNAMIC`, `Vary: Cookie, Accept-Language`; chưa kiểm origin hoặc endpoint chào mừng production, không kết luận Cloudflare gây lỗi theme |
 | Lỗi tổ chức | Bản sửa nằm trong `e9d402b0`; CI unit đạt; giữ cổng quyền `judge.add_organization`, cần kiểm tài khoản thật sau deploy |
 | Lỗi ngày tháng | Người dùng xác nhận đã sửa; đóng điều tra, chưa kiểm độc lập production. Xem [DATE_DEBUG_BACKLOG.md](DATE_DEBUG_BACKLOG.md) |
-| API Portal | Bộ kiểm HTTP/quyền cô lập hiện tại: 20 test local đạt; giữ nguyên phần tích hợp đang làm. Mapping/quyền phía Portal và số liệu thật chưa nghiệm thu, chưa bật production. CI của commit cũ không xác nhận bản local này. Xem [PORTAL_API.md](PORTAL_API.md) |
+| API Portal | API tài khoản chỉ đọc đã review, Portal sở hữu liên kết; MySQL 8.0.46 local: 69 ca API và 44 ca hồi quy quyền bài/contest đạt. Không đổi model/chấm điểm DMOJ. Chưa chuyển adapter Portal hoặc bật production. Xem [PORTAL_ACCOUNT_API.md](PORTAL_ACCOUNT_API.md) |
 
 Không coi build/ảnh preview là bằng chứng lỗi nghiệp vụ đã được sửa.
 Thứ tự sửa, nghiệm thu và phát hành: [REPAIR_PLAN.md](REPAIR_PLAN.md).

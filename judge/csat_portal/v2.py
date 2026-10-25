@@ -241,6 +241,11 @@ class PortalV2(View):
     """No browser/session auth: separate scoped service credentials, never cookies."""
     http_method_names = ['get', 'put']
     manage = False
+    enabled_setting = 'CSAT_PORTAL_V2_ENABLED'
+    require_manage_key = True
+
+    def is_enabled(self):
+        return getattr(settings, self.enabled_setting, False)
 
     def response(self, data, status=200):
         response = JsonResponse(data, status=status)
@@ -252,14 +257,16 @@ class PortalV2(View):
 
     def dispatch(self, request, *args, **kwargs):
         try:
-            if not settings.CSAT_PORTAL_V2_ENABLED:
+            if not self.is_enabled():
                 raise APIError('not_found', 404)
             try:
                 instance = identity(settings.CSAT_PORTAL_INSTANCE_ID)
             except APIError:
                 raise APIError('not_configured', 503)
-            read, manage = settings.CSAT_PORTAL_READ_KEY, settings.CSAT_PORTAL_MANAGE_KEY
-            if not all(isinstance(key, str) and 32 <= len(key) <= 512 for key in (read, manage)) or read == manage:
+            read = getattr(settings, 'CSAT_PORTAL_READ_KEY', '')
+            manage = getattr(settings, 'CSAT_PORTAL_MANAGE_KEY', '')
+            required = (read, manage) if self.require_manage_key else (read,)
+            if not all(isinstance(key, str) and 32 <= len(key) <= 512 for key in required) or read == manage:
                 raise APIError('not_configured', 503)
             key = manage if self.manage else read
             provided = request.headers.get('X-CSAT-Portal-Key', '')
@@ -269,13 +276,16 @@ class PortalV2(View):
                 raise APIError('source_mismatch', 409)
             if request.method.lower() not in self.http_method_names:
                 raise APIError('method_not_allowed', 405)
+            rate_limit = getattr(settings, 'CSAT_PORTAL_V2_RATE_LIMIT', 120)
+            if type(rate_limit) is not int or rate_limit < 1:
+                raise APIError('not_configured', 503)
             bucket = int(timezone.now().timestamp()) // 60
             rate_key = 'portal-v2:%s:%s' % (hashlib.sha256(key.encode()).hexdigest()[:16], bucket)
             try:
                 count = 1 if cache.add(rate_key, 1, timeout=120) else cache.incr(rate_key)
             except Exception:
                 raise APIError('temporarily_unavailable', 503)
-            if count > settings.CSAT_PORTAL_V2_RATE_LIMIT:
+            if count > rate_limit:
                 raise APIError('rate_limited', 429)
             data = super().dispatch(request, *args, **kwargs)
             return self.response({'api_version': 'csat-portal-v2', 'instance_id': instance,

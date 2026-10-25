@@ -16,5 +16,5 @@ settings.configure(
 )
 django.setup()
 sys.exit(bool(DiscoverRunner(verbosity=2).run_tests([
-    'judge.tests.test_portal_api', 'judge.tests.test_portal_v2_access',
+    'judge.tests.test_portal_api', 'judge.tests.test_portal_v2_access', 'judge.tests.test_portal_accounts_access',
 ])))

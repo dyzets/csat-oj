@@ -1,5 +1,9 @@
 # API CSATOJ → Portal phụ huynh
 
+Định hướng hiện tại 25/10/2026: [API tài khoản chỉ đọc](PORTAL_ACCOUNT_API.md),
+Portal quản lý liên kết; xuất dữ liệu học tập theo quyền tài khoản. Mã mới mặc định
+tắt. Hợp đồng v1 và liên kết v2 bên dưới giữ làm tham chiếu, không bật thay accounts.
+
 Kế hoạch mở rộng học sinh–tài khoản, lớp–tổ chức và buổi–nhiều contest ngày
 23/10/2026: [PORTAL_OJ_LINKING_PLAN.md](PORTAL_OJ_LINKING_PLAN.md).
 API v2 đã có mã local, chưa bật production; xem [hợp đồng và triển khai v2](PORTAL_API_V2.md).
