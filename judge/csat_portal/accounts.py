@@ -9,7 +9,7 @@ from django.db.models import Count, Max, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
-from judge.csat_portal.config import accounts_enabled
+from judge.csat_portal.config import account_access_mode, accounts_enabled
 from judge.csat_portal.v2 import APIError, PortalV2
 
 
@@ -31,6 +31,8 @@ def configured_ids(name):
 def exportable_profiles():
     from judge.models import Profile
 
+    if account_access_mode() == 'grants':
+        return Profile.objects.filter(user__is_active=True, csat_portal_grant__status='active').select_related('user')
     students = configured_ids('CSAT_PORTAL_STUDENT_IDS')
     organizations = configured_ids('CSAT_PORTAL_ORGANIZATION_IDS')
     # These scopes select accounts, not the content those accounts may see.
@@ -144,6 +146,36 @@ def submission_metrics(queryset):
     )
 
 
+def roster_revisions(body, roster):
+    """Missing bindings fail closed; malformed supplied bindings are caller errors."""
+    if account_access_mode() != 'grants':
+        return None
+    entries = body.get('roster_grants', [])
+    if not isinstance(entries, list) or len(entries) > 200:
+        raise APIError('invalid_roster_grants')
+    revisions = {}
+    for entry in entries:
+        if (not isinstance(entry, dict) or set(entry) != {'profile_id', 'revision'} or
+                any(type(entry[key]) is not int or entry[key] < 1 for key in ('profile_id', 'revision')) or
+                entry['profile_id'] not in roster or entry['profile_id'] in revisions):
+            raise APIError('invalid_roster_grants')
+        revisions[entry['profile_id']] = entry['revision']
+    return revisions
+
+
+def roster_is_current(roster, revisions):
+    if revisions is None:
+        return exportable_profiles().filter(pk__in=roster).count() == len(roster)
+    if len(revisions) != len(roster):
+        return False
+    from csat_portal_access.models import AccountGrant
+
+    current = dict(AccountGrant.objects.filter(
+        profile_id__in=roster, status='active', profile__user__is_active=True,
+    ).values_list('profile_id', 'revision'))
+    return current == revisions
+
+
 class AccountData:
     def __init__(self, profile):
         from judge.models import Contest, ContestParticipation
@@ -153,7 +185,7 @@ class AccountData:
         self.contests = Contest.get_visible_contests(profile.user).distinct()
         self.participations = ContestParticipation.objects.filter(
             user=profile, contest__in=self.contests,
-        ).select_related('contest', 'contest__organization', 'rating').defer('contest__description')
+        ).select_related('contest', 'contest__organization', 'rating').defer('contest__description', 'format_data')
 
     def learning(self, filters):
         from judge.models import Contest, ContestParticipation, Problem, Submission
@@ -332,7 +364,8 @@ class AccountData:
                 raise APIError('invalid_batch')
         if self.profile.pk not in roster:
             raise APIError('student_not_in_roster')
-        complete = body['roster_complete'] and exportable_profiles().filter(pk__in=roster).count() == len(roster)
+        revisions = roster_revisions(body, roster)
+        complete = body['roster_complete'] and roster_is_current(roster, revisions)
         visible = list(self.contests.filter(pk__in=contests).select_related('organization')
                        .order_by('start_time', 'pk'))
         if len(visible) != len(contests):
@@ -351,6 +384,12 @@ class AccountData:
             contest_id__in=readable, problem__deleted_at__isnull=True,
         ).values('problem_id').distinct().count()
         totals['status'] = 'available' if len(readable) == len(visible) else 'limited'
+        if complete and not roster_is_current(roster, revisions):
+            complete = False
+            for result in results:
+                if result['metrics']:
+                    result['metrics']['class_rank'] = None
+                    result['metrics']['class_participants'] = None
         return {'account': account_identity(self.profile), 'roster_complete': complete,
                 'class_rank_basis': 'portal_roster', 'contests': results, 'totals': totals}
 
@@ -365,6 +404,21 @@ class AccountAPI(PortalV2):
         return accounts_enabled()
 
     def get(self, request, profile_id=None, contest_key=None):
+        return self.guarded_read(request, profile_id, lambda: self.read(request, profile_id, contest_key))
+
+    def guarded_read(self, request, profile_id, operation):
+        if account_access_mode() != 'grants' or profile_id is None:
+            return operation()
+        from csat_portal_access.services import require_revision
+
+        raw = request.headers.get('X-CSAT-Grant-Revision', '')
+        revision = int(raw) if raw.isascii() and raw.isdigit() and len(raw) <= 10 else None
+        require_revision(profile_id, revision)
+        result = operation()
+        require_revision(profile_id, revision)
+        return result
+
+    def read(self, request, profile_id=None, contest_key=None):
         if self.section == 'resolve':
             username = request.GET.get('username', '')
             if not 1 <= len(username) <= 150 or username != username.strip():
@@ -386,6 +440,9 @@ class AccountClassResultsAPI(AccountAPI):
     http_method_names = ['post']
 
     def post(self, request, profile_id):
+        return self.guarded_read(request, profile_id, lambda: self.read_class_results(request, profile_id))
+
+    def read_class_results(self, request, profile_id):
         profile = get_profile(profile_id=profile_id)
         if len(request.body) > 16384:
             raise APIError('payload_too_large', 413)

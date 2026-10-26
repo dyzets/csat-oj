@@ -104,6 +104,7 @@ urlpatterns = [
     path('', include('csat_public.urls')),
     path('api/csat/v1/', include('judge.csat_portal.urls')),
     path('api/csat/v2/', include('judge.csat_portal.urls_v2')),
+    path('csat/portal-connections/', include('csat_portal_access.ui_urls')),
     path('csat/welcome/', include('csat_onboarding.urls')),
     path('', blog.PostList.as_view(template_name='home.html', title=_('Home')), kwargs={'page': 1}, name='home'),
     path('about/', TitledTemplateView.as_view(template_name='public/about.html', title='Giới thiệu CSAT'),

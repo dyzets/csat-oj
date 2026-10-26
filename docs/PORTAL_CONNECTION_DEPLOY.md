@@ -1,0 +1,77 @@
+# Phát hành kết nối Portal trên VPS
+
+Áp dụng cho bản có app `csat_portal_access`, thay hướng dẫn scopes của bản
+`0a073a16`. Contract: [PORTAL_CONNECTION_API.md](PORTAL_CONNECTION_API.md).
+Không thay mã Portal hoặc dịch vụ judge/bridge.
+
+## Kiểm tra bản phát hành
+
+- CI chạy lint, MySQL trên Python 3.10 (cùng dòng VPS) và 3.12, đối chiếu migration
+  của hai app CSAT, build styles, UI và checksum LF. Chỉ triển khai commit có CI đạt.
+- Gói nguồn và runner phải cùng commit; runner kiểm SHA256 cố định, không tải
+  nhánh mới nhất. Gói chứa hai submodule đúng revision, không chứa cấu hình riêng.
+- Sao chép ba file được bàn giao vào `/root`: archive `.tar.gz`, `.sha256` và
+  `deploy-csatoj-<commit>.py`. Không dùng runner cũ với archive mới.
+
+## Chuẩn bị cấu hình
+
+Trên VPS, mở `/home/csat/site-vnoj/dmoj/local_settings.py`. Sửa giá trị đã có,
+không thêm các dòng trùng hoặc thay cấu hình database/cache khác:
+
+```python
+CSAT_PORTAL_ACCOUNT_ACCESS_MODE = 'grants'
+CSAT_PORTAL_ACCOUNTS_ENABLED = False
+CSAT_PORTAL_CONNECTIONS_ENABLED = False
+CSAT_PORTAL_V2_ENABLED = False
+CSAT_PORTAL_API_ENABLED = False
+CSAT_PORTAL_CONNECTIONS_RATE_LIMIT = 30
+```
+
+Giữ `CSAT_PORTAL_INSTANCE_ID` và hai khóa hợp lệ đang dùng. Nếu chưa có, tạo UUID
+v4 ổn định và hai khóa ngẫu nhiên riêng (ít nhất 32 ký tự) cho
+`CSAT_PORTAL_READ_KEY`, `CSAT_PORTAL_MANAGE_KEY`. Chỉ lưu ở cấu hình OJ và backend
+Portal; không gửi lên Git, frontend hoặc ảnh/log hỗ trợ. Không đổi instance giữa
+các lần deploy. Cache mặc định phải là Redis/Memcached dùng chung.
+
+## Deploy
+
+Chạy tại terminal VPS, thay tên file bằng đúng bản bàn giao:
+
+```bash
+cd /root
+sha256sum -c csatoj-<commit>-source.tar.gz.sha256
+/home/csat/dmojsite-vnoj/bin/python -B /root/deploy-csatoj-<commit>.py --apply --migrate-csat
+```
+
+Chỉ chạy dòng deploy khi checksum báo `OK`. Runner chuẩn bị/build ở thư mục riêng,
+kiểm cấu hình, sao lưu code/static/MySQL, kiểm migration lần nữa rồi cập nhật và
+khởi động lại **web**. Guard chỉ nhận `judge.0247_portal_links`,
+`csat_onboarding.0001_initial`, `csat_portal_access.0001_initial` còn thiếu.
+Migration khác làm dừng; không bỏ qua guard hoặc chạy migrate thủ công để ép qua.
+Trong lúc chuyển bản, web ngừng ngắn. Cấu hình, media và dữ liệu đề được giữ lại.
+
+Sau `DEPLOY_OK`, kiểm cấu hình API mà chưa mở xuất dữ liệu:
+
+```bash
+cd /home/csat/site-vnoj
+runuser -u csat -- /home/csat/dmojsite-vnoj/bin/python -B manage.py check_portal_accounts --allow-disabled --probe-cache
+systemctl is-active dmoj-site-vnoj.service
+```
+
+Thông báo không có grant active là bình thường. Nếu thiếu khóa/instance/cache,
+hoàn thiện cấu hình rồi chạy lại preflight; không bật để vượt lỗi.
+
+## Bật và thu hồi
+
+Deploy mã không đồng nghĩa Portal đã hoàn thiện. Khi backend Portal sẵn sàng,
+bật `CSAT_PORTAL_ACCOUNTS_ENABLED` và `CSAT_PORTAL_CONNECTIONS_ENABLED`, giữ mode
+`grants` và hai API cũ tắt; restart web và chạy preflight không `--allow-disabled`.
+Chỉ admin OJ có quyền cấp kết nối mới được cấp mã. Pilot tài khoản được duyệt,
+kiểm exchange/retry, dữ liệu, hạng lớp, thu hồi và quyền phụ huynh phía Portal.
+Kiểm nginx/Cloudflare không cache `/api/csat/*`, `/csat/portal-connections/*`;
+không ghi khóa/body nhạy cảm vào log/APM.
+
+Khi lỗi: tắt hai cờ mới, restart web, giữ mode grants; không fallback scopes.
+Runner tự phục hồi code/static khi lỗi trong bước chuyển bản, giữ các bảng bổ sung
+đã tạo; không tự phục hồi DB hoặc xóa dữ liệu. Đường dẫn backup được in khi chạy.
+Nếu báo `ROLLBACK_NEEDS_ATTENTION`, giữ backup và kiểm lỗi trước khi thử lại.

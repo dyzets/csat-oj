@@ -1,5 +1,37 @@
 # Ranh giới phần mở rộng CSAT
 
+## Cấp quyền kết nối — mã local, chưa phát hành
+
+26/10: đã hoàn thiện chặn bí mật trong lỗi tại `judge/csat_portal/errors.py`,
+roster revisions theo batch, defer JSON contest không dùng, preflight cả khi tắt
+flags và command `csat_portal_access/management/commands/check_csat_migrations.py`.
+Không sửa logger hoặc model học tập DMOJ. [Kết quả mới nhất](PORTAL_CONNECTION_REVIEW.md).
+
+[Bàn giao API](PORTAL_CONNECTION_API.md): app `csat_portal_access/` sở hữu model,
+migration `0001_initial`, service, views, routes và tests. Các bảng mới chỉ lưu
+grant/code digest/receipt/audit; không đổi trường model học tập DMOJ.
+
+Ba điểm nối vào khung chung: một dòng đăng ký app `dmoj/settings.py`, một dòng
+mount trang quản lý `dmoj/urls.py`, một include nút trong `templates/user/user-base.html`.
+App tự đăng ký hàm Jinja kiểm cờ. Không thay CSS hoặc logic hồ sơ gốc.
+
+Mã CSAT hiện có: `accounts.py` đổi scope theo mode, kiểm revision trước/sau đọc;
+`urls_v2.py` mount connections; `v2.py` thêm cấu hình limiter cho subclass và chặn
+reader cũ trong mode grants; `api.py` chặn reader v1 tương tự. Preflight hỗ trợ
+grants. Mode scopes giữ hợp đồng trước đó; mode sai không mở quyền fallback.
+
+Không đổi máy chấm, submission/contest/scoreboard hoặc API sync DMOJ. Grant thêm
+hai truy vấn kiểm quyền cho mỗi request tài khoản, không thêm truy vấn theo từng
+đối thủ. Roster grants thêm tối đa hai truy vấn gộp trước/sau tính hạng lớp.
+Không có background polling/worker mới. CI thêm suite app CSAT.
+Các nhận định “không migration/không sửa settings” dưới đây chỉ áp dụng đợt
+API `0a073a16`. Portal không được sửa trong đợt này theo quyết định người dùng.
+
+Kiểm chứng local 25/10: 135 test MySQL đạt (22 cấp quyền/template/tranh chấp,
+113 API và quyền bài/contest hiện có); lint và kiểm migration model đạt. Edge:
+8 trường hợp 375/768/1280/1440px, sáng/tối, không tràn, focus bàn phím và nút đủ
+44px. Dữ liệu test giả; chưa chạy CI commit mới, đo tải hoặc nghiệm thu production.
+
 ## API tài khoản — 25/10/2026
 
 | Phần | Nơi sở hữu |

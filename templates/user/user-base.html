@@ -46,6 +46,7 @@
                 <div style="margin-top: 0.8em">
                     <a href="{{ url('all_user_submissions', user.user.username) }}">{{ _('View submissions') }}</a>
                 </div>
+                {% include 'csat_portal_access/profile-button.html' %}
             </div>
 
             {% if ratings %}

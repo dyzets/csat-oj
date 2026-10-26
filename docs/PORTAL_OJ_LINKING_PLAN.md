@@ -1,8 +1,10 @@
 # Liên kết Portal ↔ CSATOJ
 
-Quyết định mới 25/10/2026: chuyển trách nhiệm liên kết hoàn toàn về Portal;
-xem [kế hoạch API tài khoản chỉ đọc](PORTAL_ACCOUNT_API_PLAN.md). Phần dưới là
-thiết kế liên kết v2 trước đó, giữ làm tham chiếu cho mã đang có.
+Quyết định mới 25/10/2026: Portal sở hữu liên kết hồ sơ và quyền phụ huynh; OJ sẽ
+cấp quyền xuất từng tài khoản qua mã dùng một lần. Xem [kế hoạch hiện hành và bàn
+giao Portal](PORTAL_CONNECTION_PLAN.md) và [API đọc đã có](PORTAL_ACCOUNT_API.md).
+Phần dưới là thiết kế liên kết v2 trước đó, giữ làm tham chiếu lịch sử cho mã đang có;
+các mốc kiểm thử/phát hành bên dưới không mô tả trạng thái production hiện tại.
 
 ## Quyết định đã chốt
 

@@ -1,8 +1,16 @@
 # API tài khoản CSATOJ → Portal
 
+**Cập nhật 25/10/2026:** đã có luồng admin OJ cấp quyền từng tài khoản bằng mã dùng
+một lần, chưa phát hành. Xem [hợp đồng bàn giao Portal](PORTAL_CONNECTION_API.md).
+Trong mode `grants`, accounts dùng active grant thay toàn bộ scope cấu hình và
+yêu cầu `X-CSAT-Grant-Revision` ở các route có profile ID. Thiếu/sai revision trả
+409; quyền bị thu hồi trả 404. Scope cấu hình bên dưới chỉ áp dụng mode `scopes`
+(mặc định tương thích bản `0a073a16`); số liệu và cấu trúc JSON giữ nguyên.
+
 25/10/2026: mã đã review/kiểm thử, mặc định tắt; chưa bật hoặc nghiệm thu production.
 Portal sở hữu liên kết học sinh, lớp, buổi và quyền phụ huynh. API mới không cần
-`PortalLink`, khóa quản lý hoặc migration mới. API liên kết v2 cũ vẫn giữ tương thích.
+`PortalLink` hoặc khóa quản lý để đọc. Mode grants cần migration app CSAT riêng;
+đổi mã cần manage key. API v1/liên kết v2 cũ chỉ hoạt động trong mode scopes.
 
 [Ranh giới với DMOJ và review](CSAT_EXTENSION_BOUNDARY.md) ·
 [Triển khai/bật API trên VPS](PORTAL_ACCOUNT_DEPLOY.md).
@@ -79,7 +87,12 @@ POST chỉ đọc; ví dụ body (ID minh họa):
 {
   "contest_ids": [101, 102],
   "roster_profile_ids": [12, 13, 14],
-  "roster_complete": true
+  "roster_complete": true,
+  "roster_grants": [
+    {"profile_id": 12, "revision": 1},
+    {"profile_id": 13, "revision": 3},
+    {"profile_id": 14, "revision": 1}
+  ]
 }
 ```
 
@@ -87,6 +100,11 @@ Tối đa 20 contest/200 học sinh, không ID trùng, phải có học sinh đa
 roster. Portal lấy roster lịch sử từ database sau kiểm quyền, không chuyển nguyên
 danh sách do browser tự khai. OJ kiểm quyền xem contest của tài khoản được hỏi;
 contest không được xem làm request trả 404. Không bắt contest thuộc allowlist tổ chức.
+
+`roster_grants` áp dụng mode grants: revision của từng mapping đã xác nhận tại
+Portal. Thiếu/sai phiên liên kết hoặc mất quyền ở bất kỳ thành viên nào khiến
+roster không đầy đủ; kiểm theo batch trước/sau tổng hợp. Entry sai cấu trúc,
+trùng/ngoài roster trả 422 `invalid_roster_grants`. Mode scopes không yêu cầu field này.
 
 `class_rank_basis=portal_roster`. Nếu Portal đánh dấu roster thiếu hoặc có tài khoản
 roster ngoài scope/không hoạt động, trả `roster_complete=false`, hạng lớp null; giữ
@@ -125,16 +143,21 @@ runuser -u csat -- /home/csat/dmojsite-vnoj/bin/python -B /home/csat/site-vnoj/m
 
 Lệnh kiểm cấu hình/phạm vi và khóa cache tạm, không in khóa hoặc hồ sơ. Dùng Redis/Memcached chung.
 Sau nghiệm thu mới bật cờ và restart `dmoj-site-vnoj.service`; không restart judge.
-Rollback bằng tắt cờ accounts; không có migration mới cần đảo.
+Rollback grants: tắt accounts/connections, giữ mode grants và bảng/audit đã tạo;
+không chuyển về scopes hoặc bật API cũ để vượt thu hồi. Bản API scopes `0a073a16`
+không có migration mới; bản grant có migration app riêng.
 
 Portal kiểm quyền phụ huynh–học sinh ở backend mỗi lần; fetch timeout 5–8 giây,
-`cache: no-store`, không theo redirect. Cập nhật 10–15 giây khi đang xem contest,
-dừng khi tab ẩn, gộp request trùng. Mất quyền thì xóa dữ liệu đang hiển thị; lỗi mạng
+`cache: no-store`, không theo redirect. Giới hạn 120/phút dùng chung cả read key:
+20 màn hình gọi mỗi 10 giây đã hết hạn mức, chưa kể summary/phân trang. Chọn nhịp
+contest sau pilot, dừng khi tab ẩn, gộp request cùng học sinh/revision sau kiểm
+quyền từng phụ huynh. Mất quyền thì xóa dữ liệu đang hiển thị; lỗi mạng
 giữ dữ liệu cũ có nhãn thời gian, không ghi đè thành 0.
 
 HTTP lỗi: 401 sai khóa; 404 tắt API/ngoài scope/không tồn tại/không được xem;
 409 sai instance; 413 body quá lớn; 422 bộ lọc/cursor/body sai; 429 theo Retry-After;
-503 cấu hình hoặc cache lỗi. Body `{error: machine_code}`. Mọi response của endpoint
+503 cấu hình hoặc cache lỗi; 500 lỗi bất ngờ đã được chặn báo cáo bí mật.
+Body `{error: machine_code}`. Mọi response của endpoint
 có `private, no-store`; Cloudflare/nginx phải bypass `/api/csat/*`.
 
 ## Kiểm chứng
@@ -149,7 +172,7 @@ Cần hoàn tất trước mở production:
 
 1. Portal chuyển adapter sang `accounts/`, lưu liên kết/roster tại Portal và kiểm
    phụ huynh đúng con. Repo Portal chưa được sửa trong đợt API này.
-2. Chốt scope tài khoản, đặt read key/instance trực tiếp ở hai server, kiểm cấu hình
+2. Dùng mode grants đã chốt; đặt read/manage key và instance trực tiếp ở hai server, kiểm cấu hình
    và Cloudflare/nginx không cache API. Không gửi khóa vào chat.
 3. Pilot một lớp với hai contest, có người ngoài lớp; đối chiếu số bài/hạng/điểm,
    freeze/rejudge và thu hồi quyền. Đo tải khi nhiều phụ huynh cùng xem.

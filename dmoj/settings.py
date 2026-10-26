@@ -527,6 +527,7 @@ else:
 
 INSTALLED_APPS += (
     'csat_onboarding.apps.OnboardingConfig',
+    'csat_portal_access.apps.PortalAccessConfig',
     'django.contrib.admin',
     'judge',
     'urlshortener',

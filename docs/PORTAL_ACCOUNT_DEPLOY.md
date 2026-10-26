@@ -1,5 +1,11 @@
 # Triển khai API tài khoản trên BNIX
 
+Hướng dẫn bên dưới dành cho API đọc tại `0a073a16`, mode scopes. Luồng admin cấp
+quyền từng tài khoản đã có mã/migration OJ local nhưng **chưa có trong gói này**;
+xem [cấu hình/migration grants và bàn giao Portal](PORTAL_CONNECTION_API.md).
+Không dùng allowlist tổ chức để thay thế grant, không dùng smoke test thiếu header
+revision bên dưới cho mode grants. Chưa bật production; Portal làm đợt riêng.
+
 Phạm vi: nguồn `/home/csat/site-vnoj`, Python `/home/csat/dmojsite-vnoj/bin/python`,
 dịch vụ `dmoj-site-vnoj.service`. Thư mục nguồn VPS không có Git: chuyển gói phát
 hành đã gắn commit/checksum, không chạy `git pull`. Không restart judge/bridge.

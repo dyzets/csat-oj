@@ -1,0 +1,3 @@
+{% if request.user.is_active and request.user.is_staff and csat_portal_connections_enabled() and request.user.has_perm('csat_portal_access.manage_portal_connections') %}
+    <p><a href="{{ url('csat_portal_connection', user.pk) }}">Kết nối với CSAT Portal</a></p>
+{% endif %}

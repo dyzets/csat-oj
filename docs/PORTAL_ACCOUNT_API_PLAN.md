@@ -1,5 +1,10 @@
 # API tài khoản OJ cho Portal — kế hoạch
 
+**Cập nhật 25/10/2026:** [cấp quyền từng tài khoản](PORTAL_CONNECTION_API.md) đã có
+mã OJ local; Portal làm đợt riêng. OJ quản lý grant/mã kết nối, Portal quản lý quan
+hệ hồ sơ/phụ huynh. Phần dưới ghi đợt API đọc đã hoàn thành tại `0a073a16`;
+mode grants thay scope cấu hình cho accounts, mặc định scopes giữ tương thích.
+
 25/10/2026. Các endpoint dưới đây đã có mã local, mặc định tắt; xem
 [hợp đồng và cấu hình](PORTAL_ACCOUNT_API.md). Liên kết hồ sơ học sinh, lớp và
 buổi học do Portal quản lý; OJ cung cấp dữ liệu học tập chỉ đọc.

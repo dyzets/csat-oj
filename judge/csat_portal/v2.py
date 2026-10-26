@@ -12,8 +12,10 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.debug import sensitive_variables
 
 from judge.csat_portal.api import student_summary
+from judge.csat_portal.errors import private_errors
 
 
 class APIError(Exception):
@@ -243,8 +245,14 @@ class PortalV2(View):
     manage = False
     enabled_setting = 'CSAT_PORTAL_V2_ENABLED'
     require_manage_key = True
+    rate_setting = 'CSAT_PORTAL_V2_RATE_LIMIT'
+    rate_default = 120
+    rate_namespace = 'portal-v2'
 
     def is_enabled(self):
+        if (self.enabled_setting == 'CSAT_PORTAL_V2_ENABLED' and
+                getattr(settings, 'CSAT_PORTAL_ACCOUNT_ACCESS_MODE', 'scopes') != 'scopes'):
+            return False
         return getattr(settings, self.enabled_setting, False)
 
     def response(self, data, status=200):
@@ -255,6 +263,8 @@ class PortalV2(View):
             response['Retry-After'] = '60'
         return response
 
+    @method_decorator(private_errors)
+    @sensitive_variables()
     def dispatch(self, request, *args, **kwargs):
         try:
             if not self.is_enabled():
@@ -276,11 +286,11 @@ class PortalV2(View):
                 raise APIError('source_mismatch', 409)
             if request.method.lower() not in self.http_method_names:
                 raise APIError('method_not_allowed', 405)
-            rate_limit = getattr(settings, 'CSAT_PORTAL_V2_RATE_LIMIT', 120)
+            rate_limit = getattr(settings, self.rate_setting, self.rate_default)
             if type(rate_limit) is not int or rate_limit < 1:
                 raise APIError('not_configured', 503)
             bucket = int(timezone.now().timestamp()) // 60
-            rate_key = 'portal-v2:%s:%s' % (hashlib.sha256(key.encode()).hexdigest()[:16], bucket)
+            rate_key = '%s:%s:%s' % (self.rate_namespace, hashlib.sha256(key.encode()).hexdigest()[:16], bucket)
             try:
                 count = 1 if cache.add(rate_key, 1, timeout=120) else cache.incr(rate_key)
             except Exception:

@@ -1,6 +1,6 @@
 [flake8]
 max-line-length = 120
-application-import-names = csat_onboarding,csat_public,dmoj,judge,urlshortener,django_ace,martor
+application-import-names = csat_onboarding,csat_portal_access,csat_public,dmoj,judge,urlshortener,django_ace,martor
 import-order-style = pycharm
 enable-extensions = G
 ignore =

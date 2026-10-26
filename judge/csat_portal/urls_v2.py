@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from judge.csat_portal.accounts import AccountAPI, AccountClassResultsAPI
 from judge.csat_portal.v2 import (BindingAPI, OrganizationContestsAPI, ParentBatchAPI, PracticeAPI, ResolveAPI,
@@ -6,6 +6,7 @@ from judge.csat_portal.v2 import (BindingAPI, OrganizationContestsAPI, ParentBat
 
 
 urlpatterns = [
+    path('connections/', include('csat_portal_access.urls')),
     path('accounts/resolve/', AccountAPI.as_view(section='resolve')),
     path('accounts/<int:profile_id>/', AccountAPI.as_view()),
     path('accounts/<int:profile_id>/organizations/', AccountAPI.as_view(section='organizations')),

@@ -1,0 +1,10 @@
+{
+  "contest_ids": [101, 102],
+  "roster_profile_ids": [12, 13, 14],
+  "roster_complete": true,
+  "roster_grants": [
+    {"profile_id": 12, "revision": 1},
+    {"profile_id": 13, "revision": 3},
+    {"profile_id": 14, "revision": 1}
+  ]
+}

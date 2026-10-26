@@ -26,6 +26,7 @@
 | Phụ huynh | `templates/public/parents.html`, `resources/csat-parents.scss` | “Đồng hành cùng con”, CTA trung tâm sang Portal `/parents` |
 | Chào mừng | `csat_onboarding/`, `templates/public/welcome.html`, `resources/csat-welcome.*` | Popup tối đa 3 phiên đăng nhập/tài khoản mới; không chat/badge/polling. Xem [WELCOME.md](WELCOME.md) |
 | API tài khoản Portal | `judge/csat_portal/accounts.py` | Chỉ đọc theo Profile ID, quyền xem của học sinh; Portal quản lý liên kết/roster. Tổng học tập, tổ chức, contest, hai hạng; cờ bật riêng, không migration mới. Xem [PORTAL_ACCOUNT_API.md](PORTAL_ACCOUNT_API.md) |
+| Cấp quyền kết nối Portal | `csat_portal_access/`, `templates/csat_portal_access/`, `judge/csat_portal/errors.py` | Local đã kiểm thử, chưa production. Admin cấp/thu hồi, mã một lần, bảng riêng; kiểm revision tài khoản/roster, chặn reader cũ và bí mật trong báo cáo lỗi. Portal làm đợt riêng. [Bàn giao API](PORTAL_CONNECTION_API.md) |
 
 LEARNING SYSTEM: dùng chung ở About và cuối Trang chủ, giữ nội dung/bố cục Portal trong `portal-sections/home-why.html`. `learning-system.{css,js}` quản lý nâng ô và xung mạch khi hover/focus, căn giữa ô chính, xuống dòng tự nhiên và bỏ lớp nền mờ (giữ orb của trang). Tiêu đề ô dùng Archivo heading 900, viết hoa, co từ 34px xuống 26px; chiều cao ô theo nội dung. Wordmark dùng lại nét vector C+SAT, không tải thêm font. Hai dải nhị phân chỉ chạy transform CSS khi ô hiện trên màn hình/tab đang mở; tắt khi giảm chuyển động, không dùng timer. Importer không ghi đè các phần tùy chỉnh này.
 

@@ -105,7 +105,8 @@ class PortalStudentAPI(View):
         return response
 
     def dispatch(self, request, *args, **kwargs):
-        if not getattr(settings, 'CSAT_PORTAL_API_ENABLED', False):
+        if (not getattr(settings, 'CSAT_PORTAL_API_ENABLED', False) or
+                getattr(settings, 'CSAT_PORTAL_ACCOUNT_ACCESS_MODE', 'scopes') != 'scopes'):
             return self.respond({'error': 'not_found'}, 404)
         expected = getattr(settings, 'CSAT_PORTAL_API_KEY', '')
         if not isinstance(expected, str) or not 32 <= len(expected) <= 512:
