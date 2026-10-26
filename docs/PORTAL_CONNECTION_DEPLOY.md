@@ -1,5 +1,23 @@
 # Phát hành kết nối Portal trên VPS
 
+## Hotfix form cấp mã — 26/10/2026
+
+Bản `964d700b` đặt `Referrer-Policy: no-referrer` trên trang cấp mã. Browser form
+POST gửi `Origin: null`, Django từ chối CSRF; handler gốc chuyển về GET nên người
+dùng chỉ thấy tải lại trang. Các yêu cầu bị chặn này chưa tạo mã.
+
+Đã đổi riêng header trong `csat_portal_access/views.py` thành `same-origin`:
+form nội bộ giữ Origin hợp lệ; liên kết sang Portal không gửi referrer (link vẫn
+có `noreferrer`). Không thêm `null` vào trusted origins, không tắt CSRF, không đổi
+handler hoặc cấu hình gốc DMOJ. Sau cập nhật phải restart web rồi tải lại trang
+cấp mã bằng GET trước khi thử; không gửi lại POST từ trang còn header cũ.
+
+Kiểm chứng local: Edge tái hiện lỗi cũ và xác nhận header mới, không gửi referrer
+khác origin; 4 test template/form Django đạt, gồm mã thật trong POST, không lộ lại
+qua GET, nguồn null/ngoài bị từ chối. CI bổ sung kiểm thử browser transport.
+
+## Quy trình
+
 Áp dụng cho bản có app `csat_portal_access`, thay hướng dẫn scopes của bản
 `0a073a16`. Contract: [PORTAL_CONNECTION_API.md](PORTAL_CONNECTION_API.md).
 Không thay mã Portal hoặc dịch vụ judge/bridge.

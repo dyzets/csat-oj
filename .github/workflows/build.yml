@@ -118,6 +118,7 @@ jobs:
           node scripts/test-account-menu.mjs
           node scripts/test-theme-courses.mjs
           node scripts/test-contact-welcome.mjs
+          node scripts/test-portal-connection-origin.mjs
       - name: Save preview screenshots and log
         if: always()
         uses: actions/upload-artifact@v4

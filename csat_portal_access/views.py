@@ -47,7 +47,9 @@ def connection(request, profile_id):
     response = render(request, 'csat_portal_access/connection.html', {
         'title': 'Kết nối với CSAT Portal', 'target': profile, 'grant': grant, 'code': code, 'error': error,
     }, status=status)
-    response['Referrer-Policy'] = 'no-referrer'
+    # no-referrer makes browser form POSTs send Origin: null and fail CSRF.
+    # same-origin keeps local forms valid without disclosing referrers to Portal.
+    response['Referrer-Policy'] = 'same-origin'
     response['X-Robots-Tag'] = 'noindex, nofollow'
     response['Content-Security-Policy'] = (
         "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
