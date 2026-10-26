@@ -46,7 +46,8 @@ URLS = {'home': '/', 'about': '/about/', 'roadmap': '/roadmap/', 'problem_list':
         'contest_list': '/contests/', 'exams_list': '/exams-list/', 'auth_login': '/accounts/login/',
         'registration_register': '/accounts/register/', 'set_language': '/i18n/setlang/',
         'set_theme': '/accounts/theme/', 'blog_modern_list': '/blogs/', 'admin:index': '/admin/',
-        'user_page': '/user', 'user_edit_profile': '/edit/profile/', 'auth_logout': '/accounts/logout/',
+        'user_page': '/user', 'user_list': '/users/', 'csat_portal_directory': '/csat/portal-connections/',
+        'user_edit_profile': '/edit/profile/', 'auth_logout': '/accounts/logout/',
         'misc_config': '/config/', 'notification_ajax': '/notifications/ajax/', 'status_all': '/status/'}
 
 
@@ -78,6 +79,7 @@ env.globals.update(url=url, static=lambda path: '/static/' + path, mptt_tree=lam
                    csat_courses=lambda: json.loads(
                        (ROOT / 'resources/csat-public/courses/catalog.json').read_text(encoding='utf-8')),
                    csat_welcome_enabled=lambda: True,
+                   csat_portal_connections_enabled=lambda: True,
                    inlinei18n=lambda language: Markup(
                        'window.gettext=s=>s;window.pgettext=(c,s)=>s;window.ngettext=(s,p,n)=>n===1?s:p;'),
                    _=translate, safe=Markup, render_django=lambda value, **kwargs: Markup(value),
@@ -99,7 +101,8 @@ def render(path, show_all_blogs=False, role='guest', organization=False, welcome
         raise FileNotFoundError(path)
     template, title = routes[path]
     request = SimpleNamespace(user=SimpleNamespace(is_authenticated=role != 'guest', is_superuser=role == 'admin',
-                                                   is_staff=role in ('staff', 'admin'), is_impersonate=False,
+                                                   is_staff=role in ('staff', 'admin'), is_active=role != 'guest',
+                                                   is_impersonate=False,
                                                    first_name='', username='preview', id=1, email='',
                                                    has_perm=lambda permission: role == 'admin'),
                               path=path, in_contest=False, resolver_match=SimpleNamespace(view_name=template),

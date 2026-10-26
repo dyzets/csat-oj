@@ -5,6 +5,13 @@
 
 ## Component và nơi sửa
 
+- Kết nối Portal (admin): `csat_portal_access/directory.py` và
+  `templates/csat_portal_access/directory.html`; menu Thành viên có một include
+  `menu-item.html`. Bảng riêng tìm/sắp xếp/phân trang, tạo mã một lần bấm, huỷ có
+  xác nhận phía server; trang cấp mã riêng vẫn là dự phòng. Không dùng base.html
+  cho trang chứa mã để tránh analytics. Quyền và API: [PORTAL_CONNECTION_API.md](PORTAL_CONNECTION_API.md).
+  Không thay model/migration, leaderboard hay mã chấm DMOJ.
+
 | Component | Nguồn sở hữu | Hợp đồng |
 |---|---|---|
 | Dropdown menu | `templates/base.html`, `resources/navbar.scss`, `resources/common.js` | Thành viên/Giới thiệu dùng chung panel, không mũi tên. Link chính điều hướng; desktop hover mở submenu, ArrowDown/Space mở bằng bàn phím, Escape đóng/trả focus. Mobile hiện sẵn mục con trong drawer. Giữ cây Thành viên từ DB; Giới thiệu → About, submenu Khóa học/Máy chấm. Khoảng cách mục 6–8px; Road map vàng đất |

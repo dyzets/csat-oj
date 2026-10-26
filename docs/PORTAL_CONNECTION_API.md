@@ -19,7 +19,18 @@ nghiệm thu hai hệ thống thực hiện ở đợt riêng. [Kế hoạch](PO
 OJ admin active + staff + permission
 `csat_portal_access.manage_portal_connections` được cấp/thu hồi; superuser dùng
 quyền Django hiện có. Nút **Kết nối với CSAT Portal** xuất hiện trên hồ sơ khi
-feature bật. GET không cấp quyền; POST phải có CSRF, xác nhận và revision hiện tại.
+feature bật. Menu **Thành viên → Kết nối Portal** mở `/csat/portal-connections/`:
+tìm username, sắp xếp, phân trang 50 tài khoản; hiển thị điểm/số bài/tổ chức,
+trạng thái và thao tác. Danh sách admin gồm cả tài khoản ẩn/vô hiệu; không sửa
+bảng xếp hạng công khai.
+
+**Kết nối** tạo mã ngay bằng POST có CSRF + revision, không hỏi xác nhận.
+`pending` cho tạo mã mới (mã cũ mất hiệu lực); `active` chỉ cho huỷ, không cấp
+lại mã trực tiếp từ bảng. **Huỷ kết nối** hiển thị cảnh báo, chỉ thu hồi sau POST
+xác nhận. Xung đột revision hoặc vừa được Portal đổi mã trả 409, không ghi đè.
+Trang `/csat/portal-connections/<profile_id>/` giữ nguyên để dự phòng, vẫn có ô
+xác nhận. GET không cấp/thu hồi quyền. Mã chỉ xuất hiện trong response tạo mã;
+trang độc lập không tải analytics/script, `private, no-store`, `same-origin`.
 Chỉ mã kết nối được hiển thị, không hiển thị API key.
 
 Portal sở hữu mapping học sinh/phụ huynh/lớp/buổi. OJ chỉ lưu grant, mã đã băm,

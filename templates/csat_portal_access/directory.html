@@ -1,0 +1,149 @@
+{# Standalone intentionally: never expose a one-time code to base.html scripts/analytics. #}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} · CSATOJ</title>
+    <style>
+        :root { color-scheme: light dark; --bg: #f7f7f3; --surface: #fff; --ink: #171717; --muted: #595959; --line: #d4d4ce; --tint: #eff2ff; --accent: #294be7; --danger: #a41919; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui,sans-serif; }
+        main { width: min(1440px, calc(100% - 48px)); margin: 32px auto; }
+        h1 { margin-bottom: 8px; font-size: clamp(26px,4vw,38px); line-height: 1.2; }
+        h2 { margin-top: 0; font-size: 21px; }
+        a { color: var(--accent); text-underline-offset: 3px; }
+        button, input, select, .button { font: inherit; min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--ink); }
+        button, .button { cursor: pointer; font-weight: 650; }
+        button:hover, .button:hover { border-color: var(--ink); background: var(--tint); }
+        .primary { background: #d7eb42; color: #171717; border-color: #171717; }
+        .danger { color: var(--danger); }
+        :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+        .muted, small { color: var(--muted); } small { display: block; margin-top: 4px; }
+        .filters, .actions, .pagination { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+        .filters { margin: 24px 0 16px; }
+        .filters label { display: grid; gap: 6px; }
+        .filters input { width: min(320px,100%); }
+        .panel { margin: 24px 0; padding: 24px; border: 2px solid var(--ink); background: var(--surface); overflow-wrap: anywhere; }
+        .panel input { width: 100%; max-width: 620px; display: block; margin: 12px 0; font-family: monospace; }
+        .error { border-color: var(--danger); color: var(--danger); }
+        .table-scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        th { background: var(--tint); white-space: nowrap; font-size: 14px; }
+        tbody tr:last-child td { border-bottom: 0; }
+        td.number { text-align: right; font-variant-numeric: tabular-nums; }
+        .member { min-width: 180px; overflow-wrap: anywhere; }
+        .status { min-width: 175px; }
+        .active { color: #167044; font-weight: 700; }
+        .pending { color: #8a5100; font-weight: 650; }
+        .operation { min-width: 195px; }
+        .operation form { margin: 0; }
+        .operation form + form { margin-top: 8px; }
+        .operation a { display: inline-block; padding: 10px 0; font-size: 14px; }
+        .pagination { justify-content: space-between; align-items: center; margin: 20px 0; }
+        .button { display: inline-block; text-decoration: none; }
+        @media (max-width: 600px) { main { width: calc(100% - 24px); margin: 20px auto; } .filters label:first-child { width: 100%; } .filters input { width: 100%; } .panel { padding: 16px; } th, td { padding: 12px; } }
+        @media (prefers-color-scheme: dark) { :root { --bg: #181818; --surface: #242424; --ink: #eee; --muted: #b8b8b8; --line: #505050; --tint: #292f40; --accent: #b8c7ff; --danger: #ffb4b4; } .active { color: #7fe3af; } .pending { color: #ffd28a; } }
+    </style>
+</head>
+<body><main>
+    <a href="/users/">← Thành viên</a>
+    <h1>Kết nối Portal</h1>
+    <p class="muted">Chọn đúng tài khoản học sinh, tạo mã rồi nhập vào hồ sơ học sinh trên Portal.
+        Portal sẽ được đọc dữ liệu học tập tài khoản được phép xem, gồm dữ liệu riêng tư.</p>
+    {% if error %}<div class="panel error" role="alert">{{ error }} <a href="?{{ page_query }}">Tải lại danh sách</a></div>{% endif %}
+    {% if notice %}<div class="panel" role="status">{{ notice }}</div>{% endif %}
+    {% if code %}
+        <section class="panel" aria-labelledby="code-title">
+            <h2 id="code-title">Mã kết nối của {{ target.user.username }}</h2>
+            <label for="connection-code">Sao chép ngay — mã dùng một lần, hết hạn sau 10 phút.</label>
+            <input id="connection-code" type="text" value="{{ code }}" readonly autocomplete="off" spellcheck="false">
+            <p>Mã chỉ hiện ở lần tạo này. Chọn đúng hồ sơ học sinh trên Portal để nhập mã.</p>
+            <a class="button primary" href="https://portal.csatoj.vn/admin/oj" target="_blank" rel="noopener noreferrer">Mở CSAT Portal ↗</a>
+        </section>
+    {% endif %}
+    {% if confirmation is not none %}
+        <section class="panel" aria-labelledby="revoke-title">
+            <h2 id="revoke-title">Huỷ kết nối của {{ target.user.username }}?</h2>
+            <p>Portal sẽ không còn được đọc dữ liệu học tập của tài khoản này. Mã đang chờ cũng bị vô hiệu.
+                Muốn kết nối lại, bạn cần tạo mã mới và nhập lại trên Portal.</p>
+            <div class="actions">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="profile_id" value="{{ target.pk }}">
+                    <input type="hidden" name="revision" value="{{ confirmation }}">
+                    <input type="hidden" name="action" value="revoke">
+                    <input type="hidden" name="confirm" value="yes">
+                    <button class="danger">Xác nhận huỷ kết nối</button>
+                </form>
+                <a class="button" href="?{{ page_query }}&amp;page={{ members.number }}">Giữ kết nối</a>
+            </div>
+        </section>
+    {% endif %}
+    <form class="filters" method="get">
+        <label for="member-search">Tìm tài khoản<input id="member-search" name="q" value="{{ query }}" maxlength="150" placeholder="Tên tài khoản OJ"></label>
+        <label for="member-sort">Sắp xếp<select id="member-sort" name="sort">
+            {% for value, label in [('rating', 'Rating'), ('points', 'Điểm'), ('problems', 'Số bài'), ('username', 'Tên tài khoản')] %}
+                <option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select></label>
+        <button>Tìm kiếm</button>
+        <a class="button" href="{{ url('csat_portal_directory') }}">Xoá bộ lọc</a>
+    </form>
+    <p class="muted">{{ members.paginator.count }} thành viên · Trang {{ members.number }}/{{ members.paginator.num_pages }}</p>
+    <div class="table-scroll" role="region" aria-label="Danh sách thành viên và kết nối Portal" tabindex="0">
+        <table>
+            <thead><tr><th scope="col">STT</th><th scope="col">Rating</th><th scope="col">Thành viên</th><th scope="col">Điểm</th><th scope="col">Số bài</th><th scope="col">Trạng thái kết nối</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+            {% for member in members %}
+                {% set grant = member.csat_portal_grant %}
+                <tr>
+                    <td class="number">{{ members.start_index() + loop.index0 }}</td>
+                    <td class="number">{{ member.rating if member.rating is not none else '—' }}</td>
+                    <td class="member"><a href="{{ url('user_page', member.user.username) }}"><strong>{{ member.user.username }}</strong></a>
+                        {% if member.user.first_name %}<small>{{ member.user.first_name }}</small>{% endif %}
+                        {% for org in member.organizations.all() %}<small><a href="{{ org.get_absolute_url() }}">{{ org.name }}</a></small>{% endfor %}
+                    </td>
+                    <td class="number">{{ member.performance_points|floatformat(0) }}</td><td class="number">{{ member.problem_count }}</td>
+                    <td class="status">
+                        {% if grant and grant.status == 'active' %}<span class="active">Đã kết nối</span>
+                        {% elif grant and grant.status == 'pending' %}<span class="pending">{{ 'Chờ nhập mã' if member.has_live_code else 'Mã đã hết hạn' }}</span>
+                        {% elif grant %}Đã huỷ kết nối
+                        {% else %}Chưa kết nối{% endif %}
+                        {% if not member.user.is_active %}<small>Tài khoản bị vô hiệu · Portal không được đọc dữ liệu</small>{% endif %}
+                    </td>
+                    <td class="operation">
+                        {% if not grant or grant.status != 'active' %}
+                            {% if member.user.is_active %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="profile_id" value="{{ member.pk }}">
+                                    <input type="hidden" name="revision" value="{{ grant.revision if grant else 0 }}">
+                                    <input type="hidden" name="action" value="issue">
+                                    <button class="primary">{{ 'Tạo mã mới' if grant and grant.status == 'pending' else 'Kết nối' }}</button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                        {% if grant and grant.status != 'revoked' %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="profile_id" value="{{ member.pk }}">
+                                <input type="hidden" name="revision" value="{{ grant.revision }}">
+                                <input type="hidden" name="action" value="revoke">
+                                <button class="danger">Huỷ kết nối</button>
+                            </form>
+                        {% endif %}
+                        <a href="{{ url('csat_portal_connection', member.pk) }}">Trang kết nối dự phòng</a>
+                    </td>
+                </tr>
+            {% else %}<tr><td colspan="7">Không tìm thấy thành viên phù hợp.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav class="pagination" aria-label="Phân trang thành viên">
+        {% if members.has_previous() %}<a class="button" href="?{{ page_query }}&amp;page={{ members.previous_page_number() }}">← Trang trước</a>{% endif %}
+        {% if members.has_next() %}<a class="button" href="?{{ page_query }}&amp;page={{ members.next_page_number() }}">Trang sau →</a>{% endif %}
+    </nav>
+</main></body>
+</html>

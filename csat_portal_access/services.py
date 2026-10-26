@@ -25,7 +25,7 @@ def locked_profile(profile_id):
 
 
 @sensitive_variables('code')
-def change_grant(profile_id, actor, expected_revision, action):
+def change_grant(profile_id, actor, expected_revision, action, *, allow_active_issue=True):
     if action not in ('issue', 'revoke'):
         raise APIError('invalid_action')
     with transaction.atomic():
@@ -35,6 +35,8 @@ def change_grant(profile_id, actor, expected_revision, action):
         grant = AccountGrant.objects.filter(profile=profile).first()
         if type(expected_revision) is not int or expected_revision != (grant.revision if grant else 0):
             raise APIError('revision_conflict', 409)
+        if action == 'issue' and not allow_active_issue and grant and grant.status == 'active':
+            raise APIError('already_connected', 409)
         if grant is None:
             grant = AccountGrant(profile=profile)
         grant.revision += 1

@@ -218,12 +218,14 @@
                 {% for node in mptt_tree(nav_bar) recursive %}
                     {% if node.path.rstrip('/') not in ('/about', '/status', 'https://' ~ site.domain ~ '/about', 'http://' ~ site.domain ~ '/about', 'https://' ~ site.domain ~ '/status', 'http://' ~ site.domain ~ '/status') %}
                     {% set children = node.get_children() %}
-                    <li{% if children %} class="nav-dropdown"{% endif %}>
-                        <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}"{% if children %} aria-expanded="false" aria-controls="nav-children-{{ node.id }}"{% endif %}>
+                    {% set member_menu = node.path.rstrip('/') in (url('user_list').rstrip('/'), 'https://' ~ site.domain ~ url('user_list').rstrip('/'), 'http://' ~ site.domain ~ url('user_list').rstrip('/')) %}
+                    {% set portal_menu = member_menu and request.user.is_active and request.user.is_staff and csat_portal_connections_enabled() and request.user.has_perm('csat_portal_access.manage_portal_connections') %}
+                    <li{% if children or portal_menu %} class="nav-dropdown"{% endif %}>
+                        <a href="{{ node.path }}" class="nav-{{ node.key }}{% if node.key in nav_tab %} active{% endif %}"{% if children or portal_menu %} aria-expanded="false" aria-controls="nav-children-{{ node.id }}"{% endif %}>
                             {{ nav_icon(node.key) }}{{ _(node.label) }}
                         </a>
-                        {% if children %}
-                            <ul id="nav-children-{{ node.id }}">{{ loop(children) }}</ul>
+                        {% if children or portal_menu %}
+                            <ul id="nav-children-{{ node.id }}">{% if children %}{{ loop(children) }}{% endif %}{% include "csat_portal_access/menu-item.html" %}</ul>
                         {% endif %}
                     </li>
                     {% else %}

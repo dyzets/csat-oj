@@ -25,6 +25,8 @@ try {
             assert.equal(await page.locator('.nav-account-menu').count(), role === 'guest' ? 0 : 1);
             assert.equal(await page.locator('.nav-account-menu a[href="/admin/"]').count(), ['staff', 'admin'].includes(role) ? 1 : 0);
             assert.equal(await page.locator('a[href="/config/"]').count(), role === 'admin' ? 1 : 0);
+            const portalLink = page.locator('#nav-list a[href="/csat/portal-connections/"]');
+            assert.equal(await portalLink.count(), role === 'admin' && !organization ? 1 : 0);
             if (organization) {
                 assert.equal(await page.locator('a.nav-problem-list[aria-current="page"]').count(), 1);
                 assert.equal(await page.locator('#nav-list > li > a:not([href^="/organization/preview/"])').count(), 0);
@@ -35,6 +37,16 @@ try {
                     await page.evaluate(value => window.siteTheme.apply(value, false), theme);
                     await page.waitForFunction(value => getComputedStyle(document.documentElement).colorScheme === value, theme);
                     if (width <= 1400 && !await page.locator('#nav-list').isVisible()) await page.locator('#navicon').click();
+                    if (role === 'admin' && !organization) {
+                        const members = page.locator('#nav-list > li > a[href="/users/"]');
+                        await members.focus();
+                        await page.keyboard.press('ArrowDown');
+                        assert.ok(await portalLink.isVisible(), 'Portal entry opens with the members dropdown');
+                        await page.keyboard.press('Escape');
+                        if (width <= 1400 && !await page.locator('#nav-list').isVisible()) {
+                            await page.locator('#navicon').click();
+                        }
+                    }
                     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${role}/${width}: no overflow`);
                     if (role !== 'guest') {
                         const summary = page.locator('.nav-account-menu summary');

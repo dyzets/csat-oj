@@ -14,12 +14,7 @@ from judge.csat_portal.v2 import APIError
 from judge.models import Profile
 
 
-@never_cache
-@private_errors
-@csrf_protect
-@require_http_methods(['GET', 'POST'])
-@sensitive_variables('code')
-def connection(request, profile_id):
+def connection_access_denied(request):
     if not (request.user.is_active and request.user.is_staff and
             request.user.has_perm('csat_portal_access.manage_portal_connections')):
         return HttpResponse('Không có quyền quản lý kết nối.', status=403)
@@ -29,6 +24,28 @@ def connection(request, profile_id):
             return HttpResponse('Kết nối Portal chưa được bật.', status=404)
     except APIError:
         return HttpResponse('Cấu hình kết nối chưa hợp lệ.', status=503)
+
+
+def secure_connection_page(response):
+    # no-referrer makes browser form POSTs send Origin: null and fail CSRF.
+    # same-origin keeps local forms valid without disclosing referrers to Portal.
+    response['Referrer-Policy'] = 'same-origin'
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    response['Content-Security-Policy'] = (
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
+    )
+    return response
+
+
+@never_cache
+@private_errors
+@csrf_protect
+@require_http_methods(['GET', 'POST'])
+@sensitive_variables('code')
+def connection(request, profile_id):
+    denied = connection_access_denied(request)
+    if denied is not None:
+        return denied
     profile = get_object_or_404(Profile.objects.select_related('user'), pk=profile_id)
     error, code, status = None, None, 200
     if request.method == 'POST':
@@ -47,11 +64,4 @@ def connection(request, profile_id):
     response = render(request, 'csat_portal_access/connection.html', {
         'title': 'Kết nối với CSAT Portal', 'target': profile, 'grant': grant, 'code': code, 'error': error,
     }, status=status)
-    # no-referrer makes browser form POSTs send Origin: null and fail CSRF.
-    # same-origin keeps local forms valid without disclosing referrers to Portal.
-    response['Referrer-Policy'] = 'same-origin'
-    response['X-Robots-Tag'] = 'noindex, nofollow'
-    response['Content-Security-Policy'] = (
-        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
-    )
-    return response
+    return secure_connection_page(response)
