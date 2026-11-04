@@ -1,30 +1,36 @@
 # API tài khoản CSATOJ → Portal
 
-**Cập nhật 25/10/2026:** đã có luồng admin OJ cấp quyền từng tài khoản bằng mã dùng
-một lần, chưa phát hành. Xem [hợp đồng bàn giao Portal](PORTAL_CONNECTION_API.md).
+**04/11/2026 — bổ sung local:** summary có `data.activity` theo
+[hợp đồng lịch lượt nộp](PORTAL_ACTIVITY.md). Giữ toàn bộ trường cũ, quyền và
+phiên bản API; chưa deploy phần bổ sung này.
+
+**Cập nhật 31/10/2026:** luồng admin OJ cấp quyền bằng mã dùng một lần đã có trong
+commit `7ec5c16c`, push và CI đạt. Chưa xác nhận lại deploy/cờ API trên VPS.
+Đọc [hướng dẫn bàn giao](PORTAL_HANDOFF.md) trước khi tích hợp. Xem [hợp đồng bàn giao Portal](PORTAL_CONNECTION_API.md).
 Trong mode `grants`, accounts dùng active grant thay toàn bộ scope cấu hình và
 yêu cầu `X-CSAT-Grant-Revision` ở các route có profile ID. Thiếu/sai revision trả
 409; quyền bị thu hồi trả 404. Scope cấu hình bên dưới chỉ áp dụng mode `scopes`
 (mặc định tương thích bản `0a073a16`); số liệu và cấu trúc JSON giữ nguyên.
 
-25/10/2026: mã đã review/kiểm thử, mặc định tắt; chưa bật hoặc nghiệm thu production.
+Mã mặc định tắt; trạng thái bật thực tế cần người vận hành xác nhận, chưa nghiệm thu hai hệ thống.
 Portal sở hữu liên kết học sinh, lớp, buổi và quyền phụ huynh. API mới không cần
 `PortalLink` hoặc khóa quản lý để đọc. Mode grants cần migration app CSAT riêng;
 đổi mã cần manage key. API v1/liên kết v2 cũ chỉ hoạt động trong mode scopes.
 
 [Ranh giới với DMOJ và review](CSAT_EXTENSION_BOUNDARY.md) ·
-[Triển khai/bật API trên VPS](PORTAL_ACCOUNT_DEPLOY.md).
+[Triển khai/bật API grants trên VPS](PORTAL_CONNECTION_DEPLOY.md).
 
 ## Kết nối
 
-Backend Portal gọi `https://csatoj.vn/api/csat/v2/` với hai header:
+Backend Portal gọi `https://csatoj.vn/api/csat/v2/` với header dịch vụ:
 `X-CSAT-Portal-Key` (read key), `X-CSAT-OJ-Instance` (UUID nguồn).
-Không gửi khóa xuống browser, đặt trong URL/Git hoặc biến `NEXT_PUBLIC_*`.
+Trong mode grants, mọi route có profile ID còn phải có `X-CSAT-Grant-Revision`
+lấy từ mapping đã xác nhận. Không gửi khóa xuống browser, đặt trong URL/Git hoặc biến `NEXT_PUBLIC_*`.
 
 | Method/path | Kết quả |
 |---|---|
 | GET `accounts/resolve/?username=<username chính xác>` | `profile_id`, `username`, `url` |
-| GET `accounts/<id>/` | `account`, `learning`, `site`, `counts`, `links` |
+| GET `accounts/<id>/` | `account`, `learning`, `activity`, `site`, `counts`, `links` |
 | GET `accounts/<id>/organizations/` | `account`, `items`, `next_cursor`; mỗi tổ chức có ID, slug, tên, URL |
 | GET `accounts/<id>/contests/` | `account`, `items`, `next_cursor`; mỗi item là một lượt tham gia |
 | GET `accounts/<id>/contests/<key>/` | Cùng cấu trúc danh sách, giới hạn trong một contest |
@@ -130,10 +136,12 @@ Không cộng điểm hoặc trung bình hạng của các contest khác thang �
 | `CSAT_PORTAL_V2_RATE_LIMIT` | — | Mặc định 120 request/phút/read key |
 | — | `CSAT_OJ_ORIGIN` | `https://csatoj.vn` |
 
-Hai scope tài khoản cộng lại theo OR; rỗng cả hai thì chặn. Scope này chọn tài khoản,
+**Chỉ mode scopes cũ:** hai scope tài khoản cộng lại theo OR; rỗng cả hai thì chặn. Scope này chọn tài khoản,
 không giới hạn tổ chức chứa bài/contest của tài khoản. Không cần scope contest v1,
 khóa manage hoặc bật `CSAT_PORTAL_V2_ENABLED` cho route accounts.
-Không đổi cấu hình API cũ khi chưa kiểm caller đang sử dụng.
+**Mode grants đang bàn giao:** bỏ qua cả hai scope trên; bật connections/accounts,
+giữ hai cờ API v1/v2 cũ False. Cần manage key riêng cho exchange, read key cho accounts.
+Không dùng cấu hình scopes để triển khai luồng mới; xem PORTAL_CONNECTION_DEPLOY.md.
 
 Sau triển khai mã và đặt cấu hình, kiểm trước khi bật:
 
@@ -168,7 +176,7 @@ hồi quy quyền contest/bài tập đều đạt. Có kiểm phân trang/thu h
 vấn tính hạng không tăng theo số đối thủ. Môi trường test local dùng model thật, tắt startup signals
 và dịch vụ ngoài; chưa thay thế lượt CI đầy đủ hoặc nghiệm thu hai server thật.
 
-Cần hoàn tất trước mở production:
+Cần xác nhận khi nghiệm thu production:
 
 1. Portal chuyển adapter sang `accounts/`, lưu liên kết/roster tại Portal và kiểm
    phụ huynh đúng con. Repo Portal chưa được sửa trong đợt API này.

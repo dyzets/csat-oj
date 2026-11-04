@@ -392,3 +392,115 @@ class PortalAccountTests(TestCase):
         self.assertNotEqual(second['items'][0]['participation']['participation_id'], newer.pk)
         self.student.organizations.remove(self.other_org)
         self.assertEqual(self.get('contests/', {'cursor': first['next_cursor']})['items'], [])
+
+    def test_activity_vietnam_midnight_leap_day_and_rejudge(self):
+        params = {'from': '2024-02-28T00:00:00+07:00', 'until': '2024-03-02T00:00:00+07:00'}
+        before = self.submit()
+        after = self.submit(result='WA')
+        excluded = self.submit()
+        Submission.objects.filter(pk=before.pk).update(date=datetime.fromisoformat('2024-02-28T16:59:59+00:00'))
+        Submission.objects.filter(pk=after.pk).update(date=datetime.fromisoformat('2024-02-28T17:00:00+00:00'))
+        Submission.objects.filter(pk=excluded.pk).update(date=datetime.fromisoformat('2024-03-01T17:00:00+00:00'))
+        data = self.get(params=params)
+        activity = data['activity']
+        self.assertEqual(activity['timezone'], 'Asia/Ho_Chi_Minh')
+        self.assertEqual(activity['metric'], 'submission_count')
+        self.assertEqual(activity['days'], [
+            {'date': '2024-02-28', 'submission_count': 1},
+            {'date': '2024-02-29', 'submission_count': 1},
+            {'date': '2024-03-01', 'submission_count': 0},
+        ])
+        self.assertEqual((activity['total_submissions'], activity['active_days']), (2, 2))
+        self.assertEqual(data['learning']['learning_total']['attempted_count'], 1)
+        Submission.objects.filter(pk=after.pk).update(result='AC')
+        self.assertEqual(self.get(params=params)['activity'], activity)
+
+    def test_activity_empty_default_year_and_bounded_ranges(self):
+        self.contest.delete()
+        fixed_now = datetime.fromisoformat('2024-03-01T12:00:00Z')
+        with patch('judge.csat_portal.activity.timezone.now', return_value=fixed_now):
+            activity = self.get()['activity']
+            self.assertEqual((activity['start_date'], activity['end_date']), ('2023-03-02', '2024-03-01'))
+            self.assertEqual(len(activity['days']), 366)
+            self.assertEqual(activity['available_years'], [2024])
+            self.assertEqual(activity['total_submissions'], 0)
+            current = self.get(params={'from': '2024-01-01T00:00:00+07:00',
+                                       'until': '2025-01-01T00:00:00+07:00'})['activity']
+            self.assertEqual((len(current['days']), current['end_date']), (61, '2024-03-01'))
+        leap = self.get(params={'from': '2024-01-01T00:00:00+07:00',
+                                'until': '2025-01-01T00:00:00+07:00'})['activity']
+        self.assertEqual(len(leap['days']), 366)
+        for params in ({'from': '2000-01-01T00:00:00+07:00'},
+                       {'from': '2024-01-01T12:00:00+07:00', 'until': '2024-01-02T00:00:00+07:00'},
+                       {'from': '2099-01-01T00:00:00+07:00'}):
+            activity = self.get(params=params)['activity']
+            self.assertEqual(activity['status'], 'unavailable')
+            self.assertEqual(activity['days'], [])
+            self.assertIsNone(activity['total_submissions'])
+            self.assertLessEqual(activity['start_date'], activity['end_date'])
+
+    def test_activity_does_not_reveal_hidden_dates_or_years(self):
+        self.submit(problem=self.private)
+        hidden = self.submit(problem=self.hidden)
+        Submission.objects.filter(pk=hidden.pk).update(date=datetime.fromisoformat('2001-01-01T00:00:00Z'))
+        self.assertNotIn(2001, self.get()['activity']['available_years'])
+        self.assertEqual(self.get()['activity']['total_submissions'], 1)
+        self.student.organizations.remove(self.other_org)
+        self.assertEqual(self.get()['activity']['total_submissions'], 0)
+        self.student.organizations.add(self.other_org)
+        for frozen, visibility in ((120, Contest.SCOREBOARD_VISIBLE), (0, Contest.SCOREBOARD_HIDDEN)):
+            self.contest.frozen_last_minutes = frozen
+            self.contest.scoreboard_visibility = visibility
+            self.contest.save()
+            before = self.get()['activity']
+            secret = self.submit(participation=self.part)
+            Submission.objects.filter(pk=secret.pk).update(date=datetime.fromisoformat('2002-01-01T00:00:00Z'))
+            after = self.get()['activity']
+            self.assertEqual(before, after)
+            self.assertEqual(after['status'], 'limited')
+            self.assertTrue(all(day['submission_count'] is None for day in after['days']))
+            self.assertIsNone(after['total_submissions'])
+            self.assertIsNone(after['active_days'])
+            self.assertNotIn(2002, after['available_years'])
+
+    def test_activity_queries_are_bounded_and_share_visibility(self):
+        from judge.csat_portal.accounts import AccountData
+        from judge.csat_portal.activity import submission_activity
+
+        self.submit(participation=self.part)
+        scope = AccountData(self.student).learning_scope
+        with self.assertNumQueries(2):
+            activity = submission_activity(scope[1], {})
+        for _ in range(10):
+            self.submit(participation=self.part)
+        with self.assertNumQueries(2):
+            expanded = submission_activity(scope[1], {})
+        self.assertEqual(expanded['total_submissions'], activity['total_submissions'] + 10)
+
+    @override_settings(CSAT_PORTAL_ACCOUNT_ACCESS_MODE='grants')
+    def test_activity_uses_grant_revision_and_no_store(self):
+        from csat_portal_access.models import AccountGrant
+
+        grant = AccountGrant.objects.create(profile=self.student, status='active', revision=1)
+        headers = dict(self.headers, HTTP_X_CSAT_GRANT_REVISION='1')
+        response = self.client.get(self.base, **headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('activity', response.json()['data'])
+        self.assertIn('no-store', response['Cache-Control'])
+        grant.revision = 2
+        grant.save()
+        self.assertEqual(self.client.get(self.base, **headers).status_code, 409)
+        grant.status = 'revoked'
+        grant.save()
+        response = self.client.get(self.base, **headers)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn('activity', response.json())
+
+    def test_activity_window_does_not_replace_lifetime_totals(self):
+        self.submit()
+        older = self.submit()
+        Submission.objects.filter(pk=older.pk).update(date=datetime.fromisoformat('2001-06-01T00:00:00Z'))
+        data = self.get()
+        self.assertEqual(data['learning']['learning_total']['submission_count'], 2)
+        self.assertEqual(data['activity']['total_submissions'], 1)
+        self.assertIn(2001, data['activity']['available_years'])

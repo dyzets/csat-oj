@@ -8,7 +8,9 @@ from django.core import signing
 from django.db.models import Count, Max, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from django.utils.functional import cached_property
 
+from judge.csat_portal.activity import submission_activity
 from judge.csat_portal.config import account_access_mode, accounts_enabled
 from judge.csat_portal.v2 import APIError, PortalV2
 
@@ -187,7 +189,8 @@ class AccountData:
             user=profile, contest__in=self.contests,
         ).select_related('contest', 'contest__organization', 'rating').defer('contest__description', 'format_data')
 
-    def learning(self, filters):
+    @cached_property
+    def learning_scope(self):
         from judge.models import Contest, ContestParticipation, Problem, Submission
 
         # Visit each contest once, regardless of the number/size of virtual attempts.
@@ -210,9 +213,9 @@ class AccountData:
             else:
                 limited = True
         visible_problems = Problem.get_visible_problems(self.profile.user)
-        submissions = date_filter(Submission.objects.filter(
+        submissions = Submission.objects.filter(
             user=self.profile, problem__deleted_at__isnull=True,
-        ), 'date', filters)
+        )
         practice = submissions.filter(contest_object__isnull=True, contest__isnull=True,
                                       problem__in=visible_problems)
         # Contest-only problems may be private while their published scoreboard is readable.
@@ -221,6 +224,14 @@ class AccountData:
         total = submissions.filter(
             Q(pk__in=practice.values('pk')) | contest_attempts,
         )
+        return practice, total, limited
+
+    def learning(self, filters):
+        from judge.models import Problem
+
+        practice, total, limited = self.learning_scope
+        practice = date_filter(practice, 'date', filters)
+        total = date_filter(total, 'date', filters)
         return {
             'scope': 'currently_accessible_learning',
             'public_practice': submission_metrics(practice.filter(problem__in=Problem.get_public_problems())),
@@ -249,6 +260,7 @@ class AccountData:
         return {
             'account': account_identity(profile),
             'learning': self.learning(filters),
+            'activity': submission_activity(self.learning_scope[1], filters, limited=self.learning_scope[2]),
             'site': {
                 'scope': 'oj_profile', 'points': profile.points, 'performance_points': profile.performance_points,
                 'problem_count': profile.problem_count, 'rating': profile.rating,

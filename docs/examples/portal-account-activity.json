@@ -1,0 +1,17 @@
+{
+  "activity": {
+    "metric": "submission_count",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "start_date": "2024-02-28",
+    "end_date": "2024-03-01",
+    "status": "available",
+    "available_years": [2024, 2026],
+    "days": [
+      {"date": "2024-02-28", "submission_count": 5},
+      {"date": "2024-02-29", "submission_count": 0},
+      {"date": "2024-03-01", "submission_count": 2}
+    ],
+    "total_submissions": 7,
+    "active_days": 2
+  }
+}

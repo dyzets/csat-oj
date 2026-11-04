@@ -5,14 +5,10 @@ khoản OJ. Phụ huynh dùng mã mời riêng của Portal, không dùng lại 
 đã kích hoạt không tự hết hạn; thêm/bớt phụ huynh không cấp lại mã OJ. Mã 10 phút
 và receipt 24 giờ không phải thời hạn liên kết.
 
-**26/10 — đã sửa ở OJ local:** chặn bí mật trong báo cáo lỗi, kiểm revision từng
-thành viên roster trước/sau tổng hợp, kiểm cấu hình khi flags tắt và chặn migration
-ngoài danh sách duyệt. Chưa phát hành/bật production. Xem
-[kết quả kiểm chứng và bước phát hành còn lại](PORTAL_CONNECTION_REVIEW.md).
-
-25/10/2026: **phía OJ đã có mã local, chưa phát hành/bật production**. Theo quyết
-định mới nhất, đợt này chỉ làm OJ và bàn giao API; Portal, xác minh phụ huynh và
-nghiệm thu hai hệ thống thực hiện ở đợt riêng. [Kế hoạch](PORTAL_CONNECTION_PLAN.md).
+**Trạng thái 31/10/2026:** mã OJ đã commit/push ở `7ec5c16c`; CI đạt 5 job.
+Bản này gồm sửa Origin/CSRF và bảng quản lý kết nối. Chưa xác nhận lại commit/cờ
+đang chạy trên VPS hoặc nghiệm thu hai hệ thống. Portal tự triển khai phần liên
+kết và quyền phụ huynh. Bắt đầu tại [PORTAL_HANDOFF.md](PORTAL_HANDOFF.md).
 
 ## 1. Phạm vi và quyền
 
@@ -169,7 +165,7 @@ thay logger DMOJ. Hạ tầng/APM riêng phải tự tắt thu thập body/heade
 6. Cấp mã mời phụ huynh riêng, gắn đúng hồ sơ/người nhận, có hạn dùng và dùng một
    lần. Thu hồi một phụ huynh không thu hồi grant OJ dùng chung của học sinh.
 
-## 5. Chuẩn bị OJ — chưa chạy production
+## 5. Chuẩn bị và xác nhận cấu hình OJ
 
 Quy trình phát hành hiện hành: [PORTAL_CONNECTION_DEPLOY.md](PORTAL_CONNECTION_DEPLOY.md).
 
@@ -213,11 +209,11 @@ giữa hai server. Thu hồi không xóa dữ liệu đã được tải về tr
 về báo cáo lỗi, roster revisions, retry sau lỗi serialize, batch 200 học sinh/
 20 contest và guard migration. Lint toàn bộ Python, model/migration, checksum LF
 và generator runner đạt. [Số đo và giới hạn](PORTAL_CONNECTION_REVIEW.md).
-Chưa commit/push hoặc chạy CI cho bản này; chưa triển khai production.
+Sau đó đã commit/push đến `7ec5c16c`, [CI đạt 5 job](https://github.com/dyzets/csat-oj/actions/runs/40352183447).
+Bảng kết nối có 47/47 test MySQL đạt. Chưa xác nhận lại production hoặc nghiệm thu Portal.
 
 Lượt trước 25/10: MySQL 8.0.46 local có 135 ca đạt, gồm 22 ca app mới và 113 ca hồi quy API/quyền
 bài/contest. Có hai kết nối DB thật kiểm tranh mã, trùng UUID giữa hai tài khoản,
 thu hồi đồng thời exchange; kiểm CSRF, XSS template, stale revision và request đang
 đọc gặp thu hồi. Lint, migration không lệch model đạt; Edge kiểm 8 trường hợp
-mobile/desktop sáng/tối. CI đã thêm app mới nhưng chưa chạy trên commit phát hành
-mới. Không coi những kiểm thử này là xác nhận quyền phụ huynh tại Portal.
+mobile/desktop sáng/tối. Trạng thái CI ở đoạn này là lịch sử trước phát hành; dùng kết quả commit nêu trên. Không coi những kiểm thử này là xác nhận quyền phụ huynh tại Portal.

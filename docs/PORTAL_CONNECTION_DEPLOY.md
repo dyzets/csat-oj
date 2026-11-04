@@ -1,19 +1,19 @@
 # Phát hành kết nối Portal trên VPS
 
-## Bảng quản lý kết nối — cập nhật UX local 26/10/2026
+## Bảng quản lý kết nối — bản `7ec5c16c`
 
 - Menu Thành viên → Kết nối Portal, chỉ hiện khi có quyền quản lý và feature bật.
 - `/csat/portal-connections/`: tìm/sắp xếp/phân trang 50 tài khoản, trạng thái,
   tạo mã ngay và huỷ có xác nhận. Trang `/<profile_id>/` giữ nguyên làm dự phòng.
 - Dùng nguyên bảng/grant/API hiện có; không có migration mới, không sửa Portal,
   contest, leaderboard hay máy chấm. Phần nối vào giao diện chung chỉ ở menu.
-- Chưa deploy thay đổi UX này. Sau phát hành dùng cùng cờ/quyền hiện có, restart
+- Đã push/giao gói phát hành; chưa xác nhận lại trạng thái VPS ngày 31/10. Dùng cùng cờ/quyền hiện có, restart
   web và kiểm tra lại menu bằng tài khoản admin có quyền.
 - Kiểm chứng local: 47/47 test app kết nối trên MySQL 8 đạt, lint đạt; menu
   guest/user/staff/admin và tổ chức ở 3 kích thước × 2 theme đạt. Bảng đã kiểm
   ba trạng thái (danh sách/mã/xác nhận huỷ) tại 375/768/1440px sáng/tối; không
   tràn trang. Query test tối đa 4 truy vấn/trang, không N+1. Browser Origin/CSRF
-  regression đạt. Chưa chạy CI remote cho thay đổi UX này.
+  regression đạt. [CI bản `7ec5c16c` đạt 5 job](https://github.com/dyzets/csat-oj/actions/runs/40352183447).
 
 ## Hotfix form cấp mã — 26/10/2026
 

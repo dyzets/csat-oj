@@ -1,5 +1,12 @@
 # Ranh giới phần mở rộng CSAT
 
+## Lịch lượt nộp — 04/11/2026, local chưa deploy
+
+`judge/csat_portal/activity.py` bổ sung aggregation theo ngày, `accounts.py`
+dùng chung scope quyền với learning và thêm `data.activity`. Không sửa model,
+migration, heatmap hồ sơ hoặc logic chấm DMOJ. Tối đa hai query bổ sung, không
+N+1 theo ngày/lượt nộp. [Hợp đồng và kiểm chứng](PORTAL_ACTIVITY.md).
+
 ## Cấp quyền kết nối — mã local, chưa phát hành
 
 26/10: đã hoàn thiện chặn bí mật trong lỗi tại `judge/csat_portal/errors.py`,
