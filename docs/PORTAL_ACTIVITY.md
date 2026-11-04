@@ -71,7 +71,13 @@ unavailable); không chỉnh file Portal.
 Kết quả local 04/11: MySQL 8.0.46 **86/86 test đạt** (accounts, access,
 connections); SQLite 81 đạt/5 concurrency test dành riêng MySQL bỏ qua. Flake8
 đạt. Bốn payload Django qua validator thật của Portal đạt. CI hiện có tự thu
-thập suite `judge`; chưa có kết quả CI từ commit cho phần bổ sung này.
+thập suite `judge`.
+
+CI lần đầu (`b6f41946`) lỗi 5 test Markdown/tổ chức vì dependency Git Markdown
+HEAD đổi sang `f9bd2e8c`, thiếu `latex2mathml`; không phải lỗi activity.
+`requirements.txt` cố định fork VNOI tại `60ef5410777363d52ee8034e9481bd8cfd2e79bd`,
+đúng commit dependency ở CI xanh `7ec5c16c`. Không sửa renderer DMOJ; runner
+deploy giữ nguyên môi trường Python VPS, không chạy pip upgrade.
 
 Sau deploy cần pilot cùng một học sinh và khoảng ngày: đối chiếu từng ngày,
 tổng lượt, bài thử/AC và hạng; kiểm quyền phụ huynh trước/sau fetch ở Portal.
