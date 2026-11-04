@@ -417,7 +417,7 @@ class PortalAccountTests(TestCase):
 
     def test_activity_empty_default_year_and_bounded_ranges(self):
         self.contest.delete()
-        fixed_now = datetime.fromisoformat('2024-03-01T12:00:00Z')
+        fixed_now = datetime(2024, 3, 1, 12, tzinfo=datetime_timezone.utc)
         with patch('judge.csat_portal.activity.timezone.now', return_value=fixed_now):
             activity = self.get()['activity']
             self.assertEqual((activity['start_date'], activity['end_date']), ('2023-03-02', '2024-03-01'))
@@ -442,7 +442,7 @@ class PortalAccountTests(TestCase):
     def test_activity_does_not_reveal_hidden_dates_or_years(self):
         self.submit(problem=self.private)
         hidden = self.submit(problem=self.hidden)
-        Submission.objects.filter(pk=hidden.pk).update(date=datetime.fromisoformat('2001-01-01T00:00:00Z'))
+        Submission.objects.filter(pk=hidden.pk).update(date=datetime(2001, 1, 1, tzinfo=datetime_timezone.utc))
         self.assertNotIn(2001, self.get()['activity']['available_years'])
         self.assertEqual(self.get()['activity']['total_submissions'], 1)
         self.student.organizations.remove(self.other_org)
@@ -454,7 +454,7 @@ class PortalAccountTests(TestCase):
             self.contest.save()
             before = self.get()['activity']
             secret = self.submit(participation=self.part)
-            Submission.objects.filter(pk=secret.pk).update(date=datetime.fromisoformat('2002-01-01T00:00:00Z'))
+            Submission.objects.filter(pk=secret.pk).update(date=datetime(2002, 1, 1, tzinfo=datetime_timezone.utc))
             after = self.get()['activity']
             self.assertEqual(before, after)
             self.assertEqual(after['status'], 'limited')
@@ -499,7 +499,7 @@ class PortalAccountTests(TestCase):
     def test_activity_window_does_not_replace_lifetime_totals(self):
         self.submit()
         older = self.submit()
-        Submission.objects.filter(pk=older.pk).update(date=datetime.fromisoformat('2001-06-01T00:00:00Z'))
+        Submission.objects.filter(pk=older.pk).update(date=datetime(2001, 6, 1, tzinfo=datetime_timezone.utc))
         data = self.get()
         self.assertEqual(data['learning']['learning_total']['submission_count'], 2)
         self.assertEqual(data['activity']['total_submissions'], 1)
