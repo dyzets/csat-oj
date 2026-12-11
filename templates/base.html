@@ -327,6 +327,14 @@
                         </ul>
                     </li>
                 </ul>
+            {% endif %}
+                <button id="theme-toggle" type="button" role="switch" title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Dark mode') }}" aria-checked="{{ 'true' if SITE_THEME_NAME == 'dark' else 'false' }}">
+                    {{ nav_icon('moon') }}{{ nav_icon('sun') }}
+                </button>
+            </div></li>
+        </ul>
+        <div class="nav-identity">
+            {% if request.user.is_authenticated %}
                 <details class="nav-account-menu">
                     <summary aria-label="{{ _('My account') }}">
                         <img src="{{ gravatar(request.user, 32) }}" height="24" width="24" alt="">
@@ -355,16 +363,11 @@
                 <span class="anon">
                     <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ nav_icon('login') }}<b>{{ _('Log in') }}</b></a>
                     {% if REGISTRATION_OPEN %}
-                        &nbsp;{{ _('or') }}&nbsp;
                         <a href="{{ url('registration_register') }}">{{ nav_icon('register') }}<b>{{ _('Sign up') }}</b></a>
                     {% endif %}
                 </span>
             {% endif %}
-            </div></li>
-        </ul>
-        <button id="theme-toggle" type="button" role="switch" title="{{ _('Switch between light and dark theme') }}" aria-label="{{ _('Dark mode') }}" aria-checked="{{ 'true' if SITE_THEME_NAME == 'dark' else 'false' }}">
-            {{ nav_icon('moon') }}{{ nav_icon('sun') }}
-        </button>
+        </div>
         <button id="navicon" type="button" aria-label="Mở menu" aria-controls="nav-list" aria-expanded="false">{{ nav_icon('menu') }}</button>
     </div>
     <div id="nav-shadow"></div>
@@ -392,9 +395,12 @@
         {% endif %}
     </div>
 {% endif %}
-<div class="csat-site-background" aria-hidden="true">
-    <div class="csat-blob csat-blob--lime"></div>
-    <div class="csat-blob csat-blob--mint"></div>
+{% set problem_canvas = request.path_info.startswith(('/problem/', '/problems/')) or request.resolver_match.view_name == 'problem_list_organization' %}
+<div class="csat-site-background{% if problem_canvas %} csat-site-background--problem{% endif %}" aria-hidden="true">
+    {% if not problem_canvas %}
+        <div class="csat-blob csat-blob--lime"></div>
+        <div class="csat-blob csat-blob--mint"></div>
+    {% endif %}
     <img class="csat-watermark" src="{{ static('icons/csat-watermark.svg') }}" alt="" width="1103" height="344">
 </div>
 <div id="page-container">

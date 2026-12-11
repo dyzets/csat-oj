@@ -21,7 +21,8 @@ page.on('response', response => {
     }
 });
 async function assertHeaderLayout(target, width) {
-    const controls = target.locator('.oj-brand, #theme-toggle, #navicon');
+    const controls = target.locator('.oj-brand, .nav-identity .anon a, #navicon');
+    assert.equal(await target.locator('.nav-identity .anon a:visible').count(), 2, 'Guest actions stay on the header');
     const boxes = [];
     for (const control of await controls.all()) {
         if (!await control.isVisible()) continue;
@@ -40,6 +41,8 @@ async function assertHeaderLayout(target, width) {
     }
 }
 async function testThemeSwitch(target) {
+    const drawerClosed = !await target.locator('#theme-toggle').isVisible();
+    if (drawerClosed) await target.locator('#navicon').click();
     const flags = await target.locator('#lang-switch').innerHTML();
     const formAction = await target.locator('#set_theme').getAttribute('action');
     const endpoint = new URL(formAction, origin).href;
@@ -63,6 +66,7 @@ async function testThemeSwitch(target) {
         }
     } finally {
         await target.unroute(endpoint);
+        if (drawerClosed) await target.locator('#navicon').click();
     }
 }
 try {
@@ -182,7 +186,9 @@ try {
                     }));
                     assert.ok(background.image.includes('radial-gradient'), 'Statement has subtle dots');
                     if (theme === 'light') assert.equal(background.color, 'rgb(255, 255, 255)');
-                    assert.equal(await page.locator('.csat-blob').first().isVisible(), true, 'Right orb visible');
+                    assert.equal(await page.locator('.csat-blob').count(), 0);
+                    assert.equal(await page.locator('.csat-watermark').evaluate(e => getComputedStyle(e).opacity),
+                        theme === 'light' ? '0.03' : '0.05');
                     assert.equal(await page.locator('.csat-watermark').isVisible(), true);
                 }
                 await page.screenshot({ path: path.join(output, `${label}-${width}-${theme}.png`), fullPage: true });
@@ -199,6 +205,38 @@ try {
             assert.equal(await page.evaluate(() => document.activeElement.id), 'csat-contact-toggle');
         }
 
+    }
+    for (const route of ['/problems/', '/problem/preview/submissions/', '/organization/preview/problems/', '/about/']) {
+        await page.goto(new URL(route, origin).href);
+        assert.equal(await page.locator('.csat-site-background--problem').count(), Number(route !== '/about/'));
+        assert.equal(await page.locator('.csat-blob').count(), route === '/about/' ? 2 : 0);
+    }
+    // Use the contest renderer and the shipped theme styles without a judge/database.
+    await page.addScriptTag({url: new URL('/static/contest-ranking.js', origin).href});
+    await page.evaluate(() => {
+        const container = document.createElement('div');
+        container.id = 'ranking-container';
+        document.querySelector('main').prepend(container);
+        window.renderRankingTable({
+            contest: {format: 'default'}, participations: [],
+            problems: ['1', '10', 'A'].map((label, id) => ({label, id, code: 'preview', points: 100, url: '/problem/preview'})),
+        });
+    });
+    for (const theme of ['light', 'dark']) {
+        await page.evaluate(value => window.siteTheme.apply(value), theme);
+        await page.waitForFunction(value => getComputedStyle(document.documentElement).colorScheme === value, theme);
+        const link = page.locator('#ranking-table th.points a').last();
+        assert.equal(await link.getAttribute('href'), '/problem/preview');
+        const expectedInk = theme === 'light' ? 'rgb(25, 25, 23)' : 'rgb(244, 241, 233)';
+        for (const state of ['normal', 'focus', 'hover']) {
+            if (state === 'focus') await link.focus();
+            if (state === 'hover') await link.hover();
+            assert.equal(await link.evaluate(el => getComputedStyle(el).color), expectedInk);
+            assert.equal(await link.evaluate(el => getComputedStyle(el).fontSize), '14px');
+            assert.equal(await link.locator('.point-denominator').evaluate(el => getComputedStyle(el).fontSize), '12px');
+        }
+        await link.blur();
+        await page.mouse.move(0, 0);
     }
     const mobile = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
     mobile.on('pageerror', error => errors.push(error.message));

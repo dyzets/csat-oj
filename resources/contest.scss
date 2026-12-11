@@ -252,13 +252,18 @@ form.contest-join-pseudotab {
         display: block;
     }
 
-    /* Make problem table headers green on hover */
-    th a:hover {
-        color: #0F0;
+    th.points a {
+        color: $color_primary100;
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: normal;
+        &:hover, &:focus-visible { text-decoration: underline; }
+        &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
     }
 
-    th a, th a:link, th a:visited {
-        color: $color_primary0;
+    @media (max-width: 760px) {
+        .user-name { min-width: 8em; overflow-wrap: anywhere; }
     }
 
     .rank {
@@ -275,7 +280,7 @@ form.contest-join-pseudotab {
 
     .point-denominator {
         border-top: 1px solid $color_primary50;
-        font-size: 0.7em;
+        font-size: 12px;
     }
 
     .start-time {

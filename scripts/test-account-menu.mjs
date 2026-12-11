@@ -36,6 +36,8 @@ try {
                 for (const theme of ['light', 'dark']) {
                     await page.evaluate(value => window.siteTheme.apply(value, false), theme);
                     await page.waitForFunction(value => getComputedStyle(document.documentElement).colorScheme === value, theme);
+                    const account = page.locator(role === 'guest' ? '.nav-identity .anon a' : '.nav-identity summary');
+                    assert.equal(await account.evaluateAll(els => els.filter(el => el.getClientRects().length).length), role === 'guest' ? 2 : 1);
                     if (width <= 1400 && !await page.locator('#nav-list').isVisible()) await page.locator('#navicon').click();
                     if (role === 'admin' && !organization) {
                         const members = page.locator('#nav-list > li > a[href="/users/"]');
@@ -62,6 +64,7 @@ try {
                         await page.keyboard.press('Escape');
                         assert.equal(await page.locator('.nav-account-menu').getAttribute('open'), null);
                         assert.ok(await summary.evaluate(element => element === document.activeElement));
+                        if (!await page.locator('.notification-bell').isVisible()) await page.locator('#navicon').click();
                         await page.locator('.notification-bell').click();
                         await page.locator('.notification-item-title').waitFor();
                         assert.equal(await page.locator('.notification-bell').getAttribute('aria-expanded'), 'true');

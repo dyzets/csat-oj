@@ -95,17 +95,20 @@ def render(path, show_all_blogs=False, role='guest', organization=False, welcome
               '/problems/': ('problem/list.html', 'Bài tập'),
               '/status/': ('base.html', 'Máy chấm — dữ liệu xem trước'),
               '/roadmap/': ('roadmap.html', 'Road map'),
+              '/problem/preview/submissions/': ('base.html', 'Bài nộp cho bài tập — dữ liệu xem trước'),
               '/problem/preview': ('problem/problem.html', 'Tổng hai số — dữ liệu xem trước'),
               '/organization/preview/problems/': ('base.html', 'Bài tập tổ chức — dữ liệu xem trước')}
     if path not in routes:
         raise FileNotFoundError(path)
     template, title = routes[path]
+    view_name = 'problem_list_organization' if organization else template
     request = SimpleNamespace(user=SimpleNamespace(is_authenticated=role != 'guest', is_superuser=role == 'admin',
                                                    is_staff=role in ('staff', 'admin'), is_active=role != 'guest',
                                                    is_impersonate=False,
                                                    first_name='', username='preview', id=1, email='',
                                                    has_perm=lambda permission: role == 'admin'),
-                              path=path, in_contest=False, resolver_match=SimpleNamespace(view_name=template),
+                              path=path, path_info=path, in_contest=False,
+                              resolver_match=SimpleNamespace(view_name=view_name),
                               get_full_path=lambda: path,
                               build_absolute_uri=lambda location=None: urljoin('http://localhost:8767' + path,
                                                                                location or path))

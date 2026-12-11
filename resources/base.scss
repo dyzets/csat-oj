@@ -163,11 +163,11 @@ hr {
     color: rgba(0, 0, 0, 0.2);
 }
 
-:root { --navigation-clearance: 114px; }
-@media (max-width: 760px) { :root { --navigation-clearance: 96px; } }
+:root { --navigation-clearance: max(114px, var(--header-bottom, 0px)); }
+@media (max-width: 760px) { :root { --navigation-clearance: max(96px, var(--header-bottom, 0px)); } }
 
 #content {
-    margin: 114px auto auto;
+    margin: var(--navigation-clearance) auto auto;
 
     // Header
     // fluid: no cap, so zooming out keeps filling the viewport edge to edge
@@ -335,7 +335,6 @@ math {
 @media (max-width: 760px) {
     #content {
         width: auto;
-        margin-top: 96px;
         padding: 0 10px;
     }
 }
@@ -391,10 +390,9 @@ math {
     }
 }
 
-// Problem pages retain the white canvas, subtle dots, watermark and right-hand Portal orbs.
-:is(.csat-problem-statement, .csat-problem-list) .csat-site-background {
+.csat-site-background--problem {
     background-color: if($is_light_theme, #fff, #211e1b);
-
+    .csat-watermark { opacity: if($is_light_theme, 0.03, 0.05); }
 }
 
 @media (max-width: 760px) {

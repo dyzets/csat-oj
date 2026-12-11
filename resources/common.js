@@ -120,6 +120,13 @@ window.fix_div = function (div, height) {
 
 $(function () {
     var $nav_list = $('#nav-list');
+    var header = document.getElementById('nav-container');
+    if (header && window.ResizeObserver) {
+        new ResizeObserver(function () {
+            document.documentElement.style.setProperty('--header-bottom',
+                Math.ceil(header.getBoundingClientRect().bottom + 12) + 'px');
+        }).observe(header);
+    }
     var $dropdowns = $nav_list.find('.nav-dropdown');
     var inlineNavigation = window.matchMedia('(max-width: 1400px)');
     function setNavDropdown(element, open) {
@@ -155,6 +162,7 @@ $(function () {
     $('#navicon').click(function (event) {
         event.preventDefault();
         event.stopPropagation();
+        $('.nav-account-menu').prop('open', false);
         $nav_list.toggleClass('show-list');
         $(this).attr('aria-expanded', String($nav_list.hasClass('show-list')));
         if ($nav_list.is(':hidden'))
@@ -193,6 +201,11 @@ $(function () {
         event.stopPropagation();
     });
 
+    $('.nav-identity').on('click', function (event) {
+        event.stopPropagation();
+        $nav_list.removeClass('show-list');
+        $('#navicon').attr('aria-expanded', 'false').removeClass('hover');
+    });
     $('html').click(function () {
         $nav_list.removeClass('show-list');
         $('#navicon').attr('aria-expanded', 'false').removeClass('hover');
@@ -200,7 +213,7 @@ $(function () {
         closeNavDropdowns();
     });
 
-    $nav_list.on('keydown', function (event) {
+    $('#navigation').on('keydown', function (event) {
         if (event.key === 'Escape' && $dropdowns.filter('.is-open').length) {
             var dropdown = $(event.target).closest('.nav-dropdown.is-open')[0] || $dropdowns.filter('.is-open').last()[0];
             setNavDropdown(dropdown, false);

@@ -9,7 +9,7 @@ SEO: [kiểm tra 16 mục và phạm vi sửa](SEO.md). Canonical production sai
 | Khu vực | Quy định |
 |---|---|
 | Vai trò | OJ: kho đề/bài tập, chấm bài, kỳ thi, blog. Portal: khóa học, tư vấn, liên lạc, phụ huynh; đang chuẩn bị API số liệu chỉ đọc, chưa đồng bộ tài khoản/đăng nhập |
-| Nền | Theo Portal: nền kem, dots, hai hình tròn, watermark SVG C+SAT. Danh sách/đề bài: trắng, dots nhẹ, giữ watermark và orb bên phải; hỗ trợ dark mode |
+| Nền | Theo Portal: nền kem, dots, hai hình tròn, watermark SVG C+SAT. Riêng khu vực bài tập và các trang con: bỏ cả hai orb, watermark 3% sáng / 5% tối, giữ dots nhẹ; hỗ trợ dark mode |
 | Menu | Logo CSATOJ + “Kho đề thi & bài tập”, icon đầy đủ. Thành viên/Tổ chức và Giới thiệu dùng chung dropdown, bỏ mũi tên; bấm Giới thiệu → About, hover → Khóa học/Máy chấm. Mobile hiện mục con; bàn phím dùng ArrowDown/Space/Escape. Giãn mục 6–8px. Road map vàng đất; bỏ mục Hỗ trợ; giữ cờ ngôn ngữ; không có dropdown Hệ sinh thái |
 | Hero Trang chủ | Chỉ giữ ảnh C+SAT từ `D:/CSAT/2.PNG` (WebP cắt sát chữ, 1200×624, ~20 KB) có viền, bỏ tag ACCEPTED. Hai mép ảnh thẳng với nút/các ô bên dưới, “think. code. solve.”/“C++” đè lên cạnh dưới ảnh; vùng crop nới 10%. Bỏ ô code/logic/math, nền và bóng hero art. Giữ H1/các nút hành động, bỏ dòng mời tạo tài khoản. Khung đầu tối đa 1549px (+10%), co theo màn hình |
 | Blog | Bảng tin kéo dài bên phải; icon SVG nền dời xuống dưới, sát hai mép trống, dưới các ô trái và góc dưới trái bảng tin; không phủ hero. Các ô Ongoing contests, Top contributors, Comment stream, New problems xếp dọc bên trái; giữ Newsfeed/Blogs, phân trang và sự kiện/ticket theo quyền; mobile xếp hero → feed → sidebar |
