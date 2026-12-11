@@ -40,6 +40,22 @@ async function assertHeaderLayout(target, width) {
         }
     }
 }
+async function applyLoadedTheme(page, theme) {
+    await page.evaluate(async theme => {
+        const loads = [...document.querySelectorAll('link.theme-css')].filter(link =>
+            link.getAttribute('href') !== link.dataset[theme]).map(link => new Promise((resolve, reject) => {
+            link.addEventListener('load', resolve, { once: true });
+            link.addEventListener('error', reject, { once: true });
+        }));
+        window.siteTheme.apply(theme);
+        await Promise.all(loads);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, theme);
+    await page.waitForFunction(theme => getComputedStyle(document.documentElement).colorScheme === theme, theme);
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(theme => [...document.querySelectorAll('link.theme-css')].every(link =>
+        link.getAttribute('href') === link.dataset[theme] && link.sheet && link.sheet.href === link.href), theme);
+}
 async function testThemeSwitch(target) {
     const drawerClosed = !await target.locator('#theme-toggle').isVisible();
     if (drawerClosed) await target.locator('#navicon').click();
@@ -120,20 +136,7 @@ try {
         for (const width of [375, 768, 1024, 1280, 1440]) {
             await page.setViewportSize({ width, height: 1000 });
             for (const theme of ['light', 'dark']) {
-                await page.evaluate(async theme => {
-                    const loads = [...document.querySelectorAll('link.theme-css')].filter(link =>
-                        link.getAttribute('href') !== link.dataset[theme]).map(link => new Promise((resolve, reject) => {
-                        link.addEventListener('load', resolve, { once: true });
-                        link.addEventListener('error', reject, { once: true });
-                    }));
-                    window.siteTheme.apply(theme);
-                    await Promise.all(loads);
-                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                }, theme);
-                await page.waitForFunction(theme => getComputedStyle(document.documentElement).colorScheme === theme, theme);
-                await page.waitForLoadState('networkidle');
-                await page.waitForFunction(theme => [...document.querySelectorAll('link.theme-css')].every(link =>
-                    link.getAttribute('href') === link.dataset[theme] && link.sheet && link.sheet.href === link.href), theme);
+                await applyLoadedTheme(page, theme);
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
                     `${label} has no horizontal overflow at ${width} (${theme})`);
                 await assertHeaderLayout(page, width);
@@ -223,8 +226,7 @@ try {
         });
     });
     for (const theme of ['light', 'dark']) {
-        await page.evaluate(value => window.siteTheme.apply(value), theme);
-        await page.waitForFunction(value => getComputedStyle(document.documentElement).colorScheme === value, theme);
+        await applyLoadedTheme(page, theme);
         const link = page.locator('#ranking-table th.points a').last();
         assert.equal(await link.getAttribute('href'), '/problem/preview');
         const expectedInk = theme === 'light' ? 'rgb(25, 25, 23)' : 'rgb(244, 241, 233)';
