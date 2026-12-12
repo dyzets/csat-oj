@@ -214,26 +214,18 @@ try {
         assert.equal(await page.locator('.csat-site-background--problem').count(), Number(route !== '/about/'));
         assert.equal(await page.locator('.csat-blob').count(), route === '/about/' ? 2 : 0);
     }
-    // Use the contest renderer and the shipped theme styles without a judge/database.
-    await page.addScriptTag({url: new URL('/static/contest-ranking.js', origin).href});
-    await page.evaluate(() => {
-        const container = document.createElement('div');
-        container.id = 'ranking-container';
-        document.querySelector('main').prepend(container);
-        window.renderRankingTable({
-            contest: {format: 'default'}, participations: [],
-            problems: ['1', '10', 'A'].map((label, id) => ({label, id, code: 'preview', points: 100, url: '/problem/preview'})),
-        });
-    });
+    await page.goto(new URL('/contest/preview/ranking/', origin).href);
+    const link = page.locator('#ranking-table th.points a').last();
+    await link.waitFor({state: 'visible'});
+    assert.equal(await link.getAttribute('href'), '/problem/preview');
     for (const theme of ['light', 'dark']) {
         await applyLoadedTheme(page, theme);
-        const link = page.locator('#ranking-table th.points a').last();
-        assert.equal(await link.getAttribute('href'), '/problem/preview');
         const expectedInk = theme === 'light' ? 'rgb(25, 25, 23)' : 'rgb(244, 241, 233)';
         for (const state of ['normal', 'focus', 'hover']) {
             if (state === 'focus') await link.focus();
             if (state === 'hover') await link.hover();
-            assert.equal(await link.evaluate(el => getComputedStyle(el).color), expectedInk);
+            await page.waitForFunction(({label, ink}) => getComputedStyle(label).color === ink,
+                {label: await link.elementHandle(), ink: expectedInk}, {timeout: 5000});
             assert.equal(await link.evaluate(el => getComputedStyle(el).fontSize), '14px');
             assert.equal(await link.locator('.point-denominator').evaluate(el => getComputedStyle(el).fontSize), '12px');
         }

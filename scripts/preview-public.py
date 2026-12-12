@@ -94,6 +94,7 @@ def render(path, show_all_blogs=False, role='guest', organization=False, welcome
               '/khoa-hoc/': ('public/courses.html', 'Khóa học'),
               '/problems/': ('problem/list.html', 'Bài tập'),
               '/status/': ('base.html', 'Máy chấm — dữ liệu xem trước'),
+              '/contest/preview/ranking/': ('contest/ranking.html', 'Bảng xếp hạng'),
               '/roadmap/': ('roadmap.html', 'Road map'),
               '/problem/preview/submissions/': ('base.html', 'Bài nộp cho bài tập — dữ liệu xem trước'),
               '/problem/preview': ('problem/problem.html', 'Tổng hai số — dữ liệu xem trước'),
@@ -168,6 +169,18 @@ def render(path, show_all_blogs=False, role='guest', organization=False, welcome
         context['comments'] = [SimpleNamespace(author='Học sinh CSAT', link='/problem/preview',
                                                id=1, page_title='Tổng hai số — bình luận mẫu')]
         context['new_problems'] = [SimpleNamespace(code='preview', name='Tổng hai số — bài tập mẫu')]
+    if path == '/contest/preview/ranking/':
+        context.update(
+            contest=SimpleNamespace(key='preview', start_time=0, ended=True, can_see_own_scoreboard=lambda user: True),
+            now=1, tab='ranking',
+            ranking_json=json.dumps({
+                'contest': {'format': 'default'}, 'participations': [],
+                'problems': [
+                    {'id': i, 'label': label, 'code': 'preview', 'points': 100, 'url': '/problem/preview'}
+                    for i, label in enumerate(('1', '10', 'A'), start=1)
+                ],
+            }),
+        )
     if path == '/problems/':
         preview_problem = SimpleNamespace(id=1, code='preview', name='Tổng hai số — bài tập mẫu',
                                           i18n_name='', group=SimpleNamespace(full_name='Cơ bản'),
